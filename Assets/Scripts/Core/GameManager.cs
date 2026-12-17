@@ -34,8 +34,8 @@ public class GameManager : MonoBehaviour
     public float autosaveInterval = 30f;
     float autosaveTimer;
 
-    string toast;
-    float toastUntil;
+    public string ToastText { get; private set; }
+    public float ToastUntil { get; private set; }
 
     void Awake()
     {
@@ -46,6 +46,7 @@ public class GameManager : MonoBehaviour
         priceMult = new float[species.Count];
         for (int i = 0; i < priceMult.Length; i++) priceMult[i] = 1f;
         WorldBuilder.Build(this);
+        gameObject.AddComponent<Hud>();
         if (SaveSystem.Load(this)) Toast("저장된 게임을 불러왔어요");
     }
 
@@ -87,43 +88,7 @@ public class GameManager : MonoBehaviour
 
     public void Toast(string msg)
     {
-        toast = msg;
-        toastUntil = Time.time + 2f;
-    }
-
-    void OnGUI()
-    {
-        if (player == null || !Shapes.ShowPlaceholders) return;
-
-        GUILayout.BeginArea(new Rect(10, 10, 260, 200), GUI.skin.box);
-        GUILayout.Label($"코인: {coins}");
-        GUILayout.Label($"물통: {Mathf.RoundToInt(player.water)} / {player.waterMax}");
-        GUILayout.EndArea();
-
-        GUILayout.BeginArea(new Rect(Screen.width - 230, 10, 220, 30 + species.Count * 22), GUI.skin.box);
-        GUILayout.Label("시세");
-        for (int i = 0; i < species.Count; i++)
-            GUILayout.Label($"{species[i].fruitName}: {PriceOf(i)} 코인");
-        GUILayout.EndArea();
-
-        float w = 150, h = 40, total = player.slots.Length * (w + 6);
-        float x0 = (Screen.width - total) / 2f, y = Screen.height - h - 40;
-        for (int i = 0; i < player.slots.Length; i++)
-        {
-            var s = player.slots[i];
-            string label = s.Empty ? "(비어있음)" : $"{species[s.species].fruitName} x{s.count}";
-            string mark = i == player.selected ? "▶ " : "";
-            GUI.Box(new Rect(x0 + i * (w + 6), y, w, h), $"{mark}[{i + 1}] {label}");
-        }
-
-        GUI.Label(new Rect(10, Screen.height - 28, Screen.width - 20, 24),
-            "WASD 이동 | 좌클릭 빨아들이기 | 우클릭 쏘기 | 1-4/휠 슬롯 선택 | E 상호작용 | X 나무 베기 | F5 저장 | F9 처음부터");
-
-        var prompt = player.Nearest?.Prompt(player);
-        if (!string.IsNullOrEmpty(prompt))
-            GUI.Box(new Rect(Screen.width / 2f - 170, y - 40, 340, 28), prompt);
-
-        if (Time.time < toastUntil)
-            GUI.Box(new Rect(Screen.width / 2f - 150, 20, 300, 28), toast);
+        ToastText = msg;
+        ToastUntil = Time.time + 2f;
     }
 }
