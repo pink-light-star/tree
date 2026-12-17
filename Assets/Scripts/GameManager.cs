@@ -16,6 +16,9 @@ public class GameManager : MonoBehaviour
         new TreeSpecies { displayName = "사과나무", fruitName = "사과",     growTime = 30f, produceInterval = 8f,  waterUse = 0.03f,  basePrice = 12, placeholderColor = new Color(0.75f, 0.3f, 0.35f) },
     };
 
+    [Tooltip("켜면 그림이 없는 곳에 임시 도형과 글자(라벨, HUD)를 보여준다")]
+    public bool showPlaceholders = false;
+
     public int coins = 0;
     [Tooltip("판매할 때마다 떨어지는 시세 비율")]
     public float priceDropPerSale = 0.05f;
@@ -37,6 +40,7 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         I = this;
+        Shapes.ShowPlaceholders = showPlaceholders;
         Physics2D.gravity = Vector2.zero;
         Physics2D.IgnoreLayerCollision(Shapes.PlayerLayer, Shapes.ItemLayer, true);
         priceMult = new float[species.Count];
@@ -89,7 +93,7 @@ public class GameManager : MonoBehaviour
 
     void OnGUI()
     {
-        if (player == null) return;
+        if (player == null || !Shapes.ShowPlaceholders) return;
 
         GUILayout.BeginArea(new Rect(10, 10, 260, 200), GUI.skin.box);
         GUILayout.Label($"코인: {coins}");

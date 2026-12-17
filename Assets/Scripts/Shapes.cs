@@ -6,6 +6,10 @@ public static class Shapes
     public const int PlayerLayer = 6;
     public const int ItemLayer = 7;
 
+    // false면 그림(스프라이트)이 없는 곳은 아무것도 그리지 않고, 라벨/HUD도 숨긴다.
+    // GameManager의 showPlaceholders 값으로 정해진다.
+    public static bool ShowPlaceholders = false;
+
     static Sprite square, circle;
     static GUIStyle labelStyle;
 
@@ -40,8 +44,16 @@ public static class Shapes
 
     public static void SetSprite(SpriteRenderer sr, Sprite custom, bool round, Color color)
     {
-        sr.sprite = custom != null ? custom : (round ? Circle : Square);
-        sr.color = custom != null ? Color.white : color;
+        if (custom != null)
+        {
+            sr.sprite = custom;
+            sr.color = Color.white;
+        }
+        else
+        {
+            sr.sprite = ShowPlaceholders ? (round ? Circle : Square) : null;
+            sr.color = color;
+        }
     }
 
     public static GameObject Child(Transform parent, string name, Vector2 localPos, float scale)
@@ -56,6 +68,7 @@ public static class Shapes
     // OnGUI 안에서만 호출. 월드 좌표 위에 글자를 띄운다.
     public static void WorldLabel(Vector3 worldPos, string text)
     {
+        if (!ShowPlaceholders) return;
         var cam = Camera.main;
         if (cam == null || string.IsNullOrEmpty(text)) return;
         Vector3 sp = cam.WorldToScreenPoint(worldPos);
