@@ -24,6 +24,7 @@ public class WeaponEntry
 
 // UI Toolkit 게임 화면 (GameUI.uxml).
 // Tab/I: 인벤토리 창 · 무기 클릭: 장착(자리 바꿈) · 장비 칸 클릭: 해제
+// 아래 퀵슬롯: 인벤토리 앞 8칸을 그대로 보여 줌. 클릭 또는 숫자키 1~8 로 장착, 왼쪽 장착 칸 클릭으로 해제
 // Space(2D 화면) / 마우스 클릭(3D 화면): 휘두르기 → 베기 이펙트 · Esc/설정 버튼: 설정 창
 // 3D 화면에서는 SwingLanded 를 받는 쪽(FirstPersonPlayer)이 나무에 맞았는지 정하고 AddTree() 를 부른다.
 // 받는 쪽이 없으면(2D 테스트 화면) 휘두를 때마다 나무 수 +1.
@@ -77,6 +78,8 @@ public class GameUIController : MonoBehaviour
     VisualElement root, inventoryWindow, settingsWindow, weaponFrame, slashFrame, equipWeapon, equipIcon, hand, handFrame, handSlash;
     Label treeLabel, coinLabel;
     readonly List<VisualElement> slotIcons = new List<VisualElement>();
+    readonly List<VisualElement> hotbarIcons = new List<VisualElement>();
+    VisualElement hotbarEquip, hotbarEquipIcon;
 
     int[] slots;
     int equipped = -1;
@@ -120,6 +123,18 @@ public class GameUIController : MonoBehaviour
             slot.RegisterCallback<ClickEvent>(_ => ClickSlot(index));
         }
         equipWeapon.RegisterCallback<ClickEvent>(_ => Unequip());
+
+        // 퀵슬롯: 인벤토리 칸 0~7 과 같은 내용
+        int h = 0;
+        foreach (var slot in root.Q("hotbar-slots").Children())
+        {
+            int index = h++;
+            hotbarIcons.Add(slot.Q(className: "slot-icon"));
+            slot.RegisterCallback<ClickEvent>(_ => ClickSlot(index));
+        }
+        hotbarEquip = root.Q("hotbar-equip");
+        hotbarEquipIcon = hotbarEquip.Q(className: "slot-icon");
+        hotbarEquip.RegisterCallback<ClickEvent>(_ => Unequip());
         root.Q<Button>("settings-button").clicked += () => SetOpen(settingsWindow, true);
         root.Q<Button>("settings-close").clicked += () => SetOpen(settingsWindow, false);
 
@@ -140,9 +155,14 @@ public class GameUIController : MonoBehaviour
             if (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame) ToggleInventory();
             if (kb.escapeKey.wasPressedThisFrame) SetOpen(settingsWindow, settingsWindow.style.display == DisplayStyle.None);
             if (spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
+            if (!AnyWindowOpen)
+                for (int k = 0; k < hotbarIcons.Count && k < HotbarKeys.Length; k++)
+                    if (kb[HotbarKeys[k]].wasPressedThisFrame) ClickSlot(k);
         }
         Animate(Time.deltaTime);
     }
+
+    static readonly Key[] HotbarKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
 
     public void ToggleInventory() => SetOpen(inventoryWindow, !InventoryOpen);
 
@@ -199,6 +219,26 @@ public class GameUIController : MonoBehaviour
     {
         TreeCount++;
         treeLabel.text = TreeCount.ToString();
+    }
+
+    public void AddCoins(int amount)
+    {
+        Coins = Mathf.Max(0, Coins + amount);
+        coinLabel.text = Coins.ToString();
+    }
+
+    public void SetSettingsOpen(bool open) => SetOpen(settingsWindow, open);
+
+    // 나무 수·코인 0, 장착 해제, 무기를 처음 칸으로 (UI 실험 씬에서 씀)
+    public void ResetState()
+    {
+        TreeCount = 0;
+        Coins = 0;
+        equipped = -1;
+        swinging = false;
+        slashFrameIndex = -1;
+        for (int s = 0; s < slots.Length; s++) slots[s] = s < weapons.Count ? s : -1;
+        Refresh();
     }
 
     // ---- 애니메이션 ----
@@ -287,6 +327,10 @@ public class GameUIController : MonoBehaviour
     {
         for (int i = 0; i < slotIcons.Count; i++) SetIcon(slotIcons[i], slots[i]);
         SetIcon(equipIcon, equipped);
+        for (int i = 0; i < hotbarIcons.Count && i < slots.Length; i++) SetIcon(hotbarIcons[i], slots[i]);
+        SetIcon(hotbarEquipIcon, equipped);
+        hotbarEquip.EnableInClassList("art-slot-sword", equipped < 0);
+        hotbarEquip.EnableInClassList("art-slot", equipped >= 0);
         // 비어 있을 때만 칼 모양 칸, 장착하면 보통 칸
         equipWeapon.EnableInClassList("art-slot-sword", equipped < 0);
         equipWeapon.EnableInClassList("art-slot", equipped >= 0);

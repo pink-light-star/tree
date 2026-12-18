@@ -40484,7 +40484,7 @@ MonoBehaviour:
   handScale: 6
   spaceToSwing: 1
   firstPersonView: 0
-  hintText: "\uB098\uBB34\uAC00 \uB3C4\uB9DD\uAC00\uC694! \uCAD3\uC544\uAC00\uC11C \uBCA0\uAE30   \xB7   WASD \uC774\uB3D9   \xB7   Shift \uB2EC\uB9AC\uAE30   \xB7   \uD074\uB9AD/Space \uD718\uB450\uB974\uAE30   \xB7   Tab \uC778\uBCA4\uD1A0\uB9AC   \xB7   Esc \uC124\uC815"
+  hintText: "\uB098\uBB34\uAC00 \uB3C4\uB9DD\uAC00\uC694! \uCAD3\uC544\uAC00\uC11C \uBCA0\uAE30   \xB7   WASD \uC774\uB3D9   \xB7   Shift \uB2EC\uB9AC\uAE30   \xB7   1~8 \uBB34\uAE30   \xB7   \uD074\uB9AD/Space \uD718\uB450\uB974\uAE30   \xB7   Tab \uC778\uBCA4\uD1A0\uB9AC   \xB7   Esc \uC124\uC815"
   startEquipped: 0
   koreanFontFamilies:
   - Apple SD Gothic Neo

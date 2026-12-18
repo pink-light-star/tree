@@ -3,7 +3,7 @@
     <Style src="project://database/Assets/UI/GameUI.Art.uss" />
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
 
-        <!-- 왼쪽 위: 베어낸 나무 수 / 코인 -->
+        <!-- 오른쪽 위: 베어낸 나무 수 / 코인 / 설정 버튼 -->
         <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
             <ui:VisualElement class="hud-item" picking-mode="Ignore">
                 <ui:VisualElement name="tree-icon" class="hud-icon art-tree-count" picking-mode="Ignore" />
@@ -13,13 +13,26 @@
                 <ui:VisualElement name="coin-icon" class="hud-icon art-coin" picking-mode="Ignore" />
                 <ui:Label name="coin-count" text="0" class="hud-label" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:Button name="settings-button" text="" class="settings-button art-setting" />
         </ui:VisualElement>
 
-        <!-- 오른쪽 위: 설정 버튼 -->
-        <ui:Button name="settings-button" text="" class="settings-button art-setting" />
+        <!-- 왼쪽 아래: 조작 안내 -->
+        <ui:Label name="hint" text="WASD 이동   ·   1~8 무기 고르기   ·   Space 휘두르기   ·   Tab 인벤토리   ·   Esc 설정" class="hint" picking-mode="Ignore" />
 
-        <!-- 아래 가운데: 조작 안내 -->
-        <ui:Label name="hint" text="Tab 인벤토리   ·   무기 클릭 장착 / 장비 칸 클릭 해제   ·   Space 휘두르기   ·   Esc 설정" class="hint" picking-mode="Ignore" />
+        <!-- 아래 가운데: 퀵슬롯 (장착 칸 + 인벤토리 앞 8칸, 숫자키 1~8) -->
+        <ui:VisualElement name="hotbar" class="hotbar" picking-mode="Ignore">
+            <ui:VisualElement name="hotbar-equip" class="slot art-slot-sword hotbar-equip"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+            <ui:VisualElement name="hotbar-slots" class="hotbar-slots" picking-mode="Ignore">
+                <ui:VisualElement name="hotbar-0" class="slot art-slot hotbar-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /><ui:Label text="1" class="hotbar-key" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="hotbar-1" class="slot art-slot hotbar-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /><ui:Label text="2" class="hotbar-key" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="hotbar-2" class="slot art-slot hotbar-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /><ui:Label text="3" class="hotbar-key" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="hotbar-3" class="slot art-slot hotbar-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /><ui:Label text="4" class="hotbar-key" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="hotbar-4" class="slot art-slot hotbar-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /><ui:Label text="5" class="hotbar-key" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="hotbar-5" class="slot art-slot hotbar-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /><ui:Label text="6" class="hotbar-key" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="hotbar-6" class="slot art-slot hotbar-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /><ui:Label text="7" class="hotbar-key" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="hotbar-7" class="slot art-slot hotbar-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /><ui:Label text="8" class="hotbar-key" picking-mode="Ignore" /></ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
 
         <!-- 3D: 화면 가운데 조준점 / 오른쪽 아래 손에 든 무기 -->
         <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />

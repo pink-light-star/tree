@@ -140,7 +140,7 @@ public static class FarmSetup
         ui.spaceToSwing = true;
         ui.firstPersonView = false;
         ui.startEquipped = 0;   // 도끼를 들고 시작
-        ui.hintText = "나무가 도망가요! 쫓아가서 베기   ·   WASD 이동   ·   Shift 달리기   ·   클릭/Space 휘두르기   ·   Tab 인벤토리   ·   Esc 설정";
+        ui.hintText = "나무가 도망가요! 쫓아가서 베기   ·   WASD 이동   ·   Shift 달리기   ·   1~8 무기   ·   클릭/Space 휘두르기   ·   Tab 인벤토리   ·   Esc 설정";
 
         var tp = player.AddComponent<TopDownPlayer>();
         tp.ui = ui; tp.body = body; tp.heldWeapon = weapon; tp.heldSlash = slash;

@@ -2,26 +2,46 @@
 
 .root { flex-grow: 1; }
 
-/* ---- HUD (왼쪽 위) ---- */
-.hud { position: absolute; left: 32px; top: 32px; flex-direction: row; }
-.hud-item { flex-direction: row; align-items: center; margin-right: 32px; }
-.hud-icon { width: 64px; height: 64px; -unity-background-scale-mode: scale-to-fit; }
-.hud-label { font-size: 40px; color: rgb(255, 255, 255); margin-left: 8px; text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.6); -unity-text-align: middle-left; }
+/* ---- HUD (오른쪽 위): 나무 수 · 코인 · 설정 버튼 ---- */
+.hud {
+    position: absolute; right: 24px; top: 24px;
+    flex-direction: row; align-items: center;
+    padding: 6px 12px; border-radius: 12px;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+.hud-item { flex-direction: row; align-items: center; margin-right: 20px; }
+.hud-icon { width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; }
+.hud-label { font-size: 32px; color: rgb(255, 255, 255); margin-left: 6px; min-width: 40px; text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.6); -unity-text-align: middle-left; }
 
-/* ---- 설정 버튼 (오른쪽 위) ---- */
 .settings-button {
-    position: absolute; right: 32px; top: 32px; width: 64px; height: 64px;
+    width: 48px; height: 48px;
     margin: 0; padding: 0; border-width: 0;
     background-color: rgba(0, 0, 0, 0);
     -unity-background-scale-mode: scale-to-fit;
 }
 .settings-button:hover { -unity-background-image-tint-color: rgb(255, 235, 200); }
 
-/* ---- 조작 안내 (아래 가운데) ---- */
+/* ---- 조작 안내 (왼쪽 아래, 퀵슬롯 위) ---- */
 .hint {
-    position: absolute; left: 0; right: 0; bottom: 32px;
-    font-size: 22px; color: rgba(255, 255, 255, 0.9); -unity-text-align: middle-center;
+    position: absolute; left: 24px; bottom: 112px;
+    font-size: 18px; color: rgba(255, 255, 255, 0.85); -unity-text-align: middle-left;
     text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.7);
+}
+
+/* ---- 퀵슬롯 (아래 가운데) ---- */
+.hotbar {
+    position: absolute; left: 0; right: 0; bottom: 20px;
+    flex-direction: row; justify-content: center; align-items: center;
+}
+.hotbar-slots {
+    flex-direction: row; padding: 4px; border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+.hotbar-equip { margin-right: 14px; border-width: 3px; border-radius: 6px; border-color: rgb(255, 214, 120); }
+.hotbar-key {
+    position: absolute; left: 3px; top: 1px;
+    font-size: 14px; color: rgb(255, 255, 255);
+    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.8);
 }
 
 /* ---- 3D 화면용: 조준점, 손에 든 무기 (2D 화면에서는 숨김) ---- */
