@@ -1,5 +1,8 @@
 # Art — 아트 (성윤지)
 
+- `Backgrounds/` — 배경 (`배경.png`, `배경2.png`, 탑뷰 배경 예시 그림)
+- `Trees/` — 나무 애니메이션 (`나무 idle.gif`)
+- `Character/` — 플레이어 애니메이션 (`idle`, `run`, `줍는 모션` gif)
 - `UI/` — 인벤토리, 코인, 설정, 나무 수 아이콘 (aseprite)
 - `Weapons/` — 도끼, 전기톱, 큰 도끼 (aseprite)
 - `Effects/` — 베기 이펙트 (aseprite)

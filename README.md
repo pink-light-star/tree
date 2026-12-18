@@ -11,17 +11,18 @@
 |---|---|
 | `Assets/Scenes/Farm.unity` | **메인.** 위에서 내려다보는 2D 농장: 타일맵 땅, 돌아다니며 도망가는 나무 41그루 (Tree > Build Farm Scene 메뉴로 다시 만들 수 있음) |
 | `Assets/Scenes/GameUI.unity` | UI 테스트 화면 |
+| `Assets/Scenes/TreeTest.unity` | 나무 프리팹 테스트 (박재홍) |
 
 ## 폴더와 담당
 
 | 폴더 | 영역 | 담당 |
 |---|---|---|
-| `Assets/Scripts/Tree` | 나무: 베기, 다시 자라기, 심기·성장 등 | 박재홍 |
+| `Assets/Scripts/Tree`, `Assets/Prefab/Tree` | 나무: 베기, 다시 자라기, 체력·이동·아이템 드롭, 나무 프리팹 | 박재홍 |
 | `Assets/Scripts/Character` | 캐릭터: 2D 이동, 나무가 돌아다니고 도망가는 움직임 | 박채완 |
 | `Assets/Scripts/UI`, `Assets/UI` | UI/UX 코드와 화면 파일 | 최민준 |
 | `Assets/Scripts/TechTree` | 테크트리 (업그레이드) | 최민준 |
 | `Assets/Scripts/Sound` | 사운드 재생 코드 | 최민준 |
-| `Assets/Art` | UI 아이콘, 무기, 이펙트, 월드 그림, 임시 그림(`Placeholder`) | 성윤지 |
+| `Assets/Art` | 배경, 나무·플레이어 애니메이션, UI 아이콘, 무기, 이펙트, 월드 그림, 임시 그림(`Placeholder`) | 성윤지 |
 | `Assets/Audio` | 효과음(`SFX`), 배경음(`BGM`) 파일 | 최민준, 성윤지 |
 | `Assets/Scripts/Core` | 공용 코드 — 고칠 때 팀에 알리기 | 모두 |
 | `Assets/Scripts/Editor` | 씬 만드는 에디터 메뉴 (Tree 메뉴) | 모두 |
