@@ -2,7 +2,7 @@
 
 진짜 나무 종류(참나무, 소나무, 자작나무, 단풍나무)를 베고 키우는 **2D 탑뷰 농장 게임** (위에서 내려다보는 농장 장르).
 
-- Unity 6000.7.0f1 (Unity 6.7), URP (2D 렌더러 + 3D 씬용 Renderer3D), 새 Input System, Aseprite Importer
+- Unity 6000.7.0f1 (Unity 6.7), URP 2D 렌더러, 새 Input System, Aseprite Importer
 - 시작 씬: `Assets/Scenes/Farm.unity` → Play
 
 ## 씬
@@ -10,7 +10,6 @@
 | 씬 | 내용 |
 |---|---|
 | `Assets/Scenes/Farm.unity` | **메인.** 위에서 내려다보는 2D 농장: 타일맵 땅, 돌아다니며 도망가는 나무 41그루 (Tree > Build Farm Scene 메뉴로 다시 만들 수 있음) |
-| `Assets/Scenes/Game3D.unity` | 예전 1인칭 3D 시험판 (참고용) |
 | `Assets/Scenes/GameUI.unity` | UI 테스트 화면 |
 
 ## 폴더와 담당
@@ -18,11 +17,11 @@
 | 폴더 | 영역 | 담당 |
 |---|---|---|
 | `Assets/Scripts/Tree` | 나무: 베기, 다시 자라기, 심기·성장 등 | 박재홍 |
-| `Assets/Scripts/Character` | 캐릭터: 1인칭·2D 이동, 나무가 돌아다니고 도망가는 움직임 | 박채완 |
+| `Assets/Scripts/Character` | 캐릭터: 2D 이동, 나무가 돌아다니고 도망가는 움직임 | 박채완 |
 | `Assets/Scripts/UI`, `Assets/UI` | UI/UX 코드와 화면 파일 | 최민준 |
 | `Assets/Scripts/TechTree` | 테크트리 (업그레이드) | 최민준 |
 | `Assets/Scripts/Sound` | 사운드 재생 코드 | 최민준 |
-| `Assets/Art` | UI 아이콘, 무기, 이펙트, 월드 그림, 재질, 임시 그림(`Placeholder`) | 성윤지 |
+| `Assets/Art` | UI 아이콘, 무기, 이펙트, 월드 그림, 임시 그림(`Placeholder`) | 성윤지 |
 | `Assets/Audio` | 효과음(`SFX`), 배경음(`BGM`) 파일 | 최민준, 성윤지 |
 | `Assets/Scripts/Core` | 공용 코드 — 고칠 때 팀에 알리기 | 모두 |
 | `Assets/Scripts/Editor` | 씬 만드는 에디터 메뉴 (Tree 메뉴) | 모두 |
@@ -52,6 +51,4 @@ WASD/방향키 이동 · Shift 달리기 · 왼쪽 클릭/Space 바라보는 쪽
 ## 미리보기
 
 ![2D 농장](Docs/screenshots/preview_farm.png)
-![나무 베기](Docs/screenshots/preview_3d_swing.png)
-![나무 쓰러짐](Docs/screenshots/preview_3d_fall.png)
 ![UI](Docs/screenshots/ui_preview.png)

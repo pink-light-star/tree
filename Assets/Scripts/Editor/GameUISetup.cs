@@ -56,7 +56,7 @@ public static class GameUISetup
         Debug.Log("GameUI: scene created at " + ScenePath);
     }
 
-    // UIDocument + GameUIController (무기·이펙트 데이터 채움). Game3DSetup 에서도 씀.
+    // UIDocument + GameUIController (무기·이펙트 데이터 채움). FarmSetup 에서도 씀.
     public static GameUIController CreateUI(PanelSettings panel)
     {
         var uiGo = new GameObject("GameUI");

@@ -1,6 +1,5 @@
 # Character — 캐릭터 프로그래밍 (박채완)
 
-- `FirstPersonPlayer.cs` — 3D 1인칭 이동: WASD, Shift 달리기, Space 점프, 마우스 시점, 왼쪽 클릭 휘두르기
 - `TopDownPlayer.cs` — 2D 농장 화면 플레이어: WASD 이동, Shift 달리기, 왼쪽 클릭/Space 휘두르기
 - `WanderMob.cs` — 2D 농장 나무의 움직임: 자기 자리 근처를 돌아다니고, 플레이어가 다가오면 도망가고, 지치면 쉬고, 맞으면 밀려남 (도망 속도·지치는 시간·쉬는 시간 숫자로 조절)
 
