@@ -194,7 +194,24 @@ public static class FarmSetup
         mover.fleeSpeed = kind.flee;
         var t = go.AddComponent<FarmTree>();
         t.species = kind.name; t.hitsToFell = kind.hits; t.crown = crown; t.stump = stump;
+        t.data = LoadOrCreateData(kind, crown.sprite, stump.sprite);
         return go;
+    }
+
+    // Assets/Data/Trees/<이름>.asset 이 있으면 그대로 쓰고 (수정한 값 유지), 없으면 기본값으로 만든다.
+    const string DataDir = "Assets/Data/Trees";
+    static TreeData LoadOrCreateData(TreeKind kind, Sprite crown, Sprite stump)
+    {
+        string path = DataDir + "/" + kind.name + ".asset";
+        var d = AssetDatabase.LoadAssetAtPath<TreeData>(path);
+        if (d != null) return d;
+        if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
+        if (!AssetDatabase.IsValidFolder(DataDir)) AssetDatabase.CreateFolder("Assets/Data", "Trees");
+        d = ScriptableObject.CreateInstance<TreeData>();
+        d.displayName = kind.name; d.hitsToFell = kind.hits; d.fleeSpeed = kind.flee;
+        d.crownSprite = crown; d.stumpSprite = stump;
+        AssetDatabase.CreateAsset(d, path);
+        return d;
     }
 
     static void Decor(Transform parent, Vector2 pos, System.Random rng)

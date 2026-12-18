@@ -1069,6 +1069,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1740166275}
   stump: {fileID: 2035181305}
+  data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
 --- !u!114 &35622747
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1213,6 +1214,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1281241811}
   stump: {fileID: 1721706617}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &45759999
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2903,6 +2905,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1810892427}
   stump: {fileID: 568967721}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &124059989
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5603,6 +5606,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1994836368}
   stump: {fileID: 942588077}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &261434609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6846,6 +6850,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1416507847}
   stump: {fileID: 1070550978}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &338098547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7879,6 +7884,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 2057024857}
   stump: {fileID: 722148958}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &390192658
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10106,6 +10112,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 211338726}
   stump: {fileID: 405434196}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &477585404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10250,6 +10257,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 113355231}
   stump: {fileID: 2069603587}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &479716937
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10578,6 +10586,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1068017526}
   stump: {fileID: 869556389}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &486660872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11342,6 +11351,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1888495440}
   stump: {fileID: 1816824699}
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
 --- !u!114 &520585309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12587,6 +12597,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1858504228}
   stump: {fileID: 86446110}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &602084162
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13891,6 +13902,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1411739931}
   stump: {fileID: 25223803}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &658355687
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14844,6 +14856,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1277386771}
   stump: {fileID: 751625212}
+  data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
 --- !u!114 &700199446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15516,6 +15529,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 438700868}
   stump: {fileID: 1005826553}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &735477853
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15936,6 +15950,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 47303785}
   stump: {fileID: 161125258}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &769102097
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16724,6 +16739,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 420003821}
   stump: {fileID: 633444097}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &819271392
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18441,6 +18457,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1723664516}
   stump: {fileID: 1918981777}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &897861344
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18962,6 +18979,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1658095395}
   stump: {fileID: 1342123565}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &926026165
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23968,6 +23986,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 642357585}
   stump: {fileID: 250676316}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &1185257859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24685,6 +24704,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1302093800}
   stump: {fileID: 1426450265}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &1238576583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27458,6 +27478,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1103300313}
   stump: {fileID: 483271171}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &1354154746
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28038,6 +28059,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 475749384}
   stump: {fileID: 1828589773}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &1374479661
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29052,6 +29074,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1157286067}
   stump: {fileID: 1443503736}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &1419908953
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29953,6 +29976,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1249007681}
   stump: {fileID: 471912640}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &1452936473
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30189,6 +30213,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 697490700}
   stump: {fileID: 998441676}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &1455120427
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31639,6 +31664,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 2108114603}
   stump: {fileID: 597839688}
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
 --- !u!114 &1536931288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31910,6 +31936,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 389847137}
   stump: {fileID: 836960810}
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
 --- !u!114 &1557439429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32710,6 +32737,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1864816458}
   stump: {fileID: 675061439}
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
 --- !u!114 &1575083517
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33071,6 +33099,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 199956203}
   stump: {fileID: 861355860}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &1616608802
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36184,6 +36213,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1969008409}
   stump: {fileID: 794371689}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &1728676305
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36901,6 +36931,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 385988180}
   stump: {fileID: 1851555493}
+  data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
 --- !u!114 &1757994725
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37981,6 +38012,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 683197702}
   stump: {fileID: 77913499}
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
 --- !u!114 &1801025689
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38250,6 +38282,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1405989376}
   stump: {fileID: 1734892760}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &1811540378
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38670,6 +38703,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 676016950}
   stump: {fileID: 1175450165}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &1828949180
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39710,6 +39744,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 609092143}
   stump: {fileID: 1905884668}
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
 --- !u!114 &1871198847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40130,6 +40165,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1568925453}
   stump: {fileID: 819454143}
+  data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
 --- !u!114 &1907242454
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41463,6 +41499,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 2054466771}
   stump: {fileID: 1492100517}
+  data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
 --- !u!114 &1950754340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43281,6 +43318,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 2136459089}
   stump: {fileID: 387132234}
+  data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
 --- !u!114 &2038570350
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43642,6 +43680,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1327632178}
   stump: {fileID: 2127101151}
+  data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
 --- !u!114 &2051362059
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44246,6 +44285,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1483830907}
   stump: {fileID: 387004543}
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
 --- !u!114 &2066607394
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44666,6 +44706,7 @@ MonoBehaviour:
   regrowSeconds: 20
   crown: {fileID: 1937905022}
   stump: {fileID: 1778290042}
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
 --- !u!114 &2078325930
 MonoBehaviour:
   m_ObjectHideFlags: 0

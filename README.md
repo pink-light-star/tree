@@ -17,7 +17,7 @@
 
 | 폴더 | 영역 | 담당 |
 |---|---|---|
-| `Assets/Scripts/Tree`, `Assets/Prefab/Tree` | 나무: 베기, 다시 자라기, 체력·이동·아이템 드롭, 나무 프리팹 | 박재홍 |
+| `Assets/Scripts/Tree`, `Assets/Prefab/Tree`, `Assets/Data/Trees` | 나무: 베기, 다시 자라기, 체력·이동·아이템 드롭, 나무 프리팹, 나무 종류 데이터 | 박재홍 |
 | `Assets/Scripts/Character` | 캐릭터: 2D 이동, 나무가 돌아다니고 도망가는 움직임 | 박채완 |
 | `Assets/Scripts/UI`, `Assets/UI` | UI/UX 코드와 화면 파일 | 최민준 |
 | `Assets/Scripts/TechTree` | 테크트리 (업그레이드) | 최민준 |
@@ -44,6 +44,8 @@ WASD/방향키 이동 · Shift 달리기 · 왼쪽 클릭/Space 바라보는 쪽
 | 소나무 | 2.5 | 4번 |
 
 플레이어는 걷기 4, Shift 달리기 6.5예요.
+
+나무 종류별 숫자는 `Assets/Data/Trees`의 나무 데이터에서 바꿔요. 새 종류는 Project 창 우클릭 → **Create → 통나무즈 → 나무 데이터**로 만들어요.
 
 ## 임시 그림
 
