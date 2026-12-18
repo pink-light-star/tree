@@ -56,6 +56,10 @@ public class UITester : MonoBehaviour
         if (GUILayout.Button(ui.InventoryOpen ? "인벤토리 닫기" : "인벤토리 열기")) ui.ToggleInventory();
         if (GUILayout.Button(ui.SettingsOpen ? "설정 닫기" : "설정 열기")) ui.SetSettingsOpen(!ui.SettingsOpen);
         GUILayout.EndHorizontal();
+        if (ui.shop != null && GUILayout.Button(ui.shop.IsOpen ? "상점 닫기" : "상점 열기 (B)"))
+        {
+            if (ui.shop.IsOpen) ui.shop.Close(); else ui.shop.Open();
+        }
 
         GUILayout.Space(6);
         if (GUILayout.Button("처음 상태로")) ui.ResetState();

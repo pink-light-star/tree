@@ -1,0 +1,235 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+// 상점에서 파는 물건 하나
+[System.Serializable]
+public class ShopItem
+{
+    public string displayName = "물건";
+    public Sprite icon;
+    [Min(0)] public int price = 10;
+    [Tooltip("물건을 고르면 상인이 하는 말 (비우면 기본 말)")]
+    [TextArea] public string merchantLine = "";
+}
+
+// 상점 창 (레거시 UI) + 상인 대사 창.
+// 화면 부품은 메뉴 Tree > Build Legacy UI 가 만들고 아래 칸들을 채운다.
+// 여는 법: B 키(시험용) 또는 다른 스크립트에서 Open(). 닫기: X 버튼 / Esc.
+// 칸을 누르면 고르고(노란 테두리), 고른 칸을 한 번 더 누르면 산다.
+// 상인 대사는 한 글자씩 나온다. 대사 창을 누르면 바로 끝까지 보인다.
+public class ShopUI : MonoBehaviour
+{
+    [Header("연결")]
+    public GameUIController game;
+
+    [Header("파는 물건 (칸 수만큼, 남는 칸은 비어 보임)")]
+    public ShopItem[] items = new ShopItem[0];
+
+    [Header("상인 대사")]
+    public string merchantName = "상인";
+    [TextArea] public string greeting = "어서 와! 천천히 둘러봐.";
+    [Tooltip("{0} = 물건 이름, {1} = 가격")]
+    [TextArea] public string selectLine = "{0}? {1}코인이야. 한 번 더 누르면 줄게.";
+    [Tooltip("{0} = 물건 이름")]
+    [TextArea] public string boughtLine = "고마워! {0}, 잘 써.";
+    [Tooltip("{0} = 모자란 코인")]
+    [TextArea] public string poorLine = "음… 코인이 {0}개 모자라.";
+    [TextArea] public string goodbyeLine = "또 와!";
+    [Tooltip("1초에 나오는 글자 수")]
+    public float charsPerSecond = 28f;
+
+    [Header("열기 키 (시험용, None 이면 안 씀)")]
+    public Key openKey = Key.B;
+
+    [Header("화면 부품 (Tree > Build Legacy UI 메뉴가 채움)")]
+    public GameObject window;
+    public Button closeButton;
+    [Tooltip("물건 칸 (Button, 자식 Icon 이 물건 그림)")]
+    public Image[] slots;
+    public Text[] priceLabels;
+    public RectTransform selection;
+    public Text speakerLabel;
+    public Text dialogueLabel;
+    public Button dialogueButton;
+
+    // 물건을 샀을 때 (코인은 이미 빠진 뒤). 인벤토리에 넣는 쪽이 받으면 된다.
+    public event System.Action<ShopItem> Bought;
+
+    public bool IsOpen => window != null && window.activeSelf;
+    public int Selected => selected;
+    public bool IsTyping => typing != null;
+    // 닫힌 프레임 (같은 프레임의 Esc 로 설정 창이 열리지 않게)
+    public int ClosedFrame { get; private set; } = -1;
+
+    int selected = -1;
+    Coroutine typing;
+    string fullLine = "";
+    bool bound;
+
+    void Start() { Bind(); }
+
+    public void Bind()
+    {
+        if (bound) return;
+        if (window == null || slots == null || dialogueLabel == null)
+        {
+            Debug.LogError("ShopUI: 화면 부품이 비어 있어요. 메뉴 Tree > Build Legacy UI 를 눌러 주세요.", this);
+            enabled = false;
+            return;
+        }
+        bound = true;
+        if (game == null) game = GetComponentInParent<GameUIController>();
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            int index = i;
+            var b = slots[i] != null ? slots[i].GetComponent<Button>() : null;
+            if (b != null) b.onClick.AddListener(() => ClickSlot(index));
+        }
+        if (closeButton != null) closeButton.onClick.AddListener(Close);
+        if (dialogueButton != null) dialogueButton.onClick.AddListener(SkipTyping);
+        if (speakerLabel != null) speakerLabel.text = merchantName;
+
+        RefreshSlots();
+        window.SetActive(false);
+    }
+
+    void Update()
+    {
+        var kb = Keyboard.current;
+        if (kb == null || !bound) return;
+        if (openKey != Key.None && kb[openKey].wasPressedThisFrame)
+        {
+            if (IsOpen) Close();
+            else if (game == null || !(game.InventoryOpen || game.SettingsOpen)) Open();
+        }
+        if (IsOpen && kb.escapeKey.wasPressedThisFrame) Close();
+    }
+
+    // ---- 열고 닫기 ----
+    public void Open()
+    {
+        if (!bound) Bind();
+        if (!bound) return;
+        window.SetActive(true);
+        transform.SetAsLastSibling();
+        Select(-1);
+        Say(greeting);
+    }
+
+    public void Close()
+    {
+        if (!IsOpen) return;
+        StopTyping();
+        window.SetActive(false);
+        ClosedFrame = Time.frameCount;
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+    }
+
+    // ---- 고르고 사기 ----
+    public void ClickSlot(int i)
+    {
+        if (!bound || i < 0 || i >= slots.Length || i >= items.Length || items[i] == null) return;
+        if (selected == i) Buy(i);
+        else
+        {
+            Select(i);
+            var it = items[i];
+            Say(string.IsNullOrEmpty(it.merchantLine) ? string.Format(selectLine, it.displayName, it.price) : it.merchantLine);
+        }
+    }
+
+    public bool Buy(int i)
+    {
+        if (!bound || i < 0 || i >= items.Length || items[i] == null) return false;
+        var it = items[i];
+        int coins = game != null ? game.Coins : 0;
+        if (coins < it.price)
+        {
+            Say(string.Format(poorLine, it.price - coins));
+            return false;
+        }
+        if (game != null) game.AddCoins(-it.price);
+        Say(string.Format(boughtLine, it.displayName));
+        Bought?.Invoke(it);
+        return true;
+    }
+
+    void Select(int i)
+    {
+        selected = i;
+        if (selection == null) return;
+        bool on = i >= 0 && i < slots.Length && slots[i] != null;
+        selection.gameObject.SetActive(on);
+        if (on) selection.anchoredPosition = slots[i].rectTransform.anchoredPosition + new Vector2(-8, 8);
+    }
+
+    void RefreshSlots()
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            var it = i < items.Length ? items[i] : null;
+            var icon = slots[i] != null ? slots[i].transform.Find("Icon")?.GetComponent<Image>() : null;
+            if (icon != null)
+            {
+                icon.enabled = it != null && it.icon != null;
+                if (icon.enabled)
+                {
+                    icon.sprite = it.icon;
+                    icon.preserveAspect = true;
+                }
+            }
+            if (priceLabels != null && i < priceLabels.Length && priceLabels[i] != null)
+                priceLabels[i].text = it != null ? it.price.ToString() : "";
+        }
+    }
+
+    // ---- 상인 대사 (한 글자씩) ----
+    public void Say(string line)
+    {
+        StopTyping();
+        fullLine = line ?? "";
+        if (!isActiveAndEnabled || charsPerSecond <= 0f)
+        {
+            dialogueLabel.text = fullLine;
+            return;
+        }
+        typing = StartCoroutine(TypeLine());
+    }
+
+    IEnumerator TypeLine()
+    {
+        dialogueLabel.text = "";
+        float t = 0f;
+        int shown = 0;
+        while (shown < fullLine.Length)
+        {
+            t += Time.unscaledDeltaTime * charsPerSecond;
+            int next = Mathf.Min(fullLine.Length, Mathf.FloorToInt(t));
+            if (next != shown)
+            {
+                shown = next;
+                dialogueLabel.text = fullLine.Substring(0, shown);
+            }
+            yield return null;
+        }
+        typing = null;
+    }
+
+    // 대사 창 클릭: 나오는 중이면 바로 끝까지
+    public void SkipTyping()
+    {
+        if (typing == null) return;
+        StopTyping();
+        dialogueLabel.text = fullLine;
+    }
+
+    void StopTyping()
+    {
+        if (typing != null) StopCoroutine(typing);
+        typing = null;
+    }
+}

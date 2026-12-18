@@ -1,7 +1,0 @@
-/* 자동 생성 파일 (Tree > Build Game UI). 직접 고치지 마세요. */
-.art-slot { background-image: url("project://database/Assets/Art/UI/inventory.aseprite?fileID=-3663687720135745900&guid=88bb50314f3be4e8387c201aff20e1f9&type=3#inventory"); }
-.art-slot-sword { background-image: url("project://database/Assets/Art/UI/inventory_sword.aseprite?fileID=6888163731410091108&guid=cc1c855b3f90c49ae8ab5be8490f231e&type=3#inventory_sword"); }
-.art-slot-head { background-image: url("project://database/Assets/Art/UI/inventory_head.aseprite?fileID=1059043697901451940&guid=86ee58d7c251643afb817dc175045855&type=3#inventory_head"); }
-.art-tree-count { background-image: url("project://database/Assets/Art/UI/tree_count.aseprite?fileID=-4652203853982429378&guid=036b6f08bcc3646c0ab8186a8f5f76eb&type=3#tree_count"); }
-.art-coin { background-image: url("project://database/Assets/Art/UI/coin.aseprite?fileID=1554217216007192397&guid=111c5a5edbc484183bdb1b8cc0c394bd&type=3#coin"); }
-.art-setting { background-image: url("project://database/Assets/Art/UI/setting.aseprite?fileID=4571160211501056051&guid=3a48b42aeec6d4ecda343b6c9cf64355&type=3#setting"); }

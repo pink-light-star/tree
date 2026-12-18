@@ -3,7 +3,7 @@
 - `Backgrounds/` — 배경 (`배경.png`, `배경2.png`, 탑뷰 배경 예시 그림)
 - `Trees/` — 나무 애니메이션 (`나무 idle.gif`)
 - `Character/` — 플레이어 애니메이션 (`idle`, `run`, `줍는 모션` gif)
-- `UI/` — 인벤토리, 코인, 설정, 나무 수 아이콘 (aseprite)
+- `UI/` — 인벤토리, 코인, 설정, 나무 수 아이콘, 상점 판·상인 대사 창 (aseprite). `UI/Shop/` 은 상점 그림을 자른 PNG
 - `Weapons/` — 도끼, 전기톱, 큰 도끼 (aseprite)
 - `Effects/` — 베기 이펙트 (aseprite)
 - `World/` — 월드 그림 (흙섬 등, aseprite)

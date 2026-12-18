@@ -1,31 +1,53 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.UIElements;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
 
-// 메뉴: Tree > Build Game UI
-// 1) Assets/UI/GameUI.Art.uss : aseprite 그림을 USS에서 쓰도록 연결 (UI Builder에서도 그림이 보임)
-// 2) Assets/UI/GameTheme.tss, GamePanelSettings.asset : UI Toolkit 화면 설정
-// 3) Assets/Scenes/GameUI.unity : 카메라 + UIDocument + GameUIController
-// 메뉴: Tree > Build UI Test Scene → Assets/Scenes/UITest.unity (위 + UITester 시험 버튼)
+// 레거시 UI (Canvas + Image + Text + Button) 만들기.
+// 메뉴
+//   Tree > Build Legacy UI (모든 씬) : GameUI·UITest 씬을 새로 만들고, Farm 씬의 UI 를 새 UI 로 바꿈
+//   Tree > Build Game UI           : Assets/Scenes/GameUI.unity (카메라 + 게임 UI)
+//   Tree > Build UI Test Scene     : Assets/Scenes/UITest.unity (위 + UITester 시험 버튼)
+// 만든 뒤에는 Hierarchy 에서 Canvas 아래 부품을 직접 옮기고 고쳐도 된다.
+// (다시 메뉴를 누르면 처음 배치로 돌아가니 주의)
 public static class GameUISetup
 {
-    const string UIDir = "Assets/UI";
     const string ScenePath = "Assets/Scenes/GameUI.unity";
     const string TestScenePath = "Assets/Scenes/UITest.unity";
+    const string FarmScenePath = "Assets/Scenes/Farm.unity";
 
-    // USS 클래스 이름 → aseprite 파일
-    static readonly (string cls, string path)[] ArtClasses =
+    const string SlotArt = "Assets/Art/UI/inventory.aseprite";
+    const string SlotSwordArt = "Assets/Art/UI/inventory_sword.aseprite";
+    const string SlotHeadArt = "Assets/Art/UI/inventory_head.aseprite";
+    const string TreeCountArt = "Assets/Art/UI/tree_count.aseprite";
+    const string CoinArt = "Assets/Art/UI/coin.aseprite";
+    const string SettingArt = "Assets/Art/UI/setting.aseprite";
+
+    // 상점 조각 그림 (Tools/shop_cut.lua 가 shop.aseprite 에서 자름) + 상인 대사 창
+    const string ShopDir = "Assets/Art/UI/Shop/";
+    const int Px = 4;   // 상점 그림 확대 배율 (픽셀이 안 뭉개지게 정수)
+
+    // 글꼴: 쿠키런체
+    const string FontPath = "Assets/Fonts/CookieRun-Regular.otf";
+    const string BoldFontPath = "Assets/Fonts/CookieRun-Bold.otf";
+    static Font font, boldFont;
+    static Font UIFont => font != null ? font : font = LoadFont(FontPath);
+    static Font UIBoldFont => boldFont != null ? boldFont : boldFont = LoadFont(BoldFontPath);
+
+    // 상점에서 파는 물건 (임시: 묘목 4개 + 무기 2개). 씬을 만든 뒤 Inspector 에서 바꿔도 됨.
+    static readonly (string name, string icon, int price)[] ShopItems =
     {
-        ("art-slot", "Assets/Art/UI/inventory.aseprite"),
-        ("art-slot-sword", "Assets/Art/UI/inventory_sword.aseprite"),
-        ("art-slot-head", "Assets/Art/UI/inventory_head.aseprite"),
-        ("art-tree-count", "Assets/Art/UI/tree_count.aseprite"),
-        ("art-coin", "Assets/Art/UI/coin.aseprite"),
-        ("art-setting", "Assets/Art/UI/setting.aseprite"),
+        ("소나무 묘목", "Assets/Art/Placeholder/tree_pine.png", 45),
+        ("참나무 묘목", "Assets/Art/Placeholder/tree_oak.png", 80),
+        ("자작나무 묘목", "Assets/Art/Placeholder/tree_birch.png", 120),
+        ("단풍나무 묘목", "Assets/Art/Placeholder/tree_maple.png", 250),
+        ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", 300),
+        ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 999),
     };
 
     // 이름, 파일, 계속 움직이는 무기인지
@@ -37,6 +59,27 @@ public static class GameUISetup
     };
     const string SlashPath = "Assets/Art/Effects/slash.aseprite";
 
+    const int InventorySlots = 16;
+    const int HotbarSlots = 8;
+    const float Slot = 64f;
+
+    static readonly Color White = Color.white;
+    static readonly Color Dim = new Color(0f, 0f, 0f, 0.35f);
+    static readonly Color Backdrop = new Color(0f, 0f, 0f, 0.45f);
+    static readonly Color Gold = new Color(1f, 0.84f, 0.47f);
+
+    // ================= 메뉴 =================
+
+    [MenuItem("Tree/Build Legacy UI (모든 씬)")]
+    public static void BuildAll()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        BuildScene(ScenePath, false);
+        BuildScene(TestScenePath, true);
+        if (File.Exists(FarmScenePath)) ReplaceUIInScene(FarmScenePath);
+        Debug.Log("레거시 UI: GameUI, UITest 씬을 만들고 Farm 씬 UI 를 바꿨어요.");
+    }
+
     [MenuItem("Tree/Build Game UI")]
     public static void Build() => BuildScene(ScenePath, false);
 
@@ -45,8 +88,6 @@ public static class GameUISetup
 
     static void BuildScene(string path, bool withTester)
     {
-        var panel = PrepareUIAssets();
-
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -56,7 +97,7 @@ public static class GameUISetup
         cam.backgroundColor = new Color(0.16f, 0.16f, 0.18f);
         cam.transform.position = new Vector3(0, 0, -10);
 
-        var ui = CreateUI(panel);
+        var ui = CreateUI();
         if (withTester) ui.gameObject.AddComponent<UITester>();
 
         EditorSceneManager.SaveScene(scene, path);
@@ -64,69 +105,437 @@ public static class GameUISetup
         Debug.Log("GameUI: scene created at " + path);
     }
 
-    // UIDocument + GameUIController (무기·이펙트 데이터 채움). FarmSetup 에서도 씀.
-    public static GameUIController CreateUI(PanelSettings panel)
+    // 씬의 예전 GameUI 를 지우고 새 레거시 UI 로 바꿈 (설정값과 플레이어 연결은 그대로)
+    static void ReplaceUIInScene(string path)
     {
-        var uiGo = new GameObject("GameUI");
-        var doc = uiGo.AddComponent<UIDocument>();
-        doc.panelSettings = panel;
-        doc.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UIDir + "/GameUI.uxml");
-        var ctrl = uiGo.AddComponent<GameUIController>();
+        var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+        var old = Object.FindObjectsByType<GameUIController>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
+
+        var ui = CreateUI();
+        if (old != null)
+        {
+            ui.spaceToSwing = old.spaceToSwing;
+            ui.hintText = old.hintText;
+            ui.startEquipped = old.startEquipped;
+            foreach (var p in Object.FindObjectsByType<TopDownPlayer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (p.ui == old || p.ui == null) { p.ui = ui; EditorUtility.SetDirty(p); }
+            Object.DestroyImmediate(old.gameObject);
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    // ================= 화면 만들기 =================
+
+    // Canvas + 게임 UI 부품 + GameUIController (무기·이펙트 데이터 채움). FarmSetup 에서도 씀.
+    public static GameUIController CreateUI()
+    {
+        EnsureEventSystem();
+
+        var go = new GameObject("GameUI", typeof(RectTransform));
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.pixelPerfect = true;
+        canvas.sortingOrder = 10;
+        var scaler = go.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
+        go.AddComponent<GraphicRaycaster>();
+
+        var ctrl = go.AddComponent<GameUIController>();
         foreach (var w in Weapons)
             ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop });
         ctrl.slash = LoadAnim(SlashPath);
+        ctrl.slotSprite = FirstSprite(SlotArt);
+        ctrl.emptyEquipSprite = FirstSprite(SlotSwordArt);
+
+        var root = go.transform;
+        BuildHud(root, ctrl);
+        BuildHint(root, ctrl);
+        BuildHotbar(root, ctrl);
+        BuildInventory(root, ctrl);
+        BuildSettings(root, ctrl);
+        BuildShop(root, ctrl);
+        // 창은 숨긴 채로 둠 (씬 편집할 때 화면을 가리지 않게). Hierarchy 에서 체크하면 보임.
+        ctrl.inventoryWindow.SetActive(false);
+        ctrl.settingsWindow.SetActive(false);
+        ctrl.shop.window.SetActive(false);
         return ctrl;
     }
 
-    // 그림 USS + 패널 설정을 만들고 패널 설정을 돌려줌
-    public static PanelSettings PrepareUIAssets()
+    // 오른쪽 위: 나무 수 · 코인 · 설정 버튼
+    static void BuildHud(Transform root, GameUIController ctrl)
     {
-        WriteArtUss();
-        return MakePanelSettings();
+        var hud = Box(root, "HUD", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), Vector2.zero);
+        AddImage(hud, null, Dim, raycast: false);
+        var row = Row(hud, 20, new RectOffset(14, 14, 6, 6), TextAnchor.MiddleRight);
+        Fit(row);
+
+        Icon(hud, "TreeIcon", FirstSprite(TreeCountArt), 48);
+        ctrl.treeLabel = Label(hud, "TreeCount", "0", 32, TextAnchor.MiddleLeft, 60);
+        Icon(hud, "CoinIcon", FirstSprite(CoinArt), 48);
+        ctrl.coinLabel = Label(hud, "CoinCount", "0", 32, TextAnchor.MiddleLeft, 60);
+
+        var settings = Box(hud, "SettingsButton", Center, Center, Vector2.zero, new Vector2(48, 48));
+        var img = AddImage(settings, FirstSprite(SettingArt), White, raycast: true);
+        ctrl.settingsButton = AddButton(settings, img);
+        Fixed(settings, 48, 48);
     }
 
-    static Sprite FirstSprite(string path) =>
-        AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(s => s.name).FirstOrDefault();
-
-    static void WriteArtUss()
+    // 왼쪽 아래: 조작 안내 (퀵슬롯 위)
+    static void BuildHint(Transform root, GameUIController ctrl)
     {
-        var sb = new StringBuilder();
-        sb.AppendLine("/* 자동 생성 파일 (Tree > Build Game UI). 직접 고치지 마세요. */");
-        foreach (var (cls, path) in ArtClasses)
-        {
-            var sprite = FirstSprite(path);
-            if (sprite == null) { Debug.LogError("그림을 찾을 수 없어요: " + path); continue; }
-            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite, out string guid, out long fileId);
-            sb.AppendLine($".{cls} {{ background-image: url(\"project://database/{path}?fileID={fileId}&guid={guid}&type=3#{sprite.name}\"); }}");
-        }
-        File.WriteAllText(UIDir + "/GameUI.Art.uss", sb.ToString());
-        AssetDatabase.ImportAsset(UIDir + "/GameUI.Art.uss");
-        AssetDatabase.ImportAsset(UIDir + "/GameUI.uxml", ImportAssetOptions.ForceUpdate);
+        var hint = Box(root, "Hint", Vector2.zero, Vector2.zero, new Vector2(24, 112), new Vector2(1500, 30));
+        ctrl.hintLabel = AddText(hint, "WASD 이동   ·   1~8 무기 고르기   ·   Space 휘두르기   ·   Tab 인벤토리   ·   B 상점   ·   Esc 설정", 18, TextAnchor.MiddleLeft);
+        ctrl.hintLabel.color = new Color(1, 1, 1, 0.85f);
     }
 
-    static PanelSettings MakePanelSettings()
+    // 아래 가운데: 장착 칸 + 퀵슬롯 8칸
+    static void BuildHotbar(Transform root, GameUIController ctrl)
     {
-        string themePath = UIDir + "/GameTheme.tss";
-        if (!File.Exists(themePath))
+        var bar = Box(root, "Hotbar", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 20), Vector2.zero);
+        Fit(Row(bar, 14, new RectOffset(), TextAnchor.MiddleCenter));
+
+        ctrl.hotbarEquip = SlotBox(bar, "Equipped", FirstSprite(SlotSwordArt));
+        var outline = ctrl.hotbarEquip.gameObject.AddComponent<Outline>();
+        outline.effectColor = Gold;
+        outline.effectDistance = new Vector2(3, -3);
+
+        var slots = Box(bar, "Slots", Center, Center, Vector2.zero, Vector2.zero);
+        AddImage(slots, null, Dim, raycast: false);
+        Row(slots, 4, new RectOffset(4, 4, 4, 4), TextAnchor.MiddleCenter);   // 부모 레이아웃이 크기를 정함
+        ctrl.hotbarSlots = new Image[HotbarSlots];
+        for (int i = 0; i < HotbarSlots; i++)
         {
-            File.WriteAllText(themePath, "@import url(\"unity-theme://default\");\n");
-            AssetDatabase.ImportAsset(themePath);
+            var s = SlotBox(slots, "Slot" + (i + 1), FirstSprite(SlotArt));
+            var key = Box(s.transform, "Key", new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, -1), new Vector2(20, 18));
+            var t = AddText(key, (i + 1).ToString(), 14, TextAnchor.UpperLeft);
+            t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -1);
+            ctrl.hotbarSlots[i] = s;
+        }
+    }
+
+    // 인벤토리 창 (Tab): 인벤토리 4x4 · 캐릭터 · 장비
+    static void BuildInventory(Transform root, GameUIController ctrl)
+    {
+        var window = FullScreen(root, "InventoryWindow");
+        ctrl.inventoryWindow = window.gameObject;
+
+        var row = Box(window, "Panels", Center, Center, Vector2.zero, Vector2.zero);
+        var rowLayout = Row(row, 40, new RectOffset(), TextAnchor.UpperCenter);
+        Fit(rowLayout);
+
+        // 인벤토리
+        var inv = Column(row, "Inventory", "인벤토리");
+        var grid = Box(inv, "Grid", Center, Center, Vector2.zero, Vector2.zero);
+        var g = grid.gameObject.AddComponent<GridLayoutGroup>();
+        g.cellSize = new Vector2(Slot, Slot);
+        g.spacing = new Vector2(4, 4);
+        g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        g.constraintCount = 4;
+        ctrl.inventorySlots = new Image[InventorySlots];
+        for (int i = 0; i < InventorySlots; i++) ctrl.inventorySlots[i] = SlotBox(grid, "Slot" + i, FirstSprite(SlotArt));
+
+        // 캐릭터 (장착한 무기를 크게)
+        var chr = Column(row, "Character", "캐릭터");
+        var box = Box(chr, "CharacterBox", Center, Center, Vector2.zero, new Vector2(256, 272));
+        AddImage(box, null, new Color32(140, 140, 148, 255), raycast: false);
+        Fixed(box, 256, 272);
+        var canvas = Box(box, "WeaponCanvas", Center, Center, Vector2.zero, new Vector2(192, 192));
+        ctrl.weaponFrame = AddImage(Box(canvas, "WeaponFrame", new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(64, 64)), null, White, raycast: false);
+        ctrl.slashFrame = AddImage(Box(canvas, "SlashFrame", new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(64, 64)), null, White, raycast: false);
+
+        // 장비
+        var eq = Column(row, "Equipment", "장비");
+        ctrl.equipSlot = SlotBox(eq, "Weapon", FirstSprite(SlotSwordArt));
+        var head = SlotBox(eq, "Head", FirstSprite(SlotHeadArt));
+        Object.DestroyImmediate(head.GetComponent<Button>());   // 머리 칸은 아직 기능 없음
+    }
+
+    // 설정 창 (설정 버튼 / Esc)
+    static void BuildSettings(Transform root, GameUIController ctrl)
+    {
+        var window = FullScreen(root, "SettingsWindow");
+        ctrl.settingsWindow = window.gameObject;
+
+        var box = Box(window, "Box", Center, Center, Vector2.zero, Vector2.zero);
+        AddImage(box, null, new Color32(40, 40, 46, 255), raycast: true);
+        var v = box.gameObject.AddComponent<VerticalLayoutGroup>();
+        v.padding = new RectOffset(24, 24, 24, 24);
+        v.spacing = 16;
+        v.childAlignment = TextAnchor.MiddleCenter;
+        v.childControlWidth = v.childControlHeight = true;
+        v.childForceExpandWidth = v.childForceExpandHeight = false;
+        Fit(v);
+        box.gameObject.AddComponent<LayoutElement>().minWidth = 320;
+
+        Label(box, "Title", "설정", 28, TextAnchor.MiddleCenter, 0);
+        var text = Label(box, "Text", "준비 중이에요", 22, TextAnchor.MiddleCenter, 0);
+        text.color = new Color32(220, 220, 220, 255);
+
+        var close = Box(box, "CloseButton", Center, Center, Vector2.zero, new Vector2(120, 44));
+        var img = AddImage(close, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"), White, raycast: true);
+        img.type = Image.Type.Sliced;
+        ctrl.settingsClose = AddButton(close, img);
+        var label = Stretch(close, "Text");
+        var t = AddText(label, "닫기", 22, TextAnchor.MiddleCenter);
+        t.color = new Color32(50, 50, 50, 255);
+        Fixed(close, 120, 44);
+    }
+
+    // 상점 창 (B 키 / ShopUI.Open): 위 shop.aseprite 판, 아래 상인 대사 창
+    static void BuildShop(Transform root, GameUIController ctrl)
+    {
+        var holder = Stretch(root, "Shop");   // 늘 켜져 있음 (B 키 받음)
+        var shop = holder.gameObject.AddComponent<ShopUI>();
+        shop.game = ctrl;
+        ctrl.shop = shop;
+        shop.items = ShopItems.Select(i => new ShopItem { displayName = i.name, icon = FirstSprite(i.icon), price = i.price }).ToArray();
+
+        var window = FullScreen(holder, "ShopWindow");
+        shop.window = window.gameObject;
+
+        // 판 136x138 → x4. 대사 창(높이 176)과 합쳐 화면 가운데
+        var panelSize = new Vector2(136, 138) * Px;
+        const float gap = 16f, talkH = 176f, talkW = 640f;
+        float total = panelSize.y + gap + talkH;
+        var panel = Box(window, "Panel", Center, Center, new Vector2(0, total / 2f - panelSize.y / 2f), panelSize);
+        AddImage(panel, ShopSprite("shop_panel"), White, raycast: true);
+
+        const int cols = 3, rows = 2;
+        shop.slots = new Image[cols * rows];
+        shop.priceLabels = new Text[cols * rows];
+        for (int i = 0; i < cols * rows; i++)
+        {
+            int c = i % cols, r = i / cols;
+            var slot = ArtBox(panel, "Slot" + i, 16 + 36 * c, 28 + 50 * r, 32, 32);
+            var img = AddImage(slot, ShopSprite("shop_slot"), White, raycast: true);
+            AddButton(slot, img);
+            var icon = Box(slot, "Icon", Center, Center, Vector2.zero, new Vector2(22, 22) * Px);
+            AddImage(icon, null, White, raycast: false).enabled = false;
+            shop.slots[i] = img;
+
+            var tag = ArtBox(panel, "Price" + i, 16 + 36 * c, 62 + 50 * r, 32, 11);
+            AddImage(tag, ShopSprite("shop_price"), White, raycast: false);
+            var label = Stretch(tag, "Text");
+            label.offsetMin = new Vector2(11 * Px, 0);   // 동전 그림 오른쪽부터
+            label.offsetMax = new Vector2(-3 * Px, 0);
+            var t = AddText(label, ShopItems.Length > i ? ShopItems[i].price.ToString() : "", 26, TextAnchor.MiddleRight);
+            t.font = UIBoldFont;
+            t.color = new Color32(0xfe, 0xd7, 0x87, 255);
+            t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
+            shop.priceLabels[i] = t;
         }
 
-        string panelPath = UIDir + "/GamePanelSettings.asset";
-        var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(panelPath);
-        if (panel == null)
-        {
-            panel = ScriptableObject.CreateInstance<PanelSettings>();
-            AssetDatabase.CreateAsset(panel, panelPath);
-        }
-        panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(themePath);
-        panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-        panel.referenceResolution = new Vector2Int(1920, 1080);
-        panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-        panel.match = 0.5f;
-        EditorUtility.SetDirty(panel);
-        return panel;
+        var sel = ArtBox(panel, "Selection", 14, 26, 36, 36);
+        AddImage(sel, ShopSprite("shop_select"), White, raycast: false);
+        sel.gameObject.SetActive(false);
+        shop.selection = sel;
+
+        var close = ArtBox(panel, "CloseButton", 114, 2, 18, 18);
+        shop.closeButton = AddButton(close, AddImage(close, ShopSprite("shop_close"), White, raycast: true));
+
+        // 상인 대사 창: shop_text.png 를 9칸 늘리기(Sliced)로 넓게
+        var talk = Box(window, "Dialogue", Center, Center, new Vector2(0, -total / 2f + talkH / 2f), new Vector2(talkW, talkH));
+        var talkImg = AddImage(talk, ShopSprite("shop_text"), White, raycast: true);
+        talkImg.type = Image.Type.Sliced;
+        talkImg.pixelsPerUnitMultiplier = 1f / Px;
+        shop.dialogueButton = AddButton(talk, talkImg);
+        shop.dialogueButton.transition = Selectable.Transition.None;
+
+        var brown = new Color32(0x6b, 0x3a, 0x1a, 255);
+        var name = Box(talk, "Speaker", new Vector2(0, 1), new Vector2(0, 1), new Vector2(32, -22), new Vector2(300, 36));
+        shop.speakerLabel = AddText(name, shop.merchantName, 30, TextAnchor.MiddleLeft);
+        shop.speakerLabel.font = UIBoldFont;
+        shop.speakerLabel.color = new Color32(0x9a, 0x4f, 0x1c, 255);
+
+        var line = Stretch(talk, "Line");
+        line.offsetMin = new Vector2(32, 22);
+        line.offsetMax = new Vector2(-32, -64);
+        shop.dialogueLabel = AddText(line, shop.greeting, 28, TextAnchor.UpperLeft);
+        shop.dialogueLabel.color = brown;
+        shop.dialogueLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+        shop.dialogueLabel.lineSpacing = 1.15f;
+    }
+
+    // 그림 픽셀 좌표(왼쪽 위 기준)로 놓는 상자, Px 배
+    static RectTransform ArtBox(Transform parent, string name, int x, int y, int w, int h)
+        => Box(parent, name, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x * Px, -y * Px), new Vector2(w * Px, h * Px));
+
+    static Sprite ShopSprite(string file)
+    {
+        var path = ShopDir + file + ".png";
+        var s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (s == null) Debug.LogError("상점 그림을 찾을 수 없어요: " + path);
+        return s;
+    }
+
+    static Font LoadFont(string path)
+    {
+        var f = AssetDatabase.LoadAssetAtPath<Font>(path);
+        if (f == null) Debug.LogWarning("글꼴을 찾을 수 없어요 (기본 글꼴 사용): " + path);
+        return f;
+    }
+
+    // ================= 부품 =================
+
+    static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
+
+    static RectTransform Box(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.layer = LayerMask.NameToLayer("UI");
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = anchor;
+        rt.pivot = pivot;
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        return rt;
+    }
+
+    // 부모를 꽉 채우는 상자
+    static RectTransform Stretch(Transform parent, string name)
+    {
+        var rt = Box(parent, name, Center, Center, Vector2.zero, Vector2.zero);
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        return rt;
+    }
+
+    // 화면 전체를 살짝 어둡게 덮는 창 배경 (뒤쪽 클릭 막음)
+    static RectTransform FullScreen(Transform root, string name)
+    {
+        var rt = Stretch(root, name);
+        AddImage(rt, null, Backdrop, raycast: true);
+        return rt;
+    }
+
+    // 제목 + 내용이 세로로 쌓이는 패널
+    static RectTransform Column(Transform parent, string name, string title)
+    {
+        var col = Box(parent, name, Center, Center, Vector2.zero, Vector2.zero);
+        var v = col.gameObject.AddComponent<VerticalLayoutGroup>();
+        v.spacing = 10;
+        v.childAlignment = TextAnchor.UpperCenter;
+        v.childControlWidth = v.childControlHeight = true;
+        v.childForceExpandWidth = v.childForceExpandHeight = false;
+        Label(col, "Title", title, 28, TextAnchor.MiddleCenter, 0).GetComponent<LayoutElement>().preferredHeight = 44;
+        return col;
+    }
+
+    static HorizontalLayoutGroup Row(RectTransform rt, float spacing, RectOffset padding, TextAnchor align)
+    {
+        var h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+        h.spacing = spacing;
+        h.padding = padding;
+        h.childAlignment = align;
+        h.childControlWidth = h.childControlHeight = true;
+        h.childForceExpandWidth = h.childForceExpandHeight = false;
+        return h;
+    }
+
+    static void Fit(LayoutGroup group)
+    {
+        var f = group.gameObject.AddComponent<ContentSizeFitter>();
+        f.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        f.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+    }
+
+    static void Fixed(RectTransform rt, float w, float h)
+    {
+        var le = rt.GetComponent<LayoutElement>();
+        if (le == null) le = rt.gameObject.AddComponent<LayoutElement>();
+        le.minWidth = le.preferredWidth = w;
+        le.minHeight = le.preferredHeight = h;
+    }
+
+    static Image AddImage(RectTransform rt, Sprite sprite, Color color, bool raycast)
+    {
+        var img = rt.gameObject.AddComponent<Image>();
+        img.sprite = sprite;
+        img.color = color;
+        img.raycastTarget = raycast;
+        return img;
+    }
+
+    static Button AddButton(RectTransform rt, Image target)
+    {
+        var b = rt.gameObject.AddComponent<Button>();
+        b.targetGraphic = target;
+        var c = b.colors;
+        c.highlightedColor = new Color(1f, 0.92f, 0.78f);
+        c.pressedColor = new Color(0.85f, 0.78f, 0.66f);
+        b.colors = c;
+        var nav = b.navigation;
+        nav.mode = Navigation.Mode.None;   // Space/방향키가 버튼을 누르지 않게
+        b.navigation = nav;
+        return b;
+    }
+
+    static Text AddText(RectTransform rt, string text, int size, TextAnchor align)
+    {
+        var t = rt.gameObject.AddComponent<Text>();
+        t.font = UIFont != null ? UIFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.text = text;
+        t.fontSize = size;
+        t.alignment = align;
+        t.color = White;
+        t.raycastTarget = false;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        return t;
+    }
+
+    // 레이아웃 안에 들어가는 글자 (그림자 있음)
+    static Text Label(Transform parent, string name, string text, int size, TextAnchor align, float minWidth)
+    {
+        var rt = Box(parent, name, Center, Center, Vector2.zero, Vector2.zero);
+        var t = AddText(rt, text, size, align);
+        if (size >= 28 && UIBoldFont != null) t.font = UIBoldFont;   // 제목은 굵게
+        rt.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
+        var le = rt.gameObject.AddComponent<LayoutElement>();
+        le.minWidth = minWidth;
+        return t;
+    }
+
+    static void Icon(Transform parent, string name, Sprite sprite, float size)
+    {
+        var rt = Box(parent, name, Center, Center, Vector2.zero, new Vector2(size, size));
+        var img = AddImage(rt, sprite, White, raycast: false);
+        img.preserveAspect = true;
+        Fixed(rt, size, size);
+    }
+
+    // 무기 칸: 배경 Image + Button, 자식 Icon (무기 그림, 처음엔 숨김)
+    static Image SlotBox(Transform parent, string name, Sprite bg)
+    {
+        var rt = Box(parent, name, Center, Center, Vector2.zero, new Vector2(Slot, Slot));
+        var img = AddImage(rt, bg, White, raycast: true);
+        AddButton(rt, img);
+        Fixed(rt, Slot, Slot);
+        var icon = Box(rt, "Icon", Center, Center, Vector2.zero, new Vector2(48, 48));
+        AddImage(icon, null, White, raycast: false).enabled = false;
+        return img;
+    }
+
+    static void EnsureEventSystem()
+    {
+        if (Object.FindAnyObjectByType<EventSystem>() != null) return;
+        var es = new GameObject("EventSystem", typeof(EventSystem));
+        var module = es.AddComponent<InputSystemUIInputModule>();   // 새 Input System 용
+        module.AssignDefaultActions();
+    }
+
+    // ================= aseprite 읽기 =================
+
+    static Sprite FirstSprite(string path)
+    {
+        var s = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(x => x.name).FirstOrDefault();
+        if (s == null) Debug.LogError("그림을 찾을 수 없어요: " + path);
+        return s;
     }
 
     // Aseprite Importer가 만든 애니메이션 클립에서 프레임 순서와 시간을 읽는다
