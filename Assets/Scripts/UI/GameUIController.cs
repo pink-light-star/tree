@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.TextCore.Text;
-using UnityEngine.UIElements;
+using UnityEngine.UI;
 
 // aseprite 애니메이션 한 개 (Aseprite Importer가 만든 프레임 스프라이트 + 프레임 시간)
 [System.Serializable]
@@ -22,12 +22,13 @@ public class WeaponEntry
     public bool loopIdle;
 }
 
-// UI Toolkit 게임 화면 (GameUI.uxml).
+// 레거시 UI (Canvas + Image + Text + Button) 게임 화면.
+// 화면 부품은 메뉴 Tree > Build Legacy UI 가 만들고 아래 칸들을 채운다. Hierarchy 에서 직접 옮기고 고쳐도 된다.
 // Tab/I: 인벤토리 창 · 무기 클릭: 장착(자리 바꿈) · 장비 칸 클릭: 해제
-// Space(2D 화면) / 마우스 클릭(3D 화면): 휘두르기 → 베기 이펙트 · Esc/설정 버튼: 설정 창
-// 3D 화면에서는 SwingLanded 를 받는 쪽(FirstPersonPlayer)이 나무에 맞았는지 정하고 AddTree() 를 부른다.
-// 받는 쪽이 없으면(2D 테스트 화면) 휘두를 때마다 나무 수 +1.
-[RequireComponent(typeof(UIDocument))]
+// 아래 퀵슬롯: 인벤토리 앞 8칸을 그대로 보여 줌. 클릭 또는 숫자키 1~8 로 장착, 왼쪽 장착 칸 클릭으로 해제
+// Space: 휘두르기 → 베기 이펙트 · Esc/설정 버튼: 설정 창
+// SwingLanded 를 받는 쪽(TopDownPlayer)이 나무에 맞았는지 정하고 AddTree() 를 부른다.
+// 받는 쪽이 없으면(UI 실험 씬) 휘두를 때마다 나무 수 +1.
 public class GameUIController : MonoBehaviour
 {
     public List<WeaponEntry> weapons = new List<WeaponEntry>();
@@ -36,23 +37,45 @@ public class GameUIController : MonoBehaviour
     [Header("크기 (픽셀아트가 안 뭉개지게 정수 배율)")]
     public int iconScaleMax = 2;
     public int characterScale = 3;
-    public int handScale = 6;
 
-    [Header("3D 화면 설정")]
-    [Tooltip("켜면 Space 로 휘두름 (2D 화면). 3D 화면에서는 Space 가 점프라서 끔")]
+    [Header("설정")]
+    [Tooltip("Space 로 휘두르기")]
     public bool spaceToSwing = true;
-    [Tooltip("3D 화면 조준점·손에 든 무기 보이기")]
-    public bool firstPersonView = false;
     [Tooltip("비어 있지 않으면 아래 안내 문구를 이걸로 바꿈")]
     public string hintText = "";
     [Tooltip("시작할 때 장착할 무기 번호 (-1 = 없음)")]
     public int startEquipped = -1;
 
+    [Header("한글 글꼴 (메뉴가 쿠키런체를 넣어 둠. 기본 글꼴인 글자만 컴퓨터 글꼴로 바꿈)")]
+    public string[] koreanFontFamilies = { "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR" };
+
+    [Header("화면 부품 (Tree > Build Legacy UI 메뉴가 채움)")]
+    public Text treeLabel;
+    public Text coinLabel;
+    public Text hintLabel;
+    public Button settingsButton;
+    public Button settingsClose;
+    public GameObject inventoryWindow;
+    public GameObject settingsWindow;
+    [Tooltip("상점 창 (열려 있으면 Tab·Esc·휘두르기를 상점이 먼저 씀)")]
+    public ShopUI shop;
+    [Tooltip("인벤토리 칸 (배경 Image + Button, 자식 Icon 이 무기 그림)")]
+    public Image[] inventorySlots;
+    [Tooltip("퀵슬롯 칸 = 인벤토리 앞쪽 칸과 같은 내용")]
+    public Image[] hotbarSlots;
+    [Tooltip("인벤토리 창의 장비(무기) 칸")]
+    public Image equipSlot;
+    [Tooltip("퀵슬롯 왼쪽 장착 칸")]
+    public Image hotbarEquip;
+    [Tooltip("캐릭터 상자 속 무기 / 베기 이펙트 (부모 = aseprite 캔버스 크기 상자)")]
+    public Image weaponFrame;
+    public Image slashFrame;
+    [Tooltip("빈 장비 칸 그림 / 무기가 있을 때 칸 그림")]
+    public Sprite emptyEquipSprite;
+    public Sprite slotSprite;
+
     // 무기가 내려찍는 순간 (애니메이션 끝 / 전기톱은 바로)
     public event System.Action SwingLanded;
-
-    [Header("한글 글꼴 (컴퓨터에 깔린 글꼴에서 찾음)")]
-    public string[] koreanFontFamilies = { "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR" };
 
     public int TreeCount { get; private set; }
     public int Coins { get; private set; }
@@ -62,21 +85,29 @@ public class GameUIController : MonoBehaviour
     // 화면 좌표(마우스)가 UI 버튼 위인지 (버튼 누를 때 게임 속에서 휘두르지 않게)
     public bool IsPointerOverButton(Vector2 screenPos)
     {
-        if (root == null || root.panel == null) return false;
-        var p = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screenPos.x, Screen.height - screenPos.y));
-        var e = root.panel.Pick(p);
-        return e is Button || (e != null && e.GetFirstAncestorOfType<Button>() != null);
+        var es = EventSystem.current;
+        if (es == null) return false;
+        var data = new PointerEventData(es) { position = screenPos };
+        raycastResults.Clear();
+        es.RaycastAll(data, raycastResults);
+        foreach (var r in raycastResults)
+            if (r.gameObject.GetComponentInParent<Selectable>() != null) return true;
+        return false;
     }
     // 지금 보여 줄 무기/이펙트 프레임 (게임 화면 속 캐릭터가 손에 들 때 씀)
     public Sprite CurrentWeaponSprite => equipped >= 0 ? weapons[equipped].anim.frames[weaponFrameIndex] : null;
     public Sprite CurrentSlashSprite => slashFrameIndex >= 0 && slash != null && slash.frames.Length > 0 ? slash.frames[slashFrameIndex] : null;
-    public bool InventoryOpen => inventoryWindow != null && inventoryWindow.style.display != DisplayStyle.None;
-    public bool SettingsOpen => settingsWindow != null && settingsWindow.style.display != DisplayStyle.None;
-    public bool AnyWindowOpen => InventoryOpen || SettingsOpen;
+    public bool InventoryOpen => inventoryWindow != null && inventoryWindow.activeSelf;
+    public bool SettingsOpen => settingsWindow != null && settingsWindow.activeSelf;
+    public bool ShopOpen => shop != null && (shop.IsOpen || shop.ClosedFrame == Time.frameCount);
+    public bool AnyWindowOpen => InventoryOpen || SettingsOpen || ShopOpen;
 
-    VisualElement root, inventoryWindow, settingsWindow, weaponFrame, slashFrame, equipWeapon, equipIcon, hand, handFrame, handSlash;
-    Label treeLabel, coinLabel;
-    readonly List<VisualElement> slotIcons = new List<VisualElement>();
+    static readonly Key[] HotbarKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
+
+    readonly List<RaycastResult> raycastResults = new List<RaycastResult>();
+    readonly List<Image> slotIcons = new List<Image>();
+    readonly List<Image> hotbarIcons = new List<Image>();
+    Image equipIcon, hotbarEquipIcon;
 
     int[] slots;
     int equipped = -1;
@@ -92,44 +123,58 @@ public class GameUIController : MonoBehaviour
     public void Bind()
     {
         if (bound) return;
+        if (treeLabel == null || coinLabel == null || inventoryWindow == null || inventorySlots == null || inventorySlots.Length == 0)
+        {
+            Debug.LogError("GameUI: 화면 부품이 비어 있어요. 메뉴 Tree > Build Legacy UI 를 눌러 주세요.", this);
+            enabled = false;
+            return;
+        }
         bound = true;
 
-        root = GetComponent<UIDocument>().rootVisualElement;
         ApplyKoreanFont();
+        if (!string.IsNullOrEmpty(hintText) && hintLabel != null) hintLabel.text = hintText;
 
-        inventoryWindow = root.Q("inventory-window");
-        settingsWindow = root.Q("settings-window");
-        weaponFrame = root.Q("weapon-frame");
-        slashFrame = root.Q("slash-frame");
-        equipWeapon = root.Q("equip-weapon");
-        equipIcon = equipWeapon.Q(className: "slot-icon");
-        hand = root.Q("hand");
-        handFrame = root.Q("hand-frame");
-        handSlash = root.Q("hand-slash");
-        root.Q("crosshair").style.display = firstPersonView ? DisplayStyle.Flex : DisplayStyle.None;
-        if (!string.IsNullOrEmpty(hintText)) root.Q<Label>("hint").text = hintText;
-        treeLabel = root.Q<Label>("tree-count");
-        coinLabel = root.Q<Label>("coin-count");
-
-        var grid = root.Q("inventory-grid");
-        int i = 0;
-        foreach (var slot in grid.Children())
+        for (int i = 0; i < inventorySlots.Length; i++)
         {
-            int index = i++;
-            slotIcons.Add(slot.Q(className: "slot-icon"));
-            slot.RegisterCallback<ClickEvent>(_ => ClickSlot(index));
+            int index = i;
+            slotIcons.Add(IconOf(inventorySlots[i]));
+            OnClick(inventorySlots[i], () => ClickSlot(index));
         }
-        equipWeapon.RegisterCallback<ClickEvent>(_ => Unequip());
-        root.Q<Button>("settings-button").clicked += () => SetOpen(settingsWindow, true);
-        root.Q<Button>("settings-close").clicked += () => SetOpen(settingsWindow, false);
+        if (hotbarSlots != null)
+            for (int i = 0; i < hotbarSlots.Length; i++)
+            {
+                int index = i;
+                hotbarIcons.Add(IconOf(hotbarSlots[i]));
+                OnClick(hotbarSlots[i], () => ClickSlot(index));
+            }
+        equipIcon = IconOf(equipSlot);
+        hotbarEquipIcon = IconOf(hotbarEquip);
+        OnClick(equipSlot, Unequip);
+        OnClick(hotbarEquip, Unequip);
+        if (settingsButton != null) settingsButton.onClick.AddListener(() => SetSettingsOpen(true));
+        if (settingsClose != null) settingsClose.onClick.AddListener(() => SetSettingsOpen(false));
 
         slots = new int[slotIcons.Count];
         for (int s = 0; s < slots.Length; s++) slots[s] = s < weapons.Count ? s : -1;
         if (startEquipped >= 0 && startEquipped < weapons.Count) ClickSlot(startEquipped);
 
-        SetOpen(inventoryWindow, false);
-        SetOpen(settingsWindow, false);
+        inventoryWindow.SetActive(false);
+        SetSettingsOpen(false);
         Refresh();
+    }
+
+    static Image IconOf(Image slot)
+    {
+        if (slot == null) return null;
+        var t = slot.transform.Find("Icon");
+        return t != null ? t.GetComponent<Image>() : null;
+    }
+
+    static void OnClick(Image slot, UnityEngine.Events.UnityAction action)
+    {
+        if (slot == null) return;
+        var b = slot.GetComponent<Button>();
+        if (b != null) b.onClick.AddListener(action);
     }
 
     void Update()
@@ -137,20 +182,28 @@ public class GameUIController : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            if (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame) ToggleInventory();
-            if (kb.escapeKey.wasPressedThisFrame) SetOpen(settingsWindow, settingsWindow.style.display == DisplayStyle.None);
-            if (spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
+            bool shopOpen = ShopOpen;   // 상점이 열려 있으면 Esc 는 상점이 닫음
+            if (!shopOpen && (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame)) ToggleInventory();
+            if (!shopOpen && kb.escapeKey.wasPressedThisFrame) SetSettingsOpen(!SettingsOpen);
+            if (!shopOpen && spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
+            if (!AnyWindowOpen)
+                for (int k = 0; k < hotbarIcons.Count && k < HotbarKeys.Length; k++)
+                    if (kb[HotbarKeys[k]].wasPressedThisFrame) ClickSlot(k);
         }
         Animate(Time.deltaTime);
     }
 
-    public void ToggleInventory() => SetOpen(inventoryWindow, !InventoryOpen);
+    public void ToggleInventory() => inventoryWindow.SetActive(!InventoryOpen);
 
-    static void SetOpen(VisualElement e, bool open) => e.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+    public void SetSettingsOpen(bool open)
+    {
+        if (settingsWindow != null) settingsWindow.SetActive(open);
+    }
 
     // ---- 장착 ----
     public void ClickSlot(int i)
     {
+        if (!bound || i < 0 || i >= slots.Length) return;
         int w = slots[i];
         if (w < 0) return;
         slots[i] = equipped;   // 장착 중이던 무기는 이 칸으로 (없으면 빈 칸)
@@ -163,7 +216,7 @@ public class GameUIController : MonoBehaviour
 
     public void Unequip()
     {
-        if (equipped < 0) return;
+        if (!bound || equipped < 0) return;
         int empty = System.Array.IndexOf(slots, -1);
         if (empty < 0) return;   // 인벤토리가 꽉 참
         slots[empty] = equipped;
@@ -198,7 +251,26 @@ public class GameUIController : MonoBehaviour
     public void AddTree()
     {
         TreeCount++;
-        treeLabel.text = TreeCount.ToString();
+        if (treeLabel != null) treeLabel.text = TreeCount.ToString();
+    }
+
+    public void AddCoins(int amount)
+    {
+        Coins = Mathf.Max(0, Coins + amount);
+        if (coinLabel != null) coinLabel.text = Coins.ToString();
+    }
+
+    // 나무 수·코인 0, 장착 해제, 무기를 처음 칸으로 (UI 실험 씬에서 씀)
+    public void ResetState()
+    {
+        if (!bound) return;
+        TreeCount = 0;
+        Coins = 0;
+        equipped = -1;
+        swinging = false;
+        slashFrameIndex = -1;
+        for (int s = 0; s < slots.Length; s++) slots[s] = s < weapons.Count ? s : -1;
+        Refresh();
     }
 
     // ---- 애니메이션 ----
@@ -206,16 +278,14 @@ public class GameUIController : MonoBehaviour
     {
         if (!bound) return;
 
-        hand.style.display = firstPersonView && equipped >= 0 ? DisplayStyle.Flex : DisplayStyle.None;
         if (equipped < 0)
         {
-            weaponFrame.style.display = DisplayStyle.None;
+            Show(weaponFrame, false);
         }
         else
         {
             var w = weapons[equipped];
             var a = w.anim;
-            weaponFrame.style.display = DisplayStyle.Flex;
             if ((swinging || w.loopIdle) && a.frames.Length > 0)
             {
                 weaponTimer += dt;
@@ -236,14 +306,13 @@ public class GameUIController : MonoBehaviour
                     }
                 }
             }
+            Show(weaponFrame, true);
             DrawFrame(weaponFrame, a, weaponFrameIndex, characterScale);
-            if (firstPersonView) DrawFrame(handFrame, a, weaponFrameIndex, handScale);
         }
 
         if (slashFrameIndex < 0 || slash == null || slash.frames.Length == 0)
         {
-            slashFrame.style.display = DisplayStyle.None;
-            handSlash.style.display = DisplayStyle.None;
+            Show(slashFrame, false);
         }
         else
         {
@@ -254,75 +323,82 @@ public class GameUIController : MonoBehaviour
                 slashFrameIndex++;
                 if (slashFrameIndex >= slash.frames.Length) slashFrameIndex = -1;
             }
-            if (slashFrameIndex >= 0)
-            {
-                slashFrame.style.display = DisplayStyle.Flex;
-                DrawFrame(slashFrame, slash, slashFrameIndex, characterScale);
-                handSlash.style.display = firstPersonView ? DisplayStyle.Flex : DisplayStyle.None;
-                if (firstPersonView) DrawFrame(handSlash, slash, slashFrameIndex, handScale);
-            }
-            else
-            {
-                slashFrame.style.display = DisplayStyle.None;
-                handSlash.style.display = DisplayStyle.None;
-            }
+            Show(slashFrame, slashFrameIndex >= 0);
+            if (slashFrameIndex >= 0) DrawFrame(slashFrame, slash, slashFrameIndex, characterScale);
         }
     }
 
-    // 잘린 프레임을 aseprite 캔버스 원래 위치에 그린다.
-    // Aseprite Importer 기본값: 피벗 = 캔버스 아래 가운데.
-    static void DrawFrame(VisualElement e, SpriteAnim a, int index, int scale)
+    static void Show(Image img, bool on)
     {
+        if (img != null) img.enabled = on;
+    }
+
+    // 잘린 프레임을 aseprite 캔버스 원래 위치에 그린다 (부모 = 캔버스 크기 상자, 왼쪽 위 기준).
+    // Aseprite Importer 기본값: 피벗 = 캔버스 아래 가운데.
+    static void DrawFrame(Image img, SpriteAnim a, int index, int scale)
+    {
+        if (img == null) return;
         var s = a.frames[index];
         var r = s.rect;
-        e.style.backgroundImage = new StyleBackground(s);
-        e.style.width = r.width * scale;
-        e.style.height = r.height * scale;
-        e.style.left = (a.canvasSize / 2f - s.pivot.x) * scale;
-        e.style.top = (a.canvasSize + s.pivot.y - r.height) * scale;
+        var rt = img.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        img.sprite = s;
+        rt.sizeDelta = new Vector2(r.width * scale, r.height * scale);
+        rt.anchoredPosition = new Vector2((a.canvasSize / 2f - s.pivot.x) * scale, -(a.canvasSize + s.pivot.y - r.height) * scale);
     }
 
     // ---- 화면 갱신 ----
     void Refresh()
     {
         for (int i = 0; i < slotIcons.Count; i++) SetIcon(slotIcons[i], slots[i]);
+        for (int i = 0; i < hotbarIcons.Count; i++) SetIcon(hotbarIcons[i], i < slots.Length ? slots[i] : -1);
         SetIcon(equipIcon, equipped);
+        SetIcon(hotbarEquipIcon, equipped);
         // 비어 있을 때만 칼 모양 칸, 장착하면 보통 칸
-        equipWeapon.EnableInClassList("art-slot-sword", equipped < 0);
-        equipWeapon.EnableInClassList("art-slot", equipped >= 0);
+        var bg = equipped < 0 && emptyEquipSprite != null ? emptyEquipSprite : slotSprite;
+        if (bg != null)
+        {
+            if (equipSlot != null) equipSlot.sprite = bg;
+            if (hotbarEquip != null) hotbarEquip.sprite = bg;
+        }
         treeLabel.text = TreeCount.ToString();
         coinLabel.text = Coins.ToString();
         Animate(0f);
     }
 
-    void SetIcon(VisualElement icon, int w)
+    void SetIcon(Image icon, int w)
     {
+        if (icon == null) return;
         if (w < 0)
         {
-            icon.style.display = DisplayStyle.None;
+            icon.enabled = false;
             return;
         }
         var s = weapons[w].anim.frames[0];
         float size = Mathf.Max(s.rect.width, s.rect.height);
         float scale = Mathf.Clamp(Mathf.Floor(60f / size), 1f, iconScaleMax);
-        icon.style.display = DisplayStyle.Flex;
-        icon.style.backgroundImage = new StyleBackground(s);
-        icon.style.width = s.rect.width * scale;
-        icon.style.height = s.rect.height * scale;
+        icon.enabled = true;
+        icon.sprite = s;
+        icon.rectTransform.sizeDelta = new Vector2(s.rect.width * scale, s.rect.height * scale);
     }
 
-    // 기본 글꼴에 한글이 없어서, 컴퓨터에 깔린 한글 글꼴로 바꾼다
+    // 글꼴이 비었거나 유니티 기본 글꼴(한글 없음)인 글자만 컴퓨터에 깔린 한글 글꼴로 바꾼다
     void ApplyKoreanFont()
     {
+        var plain = new List<Text>();
+        foreach (var t in GetComponentsInChildren<Text>(true))
+            if (t.font == null || t.font.name == "LegacyRuntime") plain.Add(t);
+        if (plain.Count == 0) return;
+        var installed = new HashSet<string>(Font.GetOSInstalledFontNames());
         foreach (var family in koreanFontFamilies)
         {
-            FontAsset font = null;
-            try { font = FontAsset.CreateFontAsset(family, "Regular"); }
-            catch (System.Exception) { }
+            if (!installed.Contains(family)) continue;
+            var font = Font.CreateDynamicFontFromOSFont(family, 32);
             if (font == null) continue;
-            root.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromSDFFont(font));
+            foreach (var t in plain) t.font = font;
             return;
         }
-        Debug.LogWarning("한글 글꼴을 찾지 못했어요. 글자가 네모로 보일 수 있어요.");
+        Debug.LogWarning("한글 글꼴을 찾지 못했어요. 글자가 안 보일 수 있어요.");
     }
 }

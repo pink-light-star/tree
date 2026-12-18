@@ -19,7 +19,7 @@
 |---|---|---|
 | `Assets/Scripts/Tree`, `Assets/Prefab/Tree`, `Assets/Data/Trees` | 나무: 베기, 다시 자라기, 체력·이동·아이템 드롭, 나무 프리팹, 나무 종류 데이터 | 박재홍 |
 | `Assets/Scripts/Character` | 캐릭터: 2D 이동, 나무가 돌아다니고 도망가는 움직임 | 박채완 |
-| `Assets/Scripts/UI`, `Assets/UI` | UI/UX 코드와 화면 파일 | 최민준 |
+| `Assets/Scripts/UI` | UI/UX 코드 (레거시 UI: Canvas) | 최민준 |
 | `Assets/Scripts/TechTree` | 테크트리 (업그레이드) | 최민준 |
 | `Assets/Scripts/Sound` | 사운드 재생 코드 | 최민준 |
 | `Assets/Art` | 배경, 나무·플레이어 애니메이션, UI 아이콘, 무기, 이펙트, 월드 그림, 임시 그림(`Placeholder`) | 성윤지 |
