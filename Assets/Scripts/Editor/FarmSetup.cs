@@ -8,6 +8,7 @@ using UnityEngine.Tilemaps;
 
 // 메뉴: Tree > Build Farm Scene
 // 위에서 내려다보는 농장 화면 (Assets/Scenes/Farm.unity).
+// 벨 수 있는 나무는 살아 있어서 돌아다니고, 플레이어가 다가가면 도망간다. (맵 가장자리 숲은 안 움직이는 벽)
 // 캐릭터·나무·몹·땅 그림은 아직 없어서 단순한 임시 그림을 코드로 그려 Assets/Art/Placeholder 에 저장한다.
 // 진짜 그림이 생기면 같은 이름으로 덮어쓰면 된다.
 public static class FarmSetup
@@ -18,13 +19,14 @@ public static class FarmSetup
     const int PPU = 32;          // 1칸 = 32픽셀
     const int MapW = 48, MapH = 32;
 
-    struct TreeKind { public string name, file; public int hits; }
+    // 맞아야 하는 횟수가 적은 나무일수록 빨리 도망감 (플레이어 걷기 4, 달리기 6.5)
+    struct TreeKind { public string name, file; public int hits; public float flee; }
     static readonly TreeKind[] Trees =
     {
-        new TreeKind { name = "참나무", file = "tree_oak", hits = 3 },
-        new TreeKind { name = "소나무", file = "tree_pine", hits = 4 },
-        new TreeKind { name = "자작나무", file = "tree_birch", hits = 2 },
-        new TreeKind { name = "단풍나무", file = "tree_maple", hits = 3 },
+        new TreeKind { name = "참나무", file = "tree_oak", hits = 3, flee = 3.0f },
+        new TreeKind { name = "소나무", file = "tree_pine", hits = 4, flee = 2.5f },
+        new TreeKind { name = "자작나무", file = "tree_birch", hits = 2, flee = 3.8f },
+        new TreeKind { name = "단풍나무", file = "tree_maple", hits = 3, flee = 3.2f },
     };
 
     [MenuItem("Tree/Build Farm Scene")]
@@ -100,12 +102,6 @@ public static class FarmSetup
             made++;
         }
 
-        // ---- 몹 ----
-        var mobs = new GameObject("Mobs").transform;
-        Vector2[] spots = { new Vector2(6, 5), new Vector2(-8, -6), new Vector2(12, -8), new Vector2(-18, -10), new Vector2(16, 8), new Vector2(-4, 10), new Vector2(8, -3), new Vector2(-12, 0) };
-        for (int i = 0; i < spots.Length; i++)
-            MakeMob(mobs, i % 2 == 0 ? "도토리몹" : "버섯몹", i % 2 == 0 ? "mob_acorn" : "mob_mushroom", spots[i]);
-
         // ---- 플레이어 ----
         var player = new GameObject("Player");
         player.transform.position = new Vector3(0.5f, 0f, 0f);
@@ -125,15 +121,15 @@ public static class FarmSetup
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
         var cam = camGo.AddComponent<Camera>();
         cam.orthographic = true;
-        cam.orthographicSize = 270f / 2f / PPU;
+        cam.orthographicSize = 360f / 2f / PPU;
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.20f, 0.35f, 0.20f);
         camGo.transform.position = new Vector3(0, 0, -10);
         camGo.AddComponent<UniversalAdditionalCameraData>();
         var ppc = camGo.AddComponent<PixelPerfectCamera>();
         ppc.assetsPPU = PPU;
-        ppc.refResolutionX = 480;      // 1920x1080 에서 4배
-        ppc.refResolutionY = 270;
+        ppc.refResolutionX = 640;      // 1920x1080 에서 3배 (가로 20칸 정도 보임)
+        ppc.refResolutionY = 360;
         camGo.AddComponent<AudioListener>();
         var follow = camGo.AddComponent<CameraFollow2D>();
         follow.target = player.transform;
@@ -144,10 +140,12 @@ public static class FarmSetup
         ui.spaceToSwing = true;
         ui.firstPersonView = false;
         ui.startEquipped = 0;   // 도끼를 들고 시작
-        ui.hintText = "WASD 이동   ·   Shift 달리기   ·   클릭/Space 휘두르기   ·   Tab 인벤토리   ·   Esc 설정";
+        ui.hintText = "나무가 도망가요! 쫓아가서 베기   ·   WASD 이동   ·   Shift 달리기   ·   클릭/Space 휘두르기   ·   Tab 인벤토리   ·   Esc 설정";
 
         var tp = player.AddComponent<TopDownPlayer>();
         tp.ui = ui; tp.body = body; tp.heldWeapon = weapon; tp.heldSlash = slash;
+        // 나무가 플레이어를 보고 도망가게
+        foreach (var m in forest.GetComponentsInChildren<WanderMob>()) m.threat = player.transform;
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
@@ -155,7 +153,7 @@ public static class FarmSetup
         scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));   // 빌드하면 농장이 먼저
         EditorBuildSettings.scenes = scenes.ToArray();
         AssetDatabase.SaveAssets();
-        Debug.Log("Farm: scene created at " + ScenePath + " (trees " + placed.Count + ", mobs " + spots.Length + ")");
+        Debug.Log("Farm: scene created at " + ScenePath + " (walking trees " + placed.Count + ")");
     }
 
     // ---------- 씬 부품 ----------
@@ -181,11 +179,19 @@ public static class FarmSetup
         var go = new GameObject(kind.name);
         go.transform.SetParent(parent, false);
         go.transform.position = pos;
-        var col = go.AddComponent<BoxCollider2D>();
-        col.size = new Vector2(0.5f, 0.35f); col.offset = new Vector2(0f, 0.17f);
+        var rb = go.AddComponent<Rigidbody2D>();
+        rb.gravityScale = 0f; rb.freezeRotation = true; rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.mass = 3f;   // 플레이어가 밀어도 잘 안 밀리게
+        var col = go.AddComponent<CircleCollider2D>();
+        col.radius = 0.3f; col.offset = new Vector2(0f, 0.2f);
         Shadow(go.transform, 1.6f);
-        var crown = Child(go.transform, "Crown", kind.file, 0);
-        var stump = Child(go.transform, "Stump", "stump", 0);
+        var visual = new GameObject("Visual").transform;   // 통통 튀는 부분
+        visual.SetParent(go.transform, false);
+        var crown = Child(visual, "Crown", kind.file, 0);
+        var stump = Child(visual, "Stump", "stump", 0);
+        var mover = go.AddComponent<WanderMob>();
+        mover.mobName = kind.name; mover.visual = visual; mover.look = crown;
+        mover.fleeSpeed = kind.flee;
         var t = go.AddComponent<FarmTree>();
         t.species = kind.name; t.hitsToFell = kind.hits; t.crown = crown; t.stump = stump;
         return go;
@@ -201,21 +207,6 @@ public static class FarmSetup
         col.size = new Vector2(0.6f, 0.4f); col.offset = new Vector2(0f, 0.2f);
         Shadow(go.transform, 1.6f);
         Child(go.transform, "Crown", kind.file, 0);
-    }
-
-    static void MakeMob(Transform parent, string name, string sprite, Vector2 pos)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        go.transform.position = pos;
-        var rb = go.AddComponent<Rigidbody2D>();
-        rb.gravityScale = 0f; rb.freezeRotation = true; rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-        var col = go.AddComponent<CircleCollider2D>();
-        col.radius = 0.3f; col.offset = new Vector2(0f, 0.25f);
-        Shadow(go.transform, 0.8f);
-        var body = Child(go.transform, "Body", sprite, 0);
-        var m = go.AddComponent<WanderMob>();
-        m.mobName = name; m.body = body;
     }
 
     static void AddWall(GameObject parent, Vector2 center, Vector2 size)
@@ -329,12 +320,6 @@ public static class FarmSetup
         g = new Canvas(64, 96); g.Rect(28, 0, 8, 46, C(236, 234, 224)); for (int y = 4; y < 44; y += 7) g.Rect(28 + (y % 3), y, 4, 2, C(50, 50, 50)); g.Ellipse(32, 64, 20, 24, C(140, 196, 84)); g.Outline(line); Save(g, "tree_birch", true);
         g = new Canvas(64, 96); g.Rect(27, 0, 10, 32, barkDark); g.Ellipse(32, 54, 27, 22, C(214, 96, 44)); g.Ellipse(40, 62, 13, 11, C(236, 140, 60)); g.Outline(line); Save(g, "tree_maple", true);
         g = new Canvas(32, 20); g.Rect(10, 0, 12, 12, bark); g.Rect(10, 12, 12, 4, C(210, 176, 120)); g.Rect(14, 13, 4, 2, C(176, 140, 90)); g.Outline(line); Save(g, "stump", true);
-
-        // 몹 24x24
-        g = new Canvas(24, 24); g.Ellipse(12, 9, 9, 9, C(176, 112, 60)); g.Ellipse(12, 15, 10, 6, C(110, 74, 44)); g.Rect(11, 20, 2, 3, C(90, 60, 36));
-        g.Rect(8, 7, 2, 3, line); g.Rect(14, 7, 2, 3, line); g.Outline(line); Save(g, "mob_acorn", true);
-        g = new Canvas(24, 24); g.Rect(8, 0, 8, 10, C(236, 226, 200)); g.Ellipse(12, 14, 11, 8, C(206, 60, 56)); g.Rect(6, 15, 3, 3, C(250, 240, 230)); g.Rect(15, 17, 3, 2, C(250, 240, 230));
-        g.Rect(9, 4, 2, 3, line); g.Rect(13, 4, 2, 3, line); g.Outline(line); Save(g, "mob_mushroom", true);
 
         AssetDatabase.Refresh();
     }

@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // 위에서 내려다보는 화면의 나무. 정해진 횟수만큼 맞으면 그루터기만 남고, 시간이 지나면 다시 자란다.
+// 같은 오브젝트에 WanderMob 이 있으면 돌아다니다 플레이어를 보면 도망간다 (베이면 멈춤, 다시 자라면 또 움직임).
 public class FarmTree : MonoBehaviour
 {
     public string species = "참나무";
@@ -18,20 +19,26 @@ public class FarmTree : MonoBehaviour
     int hits;
     float shake;
     Vector3 crownPos;
+    WanderMob mover;
 
     void Awake()
     {
         crownPos = crown.transform.localPosition;
         stump.enabled = false;
+        mover = GetComponent<WanderMob>();
     }
 
-    // 쓰러뜨렸으면 true
-    public bool Hit()
+    // 쓰러뜨렸으면 true. from: 때린 방향 (도망갈 방향)
+    public bool Hit(Vector2 from = default)
     {
         if (Felled) return false;
         hits++;
         shake = 0.25f;
-        if (hits < hitsToFell) return false;
+        if (hits < hitsToFell)
+        {
+            if (mover != null) mover.Hit(from);
+            return false;
+        }
         StartCoroutine(FallAndRegrow());
         return true;
     }
@@ -48,6 +55,7 @@ public class FarmTree : MonoBehaviour
     IEnumerator FallAndRegrow()
     {
         Felled = true;
+        if (mover != null) mover.enabled = false;   // 그루터기는 못 움직임
         // 옆으로 기울며 사라짐
         var t0 = crown.transform;
         for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f)
@@ -77,5 +85,6 @@ public class FarmTree : MonoBehaviour
         crown.color = Color.white;
         hits = 0;
         Felled = false;
+        if (mover != null) mover.enabled = true;
     }
 }

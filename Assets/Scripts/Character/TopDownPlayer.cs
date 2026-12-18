@@ -122,13 +122,14 @@ public class TopDownPlayer : MonoBehaviour
         {
             Component c = h.GetComponentInParent<FarmTree>();
             if (c == null) c = h.GetComponentInParent<WanderMob>();
+            if (c is FarmTree ft && ft.Felled) continue;   // 그루터기는 건너뜀
             if (c == null) continue;
             float d = ((Vector2)c.transform.position - center).sqrMagnitude;
             if (d < best) { best = d; target = c; }
         }
         if (target is FarmTree tree)
         {
-            if (tree.Hit()) ui.AddTree();
+            if (tree.Hit(Facing)) ui.AddTree();
         }
         else if (target is WanderMob mob)
         {
