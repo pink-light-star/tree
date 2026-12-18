@@ -10,10 +10,12 @@ using UnityEngine.UIElements;
 // 1) Assets/UI/GameUI.Art.uss : aseprite 그림을 USS에서 쓰도록 연결 (UI Builder에서도 그림이 보임)
 // 2) Assets/UI/GameTheme.tss, GamePanelSettings.asset : UI Toolkit 화면 설정
 // 3) Assets/Scenes/GameUI.unity : 카메라 + UIDocument + GameUIController
+// 메뉴: Tree > Build UI Test Scene → Assets/Scenes/UITest.unity (위 + UITester 시험 버튼)
 public static class GameUISetup
 {
     const string UIDir = "Assets/UI";
     const string ScenePath = "Assets/Scenes/GameUI.unity";
+    const string TestScenePath = "Assets/Scenes/UITest.unity";
 
     // USS 클래스 이름 → aseprite 파일
     static readonly (string cls, string path)[] ArtClasses =
@@ -36,7 +38,12 @@ public static class GameUISetup
     const string SlashPath = "Assets/Art/Effects/slash.aseprite";
 
     [MenuItem("Tree/Build Game UI")]
-    public static void Build()
+    public static void Build() => BuildScene(ScenePath, false);
+
+    [MenuItem("Tree/Build UI Test Scene")]
+    public static void BuildTest() => BuildScene(TestScenePath, true);
+
+    static void BuildScene(string path, bool withTester)
     {
         var panel = PrepareUIAssets();
 
@@ -49,11 +56,12 @@ public static class GameUISetup
         cam.backgroundColor = new Color(0.16f, 0.16f, 0.18f);
         cam.transform.position = new Vector3(0, 0, -10);
 
-        CreateUI(panel);
+        var ui = CreateUI(panel);
+        if (withTester) ui.gameObject.AddComponent<UITester>();
 
-        EditorSceneManager.SaveScene(scene, ScenePath);
+        EditorSceneManager.SaveScene(scene, path);
         AssetDatabase.SaveAssets();
-        Debug.Log("GameUI: scene created at " + ScenePath);
+        Debug.Log("GameUI: scene created at " + path);
     }
 
     // UIDocument + GameUIController (무기·이펙트 데이터 채움). FarmSetup 에서도 씀.
