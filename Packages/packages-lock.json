@@ -1,5 +1,6 @@
 {
   "dependencies": {
+<<<<<<< Updated upstream
     "com.unity.2d.animation": {
       "version": "17.0.4",
       "depth": 0,
@@ -12,6 +13,8 @@
       },
       "url": "https://packages.unity.com"
     },
+=======
+>>>>>>> Stashed changes
     "com.unity.2d.aseprite": {
       "version": "7.0.2",
       "depth": 0,
@@ -39,6 +42,7 @@
       },
       "url": "https://packages.unity.com"
     },
+<<<<<<< Updated upstream
     "com.unity.2d.physics": {
       "version": "1.2.0",
       "depth": 0,
@@ -60,12 +64,15 @@
       },
       "url": "https://packages.unity.com"
     },
+=======
+>>>>>>> Stashed changes
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 0,
       "source": "builtin",
       "dependencies": {}
     },
+<<<<<<< Updated upstream
     "com.unity.2d.spriteshape": {
       "version": "17.0.2",
       "depth": 0,
@@ -80,6 +87,11 @@
     "com.unity.2d.tilemap": {
       "version": "1.0.0",
       "depth": 0,
+=======
+    "com.unity.2d.tilemap": {
+      "version": "1.0.0",
+      "depth": 1,
+>>>>>>> Stashed changes
       "source": "builtin",
       "dependencies": {
         "com.unity.modules.tilemap": "1.0.0",
@@ -88,6 +100,7 @@
         "com.unity.collections": "2.6.8"
       }
     },
+<<<<<<< Updated upstream
     "com.unity.2d.tilemap.extras": {
       "version": "10.0.2",
       "depth": 0,
@@ -110,6 +123,8 @@
       },
       "url": "https://packages.unity.com"
     },
+=======
+>>>>>>> Stashed changes
     "com.unity.ai.assistant": {
       "version": "2.23.0-pre.2",
       "depth": 0,

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+<<<<<<< Updated upstream
     "com.unity.2d.animation": "17.0.4",
     "com.unity.2d.aseprite": "7.0.2",
     "com.unity.2d.physics": "1.2.0",
@@ -10,6 +11,11 @@
     "com.unity.2d.tilemap.extras": "10.0.2",
     "com.unity.2d.tooling": "5.0.2",
     "com.unity.ai.navigation": "2.0.17",
+=======
+    "com.unity.2d.aseprite": "7.0.2",
+    "com.unity.ai.assistant": "2.23.0-pre.2",
+    "com.unity.ai.inference": "2.6.1",
+>>>>>>> Stashed changes
     "com.unity.collab-proxy": "2.15.0",
     "com.unity.ide.rider": "3.0.38",
     "com.unity.ide.visualstudio": "2.0.29",
