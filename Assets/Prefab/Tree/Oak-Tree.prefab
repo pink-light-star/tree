@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 2399372799522169734}
   - component: {fileID: 7906283132784608678}
   m_Layer: 0
-  m_Name: Weak_Tree
+  m_Name: Oak-Tree
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

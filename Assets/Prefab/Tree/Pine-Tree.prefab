@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 4426194427942217925}
   - component: {fileID: 6745481303711373404}
   m_Layer: 0
-  m_Name: Tree
+  m_Name: Pine-Tree
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
