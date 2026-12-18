@@ -1,12 +1,9 @@
 # Character — 캐릭터 프로그래밍 (박채완)
 
-간트 차트 작업:
-- 조작: 이동(WASD)
-- 조작: 흡입기 빨아들이기
-- 조작: 흡입기 쏘기
-- 조작: 인벤토리 슬롯 선택
-- 캐릭터 상호작용: 물 채우기(연못)
-- 캐릭터 상호작용: 밭 구매
-- 캐릭터 상호작용: 판매함
+- `FirstPersonPlayer.cs` — 3D 1인칭 이동: WASD, Shift 달리기, Space 점프, 마우스 시점, 왼쪽 클릭 휘두르기
+- `TopDownPlayer.cs` — 2D 농장 화면 플레이어: WASD 이동, Shift 달리기, 왼쪽 클릭/Space 휘두르기
+- `WanderMob.cs` — 돌아다니는 몹. 맞으면 밀려나서 잠깐 도망감
 
-참고: 이 프로젝트는 새 Input System만 켜져 있어요 (`UnityEngine.InputSystem`).
+간트 차트 작업: 이동(WASD), 흡입기 빨아들이기·쏘기, 인벤토리 슬롯 선택, 물 채우기(연못), 밭 구매, 판매함
+
+참고: 이 프로젝트는 새 Input System을 써요 (`UnityEngine.InputSystem`).

@@ -1,0 +1,81 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/GameUI.uss" />
+    <Style src="project://database/Assets/UI/GameUI.Art.uss" />
+    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+
+        <!-- 왼쪽 위: 베어낸 나무 수 / 코인 -->
+        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+            <ui:VisualElement class="hud-item" picking-mode="Ignore">
+                <ui:VisualElement name="tree-icon" class="hud-icon art-tree-count" picking-mode="Ignore" />
+                <ui:Label name="tree-count" text="0" class="hud-label" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-item" picking-mode="Ignore">
+                <ui:VisualElement name="coin-icon" class="hud-icon art-coin" picking-mode="Ignore" />
+                <ui:Label name="coin-count" text="0" class="hud-label" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 오른쪽 위: 설정 버튼 -->
+        <ui:Button name="settings-button" text="" class="settings-button art-setting" />
+
+        <!-- 아래 가운데: 조작 안내 -->
+        <ui:Label name="hint" text="Tab 인벤토리   ·   무기 클릭 장착 / 장비 칸 클릭 해제   ·   Space 휘두르기   ·   Esc 설정" class="hint" picking-mode="Ignore" />
+
+        <!-- 3D: 화면 가운데 조준점 / 오른쪽 아래 손에 든 무기 -->
+        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+        <ui:VisualElement name="hand" class="hand" picking-mode="Ignore">
+            <ui:VisualElement name="hand-frame" class="anim-frame" picking-mode="Ignore" />
+            <ui:VisualElement name="hand-slash" class="anim-frame" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- 인벤토리 창 (Tab) -->
+        <ui:VisualElement name="inventory-window" class="window-backdrop">
+            <ui:VisualElement class="window-row" picking-mode="Ignore">
+                <ui:VisualElement class="panel" picking-mode="Ignore">
+                    <ui:Label text="인벤토리" class="panel-title" picking-mode="Ignore" />
+                    <ui:VisualElement name="inventory-grid" class="grid" picking-mode="Ignore">
+                        <ui:VisualElement name="slot-0" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-1" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-2" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-3" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-4" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-5" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-6" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-7" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-8" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-9" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-10" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-11" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-12" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-13" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-14" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:VisualElement name="slot-15" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="panel" picking-mode="Ignore">
+                    <ui:Label text="캐릭터" class="panel-title" picking-mode="Ignore" />
+                    <ui:VisualElement name="character-box" class="character-box" picking-mode="Ignore">
+                        <ui:VisualElement name="weapon-canvas" class="weapon-canvas" picking-mode="Ignore">
+                            <ui:VisualElement name="weapon-frame" class="anim-frame" picking-mode="Ignore" />
+                            <ui:VisualElement name="slash-frame" class="anim-frame" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="panel" picking-mode="Ignore">
+                    <ui:Label text="장비" class="panel-title" picking-mode="Ignore" />
+                    <ui:VisualElement name="equip-weapon" class="slot art-slot-sword"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
+                    <ui:VisualElement name="equip-head" class="slot art-slot-head" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 설정 창 (설정 버튼 / Esc) -->
+        <ui:VisualElement name="settings-window" class="window-backdrop">
+            <ui:VisualElement class="settings-box">
+                <ui:Label text="설정" class="panel-title" picking-mode="Ignore" />
+                <ui:Label text="준비 중이에요" class="settings-text" picking-mode="Ignore" />
+                <ui:Button name="settings-close" text="닫기" class="settings-close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
