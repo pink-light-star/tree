@@ -2,7 +2,8 @@
 // 사용법 (프로젝트 폴더에서):
 //   swift Tools/make_logo.swift Docs/logo/logo.png
 //   /Applications/Aseprite.app/Contents/MacOS/aseprite -b Docs/logo/logo.png --save-as Assets/Art/UI/logo.aseprite
-// 글자는 쿠키런체 Bold 를 흐림 없이(안티앨리어싱 끔) 찍고, 테두리·그림자·나무는 픽셀로 그린다.
+// 글자는 쿠키런체 Regular 를 흐림 없이(안티앨리어싱 끔) 찍고 테두리·그림자를 픽셀로 그린다.
+// 왼쪽 나무는 Docs/logo/tree.png 를 그대로 붙인다. 글꼴 Assets/Fonts/CookieRun-Regular.otf 가 필요하다.
 import CoreGraphics
 import CoreText
 import Foundation
@@ -106,42 +107,40 @@ func stamp(_ m: [[Bool]], at ox: Int, _ oy: Int, top: RGBA, mid: RGBA, bot: RGBA
     } }
 }
 
-// ---------- 나무 (왼쪽) ----------
-func drawTree(_ ox: Int, _ oy: Int) {
-    var shape = Array(repeating: Array(repeating: 0, count: 30), count: 40)   // 0 없음 1 잎 2 줄기
-    let blobs: [(Double, Double, Double)] = [(15, 11, 9.5), (8, 17, 7), (22, 17, 7), (15, 20, 7)]
-    for y in 0..<40 { for x in 0..<30 {
-        if blobs.contains(where: { pow(Double(x) - $0.0, 2) + pow(Double(y) - $0.1, 2) <= $0.2 * $0.2 }) { shape[y][x] = 1 }
-        else if x >= 12 && x <= 17 && y >= 22 && y <= 35 { shape[y][x] = 2 }
-    } }
-    for y in 0..<40 { for x in 0..<30 where shape[y][x] == 0 {
-        var edge = false
-        for dy in -1...1 { for dx in -1...1 {
-            let yy = y + dy, xx = x + dx
-            if yy >= 0, yy < 40, xx >= 0, xx < 30, shape[yy][xx] != 0 { edge = true }
-        } }
-        if edge { put(ox + x, oy + y, ink) }
-    } }
-    for y in 0..<40 { for x in 0..<30 {
-        switch shape[y][x] {
-        case 1:
-            // 왼쪽 위 밝게, 오른쪽 아래 어둡게 (블롭마다)
-            let b = blobs.min { hypot(Double(x) - $0.0, Double(y) - $0.1) / $0.2 < hypot(Double(x) - $1.0, Double(y) - $1.1) / $1.2 }!
-            let d = (Double(x) - b.0 + Double(y) - b.1) / b.2
-            put(ox + x, oy + y, d < -0.75 ? leafHi : (d > 0.55 ? leafLo : leaf))
-        case 2:
-            put(ox + x, oy + y, x >= 16 || (y + x) % 5 == 0 ? barkLo : bark)
-        default: break
-        }
+// ---------- 나무 (왼쪽): Docs/logo/tree.png 를 그대로 1배로 붙임 ----------
+let treeURL = URL(fileURLWithPath: "Docs/logo/tree.png")
+func loadPixels(_ url: URL) -> [[RGBA]] {
+    let src = CGImageSourceCreateWithURL(url as CFURL, nil)!
+    let img = CGImageSourceCreateImageAtIndex(src, 0, nil)!
+    let w = img.width, h = img.height
+    var buf = [UInt8](repeating: 0, count: w * h * 4)
+    let ctx = CGContext(data: &buf, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.interpolationQuality = .none
+    ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+    return (0..<h).map { y in (0..<w).map { x in
+        let i = (y * w + x) * 4
+        let a = Int(buf[i + 3])
+        if a == 0 { return clear }
+        return (UInt8(min(255, Int(buf[i]) * 255 / a)), UInt8(min(255, Int(buf[i + 1]) * 255 / a)), UInt8(min(255, Int(buf[i + 2]) * 255 / a)), UInt8(a))
     } }
 }
-
+let treeImg = loadPixels(treeURL)
+// 그림의 빈 테두리 빼고 실제 그려진 범위
+let treeRows = treeImg.indices.filter { y in treeImg[y].contains { $0.3 > 0 } }
+let treeCols = (0..<treeImg[0].count).filter { x in treeImg.contains { $0[x].3 > 0 } }
+func drawTree(left: Int, bottom: Int) {
+    let top = bottom - (treeRows.count - 1)
+    for (dy, y) in treeRows.enumerated() { for (dx, x) in treeCols.enumerated() where treeImg[y][x].3 > 0 {
+        put(left + dx, top + dy, treeImg[y][x])
+    } }
+}
 
 // ---------- 글자 (한 글자씩, 사이 띄움) ----------
 let title = "나무농장"
 let letterGap = 3, wordGap = 9
 let textY = 6
-var cursor = 36
+var cursor = 3 + treeCols.count + 6
 var textH = 0
 for (i, ch) in title.enumerated() {
     let m = textMask(String(ch), rowsOf: title)
@@ -153,7 +152,7 @@ for (i, ch) in title.enumerated() {
 
 // ---------- 아래 풀밭 줄 ----------
 let groundY = textY + textH + 7
-drawTree(2, groundY - 36)   // 나무 밑동이 풀밭에 닿게
+drawTree(left: 3, bottom: groundY - 2)   // 나무 발이 풀밭 위에 닿게
 let right = cursor - letterGap + 2
 for x in 1...right {
     put(x, groundY - 1, ink)
