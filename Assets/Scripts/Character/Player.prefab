@@ -105,6 +105,7 @@ GameObject:
   - component: {fileID: 4082272298327869285}
   - component: {fileID: 2875572513143263866}
   - component: {fileID: 1893353597697514514}
+  - component: {fileID: 191960161940539430}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -228,6 +229,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
+  animator: {fileID: 0}
+  spriteRenderer: {fileID: 0}
+  flipSpriteOnRight: 1
 --- !u!70 &1893353597697514514
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -265,3 +269,25 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 0.2, y: 0.5}
   m_Direction: 0
+--- !u!95 &191960161940539430
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4208263212468121291}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: -8387241155820982344, guid: a787cd0006f0445338c19e52fdaddeed, type: 3}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
