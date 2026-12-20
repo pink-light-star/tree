@@ -158,6 +158,7 @@ public static class GameUISetup
         BuildInventory(root, ctrl);
         BuildSettings(root, ctrl);
         BuildShop(root, ctrl);
+        SkillTreeSetup.Attach(ctrl);   // Assets/Data/Skills 의 스킬 (없으면 빈 목록)
         // 창은 숨긴 채로 둠 (씬 편집할 때 화면을 가리지 않게). Hierarchy 에서 체크하면 보임.
         ctrl.inventoryWindow.SetActive(false);
         ctrl.settingsWindow.SetActive(false);

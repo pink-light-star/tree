@@ -254,6 +254,21 @@ public class GameUIController : MonoBehaviour
         if (treeLabel != null) treeLabel.text = TreeCount.ToString();
     }
 
+    // 나무 수를 더하거나 빼기 (스킬을 나무로 배울 때 씀). 0 아래로 안 내려감
+    public void AddTrees(int amount)
+    {
+        TreeCount = Mathf.Max(0, TreeCount + amount);
+        if (treeLabel != null) treeLabel.text = TreeCount.ToString();
+    }
+
+    // 게임에서 코인을 벌 때: 스킬의 코인 획득 % 가 붙음 (AddCoins 는 그대로 더함)
+    public int EarnCoins(int amount)
+    {
+        int gained = Mathf.RoundToInt(amount * SkillTree.Multiplier(SkillStat.CoinGain));
+        AddCoins(gained);
+        return gained;
+    }
+
     public void AddCoins(int amount)
     {
         Coins = Mathf.Max(0, Coins + amount);
@@ -288,7 +303,8 @@ public class GameUIController : MonoBehaviour
             var a = w.anim;
             if ((swinging || w.loopIdle) && a.frames.Length > 0)
             {
-                weaponTimer += dt;
+                // 휘두를 때만 스킬의 휘두르기 속도가 붙음
+                weaponTimer += swinging ? dt * SkillTree.Multiplier(SkillStat.SwingSpeed, equipped) : dt;
                 while (weaponTimer >= a.durations[weaponFrameIndex])
                 {
                     weaponTimer -= a.durations[weaponFrameIndex];
