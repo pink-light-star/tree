@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 473cfdafc38e4ada99871163b17221ba, type: 3}
+  m_Name: "\uC7AC\uD654_\uB2E8\uACE8\uC190\uB2D8"
+  m_EditorClassIdentifier: Assembly-CSharp::SkillNode
+  displayName: "\uB2E8\uACE8 \uC190\uB2D8"
+  description: "\uC0C1\uC810 \uBB3C\uAC74\uC774 5% \uC2F8\uC838\uC694."
+  icon: {fileID: 0}
+  category: 2
+  gridPosition: {x: 1, y: 1}
+  maxLevel: 4
+  currency: 0
+  baseCost: 60
+  costGrowth: 1.5
+  requires:
+  - skill: {fileID: 11400000, guid: 2e2ccdb6178c34559b120662a12bbd84, type: 2}
+    level: 1
+  effects:
+  - stat: 7
+    perLevel: 5
+    weaponIndex: -1

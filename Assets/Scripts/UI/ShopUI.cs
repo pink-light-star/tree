@@ -116,6 +116,7 @@ public class ShopUI : MonoBehaviour
         if (!bound) return;
         window.SetActive(true);
         transform.SetAsLastSibling();
+        RefreshSlots();   // 할인 스킬이 바뀌었을 수 있음
         Select(-1);
         Say(greeting);
     }
@@ -138,21 +139,29 @@ public class ShopUI : MonoBehaviour
         {
             Select(i);
             var it = items[i];
-            Say(string.IsNullOrEmpty(it.merchantLine) ? string.Format(selectLine, it.displayName, it.price) : it.merchantLine);
+            Say(string.IsNullOrEmpty(it.merchantLine) ? string.Format(selectLine, it.displayName, PriceOf(it)) : it.merchantLine);
         }
+    }
+
+    // 스킬의 상점 할인이 붙은 값 (최대 90% 할인)
+    public static int PriceOf(ShopItem it)
+    {
+        float off = Mathf.Clamp(SkillTree.Bonus(SkillStat.ShopDiscount), 0f, 90f);
+        return Mathf.RoundToInt(it.price * (1f - off / 100f));
     }
 
     public bool Buy(int i)
     {
         if (!bound || i < 0 || i >= items.Length || items[i] == null) return false;
         var it = items[i];
+        int price = PriceOf(it);
         int coins = game != null ? game.Coins : 0;
-        if (coins < it.price)
+        if (coins < price)
         {
-            Say(string.Format(poorLine, it.price - coins));
+            Say(string.Format(poorLine, price - coins));
             return false;
         }
-        if (game != null) game.AddCoins(-it.price);
+        if (game != null) game.AddCoins(-price);
         Say(string.Format(boughtLine, it.displayName));
         Bought?.Invoke(it);
         return true;
@@ -183,7 +192,7 @@ public class ShopUI : MonoBehaviour
                 }
             }
             if (priceLabels != null && i < priceLabels.Length && priceLabels[i] != null)
-                priceLabels[i].text = it != null ? it.price.ToString() : "";
+                priceLabels[i].text = it != null ? PriceOf(it).ToString() : "";
         }
     }
 

@@ -57,7 +57,7 @@ public class TopDownPlayer : MonoBehaviour
         if (move.sqrMagnitude > 1f) move.Normalize();
         // 휘두르는 동안은 제자리 (농장 게임 느낌)
         if (ui != null && ui.IsSwinging) move = Vector2.zero;
-        move *= run ? runSpeed : walkSpeed;
+        move *= run ? runSpeed * SkillTree.Multiplier(SkillStat.RunSpeed) : walkSpeed * SkillTree.Multiplier(SkillStat.WalkSpeed);
 
         if (move.sqrMagnitude > 0.01f)
         {
@@ -115,7 +115,7 @@ public class TopDownPlayer : MonoBehaviour
     void OnSwingLanded()
     {
         Vector2 center = (Vector2)transform.position + Facing * hitDistance + new Vector2(0f, 0.3f);
-        var hits = Physics2D.OverlapCircleAll(center, hitRadius);
+        var hits = Physics2D.OverlapCircleAll(center, hitRadius * SkillTree.Multiplier(SkillStat.HitRange));
         float best = float.MaxValue;
         Component target = null;
         foreach (var h in hits)
@@ -129,7 +129,12 @@ public class TopDownPlayer : MonoBehaviour
         }
         if (target is FarmTree tree)
         {
-            if (tree.Hit(Facing)) ui.AddTree();
+            // 공격력 스킬: 한 번 휘두를 때 여러 번 맞음
+            int power = 1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, ui.Equipped)));
+            bool felled = false;
+            for (int i = 0; i < power && !felled; i++) felled = tree.Hit(Facing);
+            // 나무 추가 획득 스킬
+            if (felled) ui.AddTrees(1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.TreeGain))));
         }
         else if (target is WanderMob mob)
         {
@@ -140,6 +145,6 @@ public class TopDownPlayer : MonoBehaviour
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere((Vector2)transform.position + Facing * hitDistance + new Vector2(0f, 0.3f), hitRadius);
+        Gizmos.DrawWireSphere((Vector2)transform.position + Facing * hitDistance + new Vector2(0f, 0.3f), hitRadius * SkillTree.Multiplier(SkillStat.HitRange));
     }
 }
