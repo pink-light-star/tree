@@ -19,6 +19,10 @@ public class TopDownPlayer : MonoBehaviour
     public float hitRadius = 0.7f;
 
     public Vector2 Facing { get; private set; } = Vector2.down;
+    [Tooltip("걸을 때 몸을 통통 튀게 (걷는 그림이 없을 때만 켜기)")]
+    public bool bobWhenWalking = true;
+    public bool IsMoving { get; private set; }
+    public bool IsRunning { get; private set; }
 
     // 발이 땅에 닿을 때마다 (true = 달리는 중). 발소리가 이걸 들음 (PlayerFootsteps)
     public event System.Action<bool> Stepped;
@@ -69,7 +73,9 @@ public class TopDownPlayer : MonoBehaviour
         if (ui != null && ui.IsSwinging) move = Vector2.zero;
         move *= run ? runSpeed * SkillTree.Multiplier(SkillStat.RunSpeed) : walkSpeed * SkillTree.Multiplier(SkillStat.WalkSpeed);
 
-        if (move.sqrMagnitude > 0.01f)
+        IsMoving = move.sqrMagnitude > 0.01f;
+        IsRunning = IsMoving && run;
+        if (IsMoving)
         {
             // 4방향으로 바라봄
             Facing = Mathf.Abs(move.x) > Mathf.Abs(move.y) ? new Vector2(Mathf.Sign(move.x), 0f) : new Vector2(0f, Mathf.Sign(move.y));
@@ -97,7 +103,7 @@ public class TopDownPlayer : MonoBehaviour
         {
             body.flipX = Facing.x < 0f;
             // 걸을 때 통통 튀는 느낌 (그림이 아직 없어서)
-            body.transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(walkBob)) * 0.08f, 0f);
+            if (bobWhenWalking) body.transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(walkBob)) * 0.08f, 0f);
         }
         if (ui == null) return;
 

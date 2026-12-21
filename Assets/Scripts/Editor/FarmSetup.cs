@@ -146,6 +146,8 @@ public static class FarmSetup
         // 나무가 플레이어를 보고 도망가게
         foreach (var m in forest.GetComponentsInChildren<WanderMob>()) m.threat = player.transform;
 
+        TeamArtSetup.ApplyToOpenScene();   // 팀원 배경·플레이어 그림
+
         EditorSceneManager.SaveScene(scene, ScenePath);
         var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
         scenes.RemoveAll(s => s.path == ScenePath);
