@@ -100,6 +100,7 @@ public class SkillTreeUI : MonoBehaviour
         {
             tree.Upgrade(skill);
             message = skill.skillName + " " + tree.GetLevel(skill) + "레벨!";
+            if (GameSounds.Instance != null) GameSounds.Instance.PlaySkillLearn();
         }
         else
         {

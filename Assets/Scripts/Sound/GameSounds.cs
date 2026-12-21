@@ -38,6 +38,12 @@ public class GameSounds : MonoBehaviour
     public AudioClip equip;
     public AudioClip uiOpen;
     public AudioClip uiClose;
+    [Tooltip("스킬을 배울 때")]
+    public AudioClip skillLearn;
+    [Tooltip("상점에서 물건을 살 때 (동전)")]
+    public AudioClip shopBuy;
+    [Tooltip("무기를 휘두를 때 (휙)")]
+    public AudioClip swing;
 
     // 마지막으로 낸 소리 이름 (확인·디버그용)
     public string LastPlayed { get; private set; } = "";
@@ -46,7 +52,7 @@ public class GameSounds : MonoBehaviour
     AudioSource music, sfx;
     GameUIController ui;
     bool watching;
-    bool lastInventory, lastSettings, lastShop;
+    bool lastInventory, lastSettings, lastShop, lastSkills;
     int lastEquipped, lastTrees, lastStep = -1;
     float nextStepTime;
     float musicFade;          // 0~1, 배경음 페이드 배율
@@ -76,6 +82,9 @@ public class GameSounds : MonoBehaviour
         if (equip == null) equip = Resources.Load<AudioClip>("Sfx/equip");
         if (uiOpen == null) uiOpen = Resources.Load<AudioClip>("Sfx/ui_open");
         if (uiClose == null) uiClose = Resources.Load<AudioClip>("Sfx/ui_close");
+        if (skillLearn == null) skillLearn = Resources.Load<AudioClip>("Sfx/skill_learn");
+        if (shopBuy == null) shopBuy = Resources.Load<AudioClip>("Sfx/shop_buy");
+        if (swing == null) swing = Resources.Load<AudioClip>("Sfx/swing");
 
         music = gameObject.AddComponent<AudioSource>();
         music.loop = true;
@@ -90,6 +99,11 @@ public class GameSounds : MonoBehaviour
     void OnDisable() { FarmTree.AnyStrike -= OnTreeStrike; WanderMob.AnyStep -= OnTreeStep; }
     void OnDestroy()
     {
+        if (ui != null)
+        {
+            ui.SwingStarted -= OnSwing;
+            if (ui.shop != null) ui.shop.Bought -= OnBought;
+        }
         Application.wantsToQuit -= OnWantsToQuit;
         if (Instance == this) Instance = null;
     }
@@ -97,6 +111,11 @@ public class GameSounds : MonoBehaviour
     void Start()
     {
         ui = FindAnyObjectByType<GameUIController>();
+        if (ui != null)
+        {
+            ui.SwingStarted += OnSwing;
+            if (ui.shop != null) ui.shop.Bought += OnBought;
+        }
         if (bgm != null)
         {
             music.clip = bgm;
@@ -156,6 +175,7 @@ public class GameSounds : MonoBehaviour
         if (ui == null) return;
 
         bool inv = ui.InventoryOpen, set = ui.SettingsOpen, shop = ui.shop != null && ui.shop.IsOpen;
+        bool skills = SkillTreeUI.Instance != null && SkillTreeUI.Instance.IsOpen;
         int eq = ui.Equipped, trees = ui.TreeCount;
 
         // 첫 프레임은 지금 상태를 기억만 함 (시작할 때 장착된 무기 등으로 소리 안 나게)
@@ -164,11 +184,12 @@ public class GameSounds : MonoBehaviour
             if (inv != lastInventory) Play(inv ? uiOpen : uiClose);
             if (set != lastSettings) Play(set ? uiOpen : uiClose);
             if (shop != lastShop) Play(shop ? uiOpen : uiClose);
+            if (skills != lastSkills) Play(skills ? uiOpen : uiClose);
             if (eq != lastEquipped) Play(equip, 0.9f, eq >= 0 ? 1f : 0.8f);   // 해제는 조금 낮은 소리
             if (trees > lastTrees) Play(treeGet);
         }
         watching = true;
-        lastInventory = inv; lastSettings = set; lastShop = shop;
+        lastInventory = inv; lastSettings = set; lastShop = shop; lastSkills = skills;
         lastEquipped = eq; lastTrees = trees;
     }
 
@@ -189,6 +210,12 @@ public class GameSounds : MonoBehaviour
                 break;
         }
     }
+
+    void OnSwing() { Play(swing, 0.7f, Random.Range(0.95f, 1.08f)); }
+    void OnBought(ShopItem item) { Play(shopBuy, 0.9f); }
+
+    // 스킬 트리 창에서 스킬을 배웠을 때 (SkillTreeUI 가 부름)
+    public void PlaySkillLearn() { Play(skillLearn, 0.9f); }
 
     // 나무 발소리: 가까운 나무만, 가까울수록 크게. 나무가 많아서 너무 자주는 안 냄
     void OnTreeStep(WanderMob mob)

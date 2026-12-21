@@ -78,6 +78,8 @@ public class GameUIController : MonoBehaviour
 
     // 무기가 내려찍는 순간 (애니메이션 끝 / 전기톱은 바로)
     public event System.Action SwingLanded;
+    // 무기를 휘두르기 시작할 때 (휙 소리용, 전기톱은 안 냄)
+    public event System.Action SwingStarted;
 
     public int TreeCount { get; private set; }
     public int Coins { get; private set; }
@@ -244,6 +246,7 @@ public class GameUIController : MonoBehaviour
         }
         if (swinging) return;
         swinging = true;
+        if (SwingStarted != null) SwingStarted();
         weaponFrameIndex = 0;
         weaponTimer = 0f;
     }

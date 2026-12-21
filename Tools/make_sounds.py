@@ -12,7 +12,12 @@
 #   Assets/Audio/SFX/Resources/Sfx/tree_step_1~3.wav    나무가 달리는 소리
 #   Assets/Audio/SFX/Resources/Sfx/tree_get.wav         나무 획득음
 #   Assets/Audio/SFX/Resources/Sfx/equip.wav            장비 장착
-#   Assets/Audio/SFX/Resources/Sfx/ui_open.wav, ui_close.wav   팝업 열기/닫기
+#   Assets/Audio/SFX/Resources/Sfx/ui_open.wav, ui_close.wav   팝업 열기/닫기 (스킬 트리 창도 같이 씀)
+#   Assets/Audio/SFX/Resources/Sfx/skill_learn.wav      스킬 배우기
+#   Assets/Audio/SFX/Resources/Sfx/shop_buy.wav         상점에서 사기 (동전)
+#   Assets/Audio/SFX/Resources/Sfx/swing.wav            무기 휘두르기
+#   Assets/Audio/SFX/Resources/Sfx/loading.wav          로딩 화면
+#   python3 Tools/make_sounds.py new    (위 네 개만)
 import math, os, random, struct, wave
 
 SR = 44100
@@ -252,6 +257,72 @@ def ui_pop(up):
     return out
 
 
+# ---------------- 스킬 배우기: 위로 올라가는 반짝 화음 ----------------
+def skill_learn():
+    out = buf(0.9)
+    notes = [392.0, 523.25, 659.25, 783.99, 1046.5]   # 솔 도 미 솔 도 (빠르게 위로)
+    for k, f in enumerate(notes):
+        last = k == len(notes) - 1
+        n = int(SR * (0.5 if last else 0.14))
+        tone = [(0.7 * math.sin(TAU * f * i / SR) + 0.3 * math.sin(TAU * f * 2 * i / SR) + 0.12 * math.sin(TAU * f * 3 * i / SR))
+                * env(i / SR, 0.003, 0.22 if last else 0.07) for i in range(n)]
+        add(out, tone, int(SR * 0.055 * k), 0.75)
+    # 마지막에 반짝이 여러 개
+    r = random.Random(11)
+    for k in range(8):
+        f = r.choice([2093, 2349, 2637, 3136, 3520])
+        sp = [math.sin(TAU * f * i / SR) * env(i / SR, 0.002, 0.06) for i in range(int(SR * 0.25))]
+        add(out, sp, int(SR * (0.28 + 0.045 * k)), 0.12)
+    return out
+
+
+# ---------------- 상점에서 사기: 동전 "짤랑" 두 번 ----------------
+def coin_clink(r, base):
+    n = int(SR * 0.35)
+    parts = [(base, 1.0, 0.09), (base * 1.5, 0.55, 0.07), (base * 2.76, 0.35, 0.05), (base * 4.1, 0.2, 0.03)]
+    out = []
+    for i in range(n):
+        t = i / SR
+        out.append(sum(a * math.sin(TAU * f * t) * env(t, 0.0008, d) for f, a, d in parts))
+    click = [r.uniform(-1, 1) * env(i / SR, 0.0002, 0.003) for i in range(int(SR * 0.01))]
+    add(out, click, 0, 0.4)
+    return out
+
+
+def shop_buy():
+    r = random.Random(21)
+    out = buf(0.6)
+    add(out, coin_clink(r, 2200), 0, 0.8)
+    add(out, coin_clink(r, 2650), int(SR * 0.09), 0.7)
+    add(out, coin_clink(r, 2400), int(SR * 0.16), 0.45)
+    return out
+
+
+# ---------------- 무기 휘두르기: 바람 가르는 "휙" ----------------
+def swing():
+    r = random.Random(5)
+    n = int(SR * 0.22)
+    noise = [r.uniform(-1, 1) for _ in range(n)]
+    out, y = [], 0.0
+    for i, v in enumerate(noise):
+        t = i / n
+        k = 0.05 + 0.5 * math.sin(math.pi * t) ** 2   # 가운데에서 가장 밝게 (휙 지나가는 느낌)
+        y += k * (v - y)
+        out.append(y * math.sin(math.pi * t) ** 1.5)
+    return highpass(out, 0.08)
+
+
+# ---------------- 로딩: 부드럽게 내려오는 종소리 ----------------
+def loading():
+    out = buf(1.4)
+    notes = [1046.5, 880.0, 783.99, 659.25]   # 도 라 솔 미 (천천히 아래로)
+    for k, f in enumerate(notes):
+        n = int(SR * 0.9)
+        tone = [(math.sin(TAU * f * i / SR) + 0.25 * math.sin(TAU * f * 2.01 * i / SR)) * env(i / SR, 0.01, 0.35) for i in range(n)]
+        add(out, tone, int(SR * 0.13 * k), 0.5)
+    return lowpass(out, 0.5)
+
+
 # ---------------- BGM: 느긋한 농장 낮 (100 BPM, 16마디 반복) ----------------
 def bgm():
     bpm = 100
@@ -377,5 +448,10 @@ if __name__ == "__main__":
         music = bgm()
         save(os.path.join(BGM, "farm_bgm.wav"), music, 0.6)
         save(os.path.join(ROOT, "Assets/Audio/BGM/farm_bgm_fade.wav"), fade_in_out(music, 3.0, 6.0), 0.6)
+    if only in (None, "new"):   # 스킬·상점·휘두르기·로딩 소리
+        save(os.path.join(SFX, "skill_learn.wav"), skill_learn(), 0.75)
+        save(os.path.join(SFX, "shop_buy.wav"), shop_buy(), 0.75)
+        save(os.path.join(SFX, "swing.wav"), swing(), 0.6)
+        save(os.path.join(SFX, "loading.wav"), loading(), 0.6)
     if only == "fade":   # 이미 만든 farm_bgm.wav 로 페이드 버전만
         save(os.path.join(ROOT, "Assets/Audio/BGM/farm_bgm_fade.wav"), fade_in_out(load(os.path.join(BGM, "farm_bgm.wav")), 3.0, 6.0), 0.6)

@@ -26,6 +26,9 @@ public class LoadingScreen : MonoBehaviour
     [Tooltip("그림 확대 배율 (정수)")]
     public int scale = 4;
     public Color background = new Color32(24, 30, 22, 255);
+    [Tooltip("로딩 화면이 나올 때 소리 (비우면 Resources/Sfx/loading)")]
+    public AudioClip sound;
+    [Range(0f, 1f)] public float soundVolume = 0.6f;
 
     // 로딩 시작 / 새 씬이 켜진 직후 (화면이 걷히기 전)
     public static event System.Action<string> Started;
@@ -44,6 +47,7 @@ public class LoadingScreen : MonoBehaviour
     {
         var s = Ensure();
         if (s.loading) return;
+        s.gameObject.SetActive(true);   // 처음 만들 때 숨겨 두므로, 켜야 코루틴이 돈다
         s.StartCoroutine(s.LoadRoutine(sceneName));
     }
 
@@ -144,6 +148,21 @@ public class LoadingScreen : MonoBehaviour
         tree.anchoredPosition = new Vector2(0f, up * scale);
     }
 
+    // 로딩 소리 (이 오브젝트는 씬이 바뀌어도 남아서, 소리가 끊기지 않음)
+    void PlaySound()
+    {
+        if (sound == null) sound = Resources.Load<AudioClip>("Sfx/loading");
+        if (sound == null) return;
+        var src = GetComponent<AudioSource>();
+        if (src == null)
+        {
+            src = gameObject.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.spatialBlend = 0f;
+        }
+        src.PlayOneShot(sound, soundVolume);
+    }
+
     // ---- 씬 옮기기 ----
     IEnumerator LoadRoutine(string sceneName)
     {
@@ -151,6 +170,7 @@ public class LoadingScreen : MonoBehaviour
         animTime = 0f;
         gameObject.SetActive(true);
         Started?.Invoke(sceneName);
+        PlaySound();
         yield return Fade(0f, 1f);
 
         float shownFor = 0f;
