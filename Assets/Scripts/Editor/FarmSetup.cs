@@ -111,7 +111,7 @@ public static class FarmSetup
         var pc = player.AddComponent<BoxCollider2D>();
         pc.size = new Vector2(0.55f, 0.3f); pc.offset = new Vector2(0f, 0.15f);
         Shadow(player.transform, 0.9f);
-        var body = Child(player.transform, "Body", "player", 0);
+        Child(player.transform, "Body", "player", 0);
         var weapon = Child(player.transform, "HeldWeapon", null, 1);
         weapon.transform.localScale = Vector3.one * (100f / PPU);   // aseprite 그림(100 PPU)을 이 세계 픽셀 크기에 맞춤
         var slash = Child(player.transform, "HeldSlash", null, 2);
@@ -143,7 +143,7 @@ public static class FarmSetup
         ui.hintText = "나무가 도망가요! 쫓아가서 베기   ·   WASD 이동   ·   Shift 달리기   ·   클릭/Space 휘두르기   ·   Tab 인벤토리   ·   Esc 설정";
 
         var tp = player.AddComponent<TopDownPlayer>();
-        tp.ui = ui; tp.body = body; tp.heldWeapon = weapon; tp.heldSlash = slash;
+        tp.ui = ui; tp.heldWeapon = weapon; tp.heldSlash = slash;
         // 나무가 플레이어를 보고 도망가게
         foreach (var m in forest.GetComponentsInChildren<WanderMob>()) m.threat = player.transform;
 
