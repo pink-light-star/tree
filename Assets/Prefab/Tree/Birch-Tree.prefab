@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 7906283132784608678}
   m_Layer: 0
   m_Name: Birch-Tree
-  m_TagString: Untagged
+  m_TagString: Tree
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -137,7 +137,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d094ee08510e648d18d920be941aae83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeMove
-  speed: 0
+  moveSpeed: 2
+  minWaitTime: 1.5
+  maxWaitTime: 3.5
+  arriveDistance: 0.2
+  treeTag: Tree
+  reverseDistance: 2.5
+  turnCooldown: 0.25
 --- !u!61 &2399372799522169734
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -168,7 +174,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -199,7 +205,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1
+  m_GravityScale: 0
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -210,4 +216,4 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
