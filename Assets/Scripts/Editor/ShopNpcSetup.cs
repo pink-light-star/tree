@@ -39,7 +39,7 @@ public static class ShopNpcSetup
         }
 
         // 입구 자리를 막는 장식 나무는 치움
-        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
         {
             if (t == null || !t.name.Contains("(장식)")) continue;
             if (Vector2.Distance(t.position, EntrancePos) < 2.2f) Object.DestroyImmediate(t.gameObject);
