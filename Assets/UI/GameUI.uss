@@ -1,0 +1,67 @@
+/* 게임 UI 배치·크기. 그림(background-image)은 GameUI.Art.uss에 있어요 (씬 만들 때 자동 생성). */
+
+.root { flex-grow: 1; }
+
+/* ---- HUD (왼쪽 위) ---- */
+.hud { position: absolute; left: 32px; top: 32px; flex-direction: row; }
+.hud-item { flex-direction: row; align-items: center; margin-right: 32px; }
+.hud-icon { width: 64px; height: 64px; -unity-background-scale-mode: scale-to-fit; }
+.hud-label { font-size: 40px; color: rgb(255, 255, 255); margin-left: 8px; text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.6); -unity-text-align: middle-left; }
+
+/* ---- 설정 버튼 (오른쪽 위) ---- */
+.settings-button {
+    position: absolute; right: 32px; top: 32px; width: 64px; height: 64px;
+    margin: 0; padding: 0; border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.settings-button:hover { -unity-background-image-tint-color: rgb(255, 235, 200); }
+
+/* ---- 조작 안내 (아래 가운데) ---- */
+.hint {
+    position: absolute; left: 0; right: 0; bottom: 32px;
+    font-size: 22px; color: rgba(255, 255, 255, 0.9); -unity-text-align: middle-center;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.7);
+}
+
+/* ---- 3D 화면용: 조준점, 손에 든 무기 (2D 화면에서는 숨김) ---- */
+.crosshair {
+    position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+    margin-left: -4px; margin-top: -4px; border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.85);
+}
+.hand { position: absolute; right: 160px; bottom: -40px; width: 384px; height: 384px; }
+
+/* ---- 창 공통: 화면 전체를 살짝 어둡게 하고 가운데 정렬 ---- */
+.window-backdrop {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    align-items: center; justify-content: center;
+}
+
+/* ---- 인벤토리 창 ---- */
+.window-row { flex-direction: row; align-items: flex-start; }
+.panel { align-items: center; margin-left: 20px; margin-right: 20px; }
+.panel-title { font-size: 28px; color: rgb(255, 255, 255); height: 44px; margin-bottom: 10px; -unity-text-align: middle-center; }
+
+.grid { flex-direction: row; flex-wrap: wrap; width: 272px; }
+.slot {
+    width: 64px; height: 64px; margin: 2px;
+    align-items: center; justify-content: center;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.slot:hover { -unity-background-image-tint-color: rgb(255, 235, 200); }
+.slot-icon { -unity-background-scale-mode: stretch-to-fill; }
+
+.character-box {
+    width: 256px; height: 272px; margin-top: 2px;
+    background-color: rgb(140, 140, 148);
+    align-items: center; justify-content: center;
+}
+.weapon-canvas { width: 192px; height: 192px; }
+.anim-frame { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+
+/* ---- 설정 창 ---- */
+.settings-box { background-color: rgb(40, 40, 46); padding: 24px; align-items: center; min-width: 320px; }
+.settings-text { font-size: 22px; color: rgb(220, 220, 220); margin-bottom: 16px; }
+.settings-close { font-size: 22px; min-width: 120px; height: 44px; }

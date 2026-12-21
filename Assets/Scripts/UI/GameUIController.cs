@@ -36,6 +36,8 @@ public class WeaponEntry
     [Min(0)] public int effectImpactFrame;
     [Tooltip("이펙트 위치: 오른쪽을 볼 때 발밑에서 몇 칸 (그림 아래 가운데 기준)")]
     public Vector2 effectOffset;
+    [Tooltip("체크하면 손에 들 때 무기 그림을 좌우반전 (무기 그림이 다른 무기와 반대 방향일 때). Animator 캐릭터(Main 씬)에서 씀")]
+    public bool flipHorizontal;
 }
 
 // 레거시 UI (Canvas + Image + Text + Button) 게임 화면.
@@ -62,6 +64,22 @@ public class GameUIController : MonoBehaviour
     public string hintText = "";
     [Tooltip("시작할 때 장착할 무기 번호 (-1 = 없음)")]
     public int startEquipped = -1;
+
+    [Header("휘두르기 속도 (공속) — 박채완 님 Animator 캐릭터용, 0 = 그린 그대로")]
+    [Tooltip("무기를 한 번 휘두르는 시간(초). 0 = aseprite 에 그린 프레임 시간 그대로. 공격 모션 길이와 맞추려면 그 길이를 넣음")]
+    public float swingDuration = 0f;
+    [Tooltip("베기 이펙트가 재생되는 시간(초). 0 = aseprite 에 그린 프레임 시간 그대로. 클수록 느리게 보임")]
+    public float slashDuration = 0f;
+    [Tooltip("0 보다 크면: 휘두르기를 시작하고 이 시간(초)이 지난 뒤에 베기 이펙트를 시작 (무기마다 정한 '맞는 순간' 대신)")]
+    public float slashDelay = 0f;
+
+    [Header("전기톱처럼 켜고 끄는 무기")]
+    [Tooltip("체크: 전기톱을 누를 때마다 켜기/끄기 (켜져 있는 동안 Loop Hit Interval 마다 벰, 제자리). 해제: 장착하면 늘 돌고 누를 때마다 벰")]
+    public bool loopToggle = false;
+    [Tooltip("무기 이름(Display Name)에 이 글자가 들어 있으면 Loop Idle 체크와 상관없이 켜고 끄는 무기로 취급. 대소문자 무시")]
+    public string[] loopWeaponKeywords = { "chainsaw", "전기톱" };
+    [Tooltip("켜져 있는 동안 이 간격(초)마다 한 번씩 베기 판정. 0 = 판정 없음")]
+    public float loopHitInterval = 0.5f;
 
     [Header("한글 글꼴 (메뉴가 쿠키런체를 넣어 둠. 기본 글꼴인 글자만 컴퓨터 글꼴로 바꿈)")]
     public string[] koreanFontFamilies = { "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR" };
@@ -104,6 +122,47 @@ public class GameUIController : MonoBehaviour
     public bool IsSwinging => swinging;
     // 지금 든 무기가 계속 도는 무기(전기톱)인지
     public bool EquippedLoops => equipped >= 0 && equipped < weapons.Count && weapons[equipped].loopIdle;
+    // 전기톱처럼 켜고 끄는 무기: 지금 장착 중인지 / 켜져 있는지 (loopToggle 일 때만 켜짐)
+    public bool IsLoopWeapon => equipped >= 0 && equipped < weapons.Count && IsLoop(weapons[equipped]);
+    public bool IsLoopOn => loopOn;
+    public bool EquippedFlip => equipped >= 0 && equipped < weapons.Count && weapons[equipped].flipHorizontal;
+    // 무기 이름 + 그림 파일 이름 (예: "대형 도끼 greataxe"). Display Name 이 달라도 파일 이름으로 알아볼 수 있게
+    public string EquippedName
+    {
+        get
+        {
+            if (equipped < 0 || equipped >= weapons.Count) return "";
+            var w = weapons[equipped];
+            string tex = "";
+            if (w.anim != null && w.anim.frames != null && w.anim.frames.Length > 0 && w.anim.frames[0] != null && w.anim.frames[0].texture != null)
+                tex = w.anim.frames[0].texture.name;
+            return w.displayName + " " + tex;
+        }
+    }
+
+    // Loop Idle 체크가 켜져 있거나, 무기 이름에 키워드(chainsaw, 전기톱)가 들어 있으면 켜고 끄는 무기
+    bool IsLoop(WeaponEntry w)
+    {
+        if (w == null) return false;
+        if (w.loopIdle) return true;
+        if (loopWeaponKeywords == null || string.IsNullOrEmpty(w.displayName)) return false;
+        foreach (var k in loopWeaponKeywords)
+            if (!string.IsNullOrEmpty(k) && w.displayName.IndexOf(k, System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        return false;
+    }
+
+    // 프레임이 있고, 프레임마다 시간이 들어 있는 애니메이션인지
+    static bool HasAnim(SpriteAnim a) =>
+        a != null && a.frames != null && a.frames.Length > 0 && a.durations != null && a.durations.Length >= a.frames.Length;
+
+    // 목표 시간에 맞추려면 시간을 몇 배로 흘려야 하는지 (0 이하면 그린 그대로 = 1배)
+    static float SpeedFor(SpriteAnim a, float targetSeconds)
+    {
+        if (a == null || targetSeconds <= 0f || a.durations == null) return 1f;
+        float total = 0f;
+        foreach (var x in a.durations) total += x;
+        return total > 0f ? total / targetSeconds : 1f;
+    }
 
     // 화면 좌표(마우스)가 UI 버튼 위인지 (버튼 누를 때 게임 속에서 휘두르지 않게)
     public bool IsPointerOverButton(Vector2 screenPos)
@@ -118,7 +177,16 @@ public class GameUIController : MonoBehaviour
         return false;
     }
     // 지금 보여 줄 무기/이펙트 프레임 (게임 화면 속 캐릭터가 손에 들 때 씀)
-    public Sprite CurrentWeaponSprite => equipped >= 0 ? weapons[equipped].anim.frames[weaponFrameIndex] : null;
+    public Sprite CurrentWeaponSprite
+    {
+        get
+        {
+            if (equipped < 0 || equipped >= weapons.Count) return null;
+            var a = weapons[equipped] != null ? weapons[equipped].anim : null;
+            if (!HasAnim(a)) return null;
+            return a.frames[Mathf.Clamp(weaponFrameIndex, 0, a.frames.Length - 1)];
+        }
+    }
     public Sprite CurrentSlashSprite => slashFrameIndex >= 0 && fx != null && fx.frames.Length > 0 ? fx.frames[slashFrameIndex] : null;
     // 무기 그림을 왼쪽 기준으로 그렸고 지금 휘두르는 중인지 (오른쪽을 볼 때 뒤집기)
     public bool WeaponFacesLeftNow => equipped >= 0 && swinging && weapons[equipped].facesLeft;
@@ -149,6 +217,8 @@ public class GameUIController : MonoBehaviour
     SpriteAnim fx;   // 지금 나오는 이펙트 (무기마다 다름)
     float fxWait;    // 이펙트가 나오기까지 남은 시간
     float slashTimer;
+    bool loopOn;            // 전기톱 (loopToggle): 켜져 있는지
+    float loopHitTimer;
     bool bound;
 
     void Start() { Bind(); }
@@ -242,6 +312,7 @@ public class GameUIController : MonoBehaviour
         slots[i] = equipped;   // 장착 중이던 무기는 이 칸으로 (없으면 빈 칸)
         equipped = w;
         swinging = false;
+        loopOn = false;
         weaponFrameIndex = 0;
         weaponTimer = 0f;
         Refresh();
@@ -255,6 +326,7 @@ public class GameUIController : MonoBehaviour
         slots[empty] = equipped;
         equipped = -1;
         swinging = false;
+        loopOn = false;
         Refresh();
     }
 
@@ -262,6 +334,15 @@ public class GameUIController : MonoBehaviour
     public void Swing()
     {
         if (equipped < 0) return;
+        if (loopToggle && IsLoop(weapons[equipped]))   // 전기톱 (켜고 끄기): 누를 때마다 켜기/끄기 (이펙트 없음)
+        {
+            loopOn = !loopOn;
+            weaponFrameIndex = 0;
+            weaponTimer = 0f;
+            loopHitTimer = 0f;
+            return;
+        }
+        if (!HasAnim(weapons[equipped].anim)) return;   // 그림이 없는 무기는 휘두를 수 없음
         // 이펙트: 무기에 따로 있으면 그걸, 없으면 기본 베기
         SpriteAnim own = weapons[equipped].effect;
         fx = own != null && own.frames != null && own.frames.Length > 0 ? own : slash;
@@ -269,7 +350,7 @@ public class GameUIController : MonoBehaviour
         slashTimer = 0f;
         // 무기가 닿는 순간에 이펙트의 '맞는' 프레임이 오도록 늦춤 (전기톱은 바로)
         WeaponEntry we = weapons[equipped];
-        fxWait = we.loopIdle ? 0f : Mathf.Max(0f, ImpactTime - TimeUntil(fx, we.effectImpactFrame));
+        fxWait = we.loopIdle ? 0f : slashDelay > 0f ? slashDelay : Mathf.Max(0f, ImpactTime - TimeUntil(fx, we.effectImpactFrame));
         if (weapons[equipped].loopIdle)   // 전기톱: 이미 돌고 있으니 바로 벤다
         {
             Land();
@@ -334,6 +415,17 @@ public class GameUIController : MonoBehaviour
     {
         if (!bound) return;
 
+        // 전기톱이 켜져 있는 동안은 일정 간격으로 벰 (loopToggle)
+        if (loopOn && equipped >= 0 && IsLoop(weapons[equipped]) && loopHitInterval > 0f && dt > 0f)
+        {
+            loopHitTimer += dt;
+            if (loopHitTimer >= loopHitInterval)
+            {
+                loopHitTimer -= loopHitInterval;
+                Land();
+            }
+        }
+
         if (equipped < 0)
         {
             Show(weaponFrame, false);
@@ -341,11 +433,14 @@ public class GameUIController : MonoBehaviour
         else
         {
             var w = weapons[equipped];
-            var a = w.anim;
-            if ((swinging || w.loopIdle) && a.frames.Length > 0)
+            var a = w != null ? w.anim : null;
+            bool hasAnim = HasAnim(a);
+            if (!hasAnim) swinging = false;   // 그림이 없는 무기는 휘두르는 상태에 갇히지 않게
+            bool looping = w != null && (loopToggle ? IsLoop(w) && loopOn : w.loopIdle);
+            if (hasAnim && (swinging || looping))
             {
-                // 휘두를 때만 스킬의 휘두르기 속도가 붙음
-                weaponTimer += swinging ? dt * SwingSpeed : dt;
+                // 휘두를 때만 스킬의 휘두르기 속도(와 swingDuration 맞춤)가 붙음
+                weaponTimer += swinging ? dt * SwingSpeed * SpeedFor(a, swingDuration) : dt;
                 while (weaponTimer >= a.durations[weaponFrameIndex])
                 {
                     weaponTimer -= a.durations[weaponFrameIndex];
@@ -363,8 +458,12 @@ public class GameUIController : MonoBehaviour
                     }
                 }
             }
-            Show(weaponFrame, true);
-            DrawFrame(weaponFrame, a, weaponFrameIndex, characterScale);
+            Show(weaponFrame, hasAnim);
+            if (hasAnim)
+            {
+                weaponFrameIndex = Mathf.Clamp(weaponFrameIndex, 0, a.frames.Length - 1);
+                DrawFrame(weaponFrame, a, weaponFrameIndex, characterScale);
+            }
         }
 
         if (fx != null && slashFrameIndex < 0 && fxWait >= 0f)
@@ -378,7 +477,7 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
-            slashTimer += dt;
+            slashTimer += dt * SpeedFor(fx, slashDuration);   // 이펙트 재생 시간을 slashDuration 에 맞춤 (0 = 그대로)
             while (slashFrameIndex >= 0 && slashTimer >= fx.durations[slashFrameIndex])
             {
                 slashTimer -= fx.durations[slashFrameIndex];
