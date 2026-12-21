@@ -116,7 +116,20 @@ public class GameUIController : MonoBehaviour
         return false;
     }
     // 지금 보여 줄 무기/이펙트 프레임 (게임 화면 속 캐릭터가 손에 들 때 씀)
-    public Sprite CurrentWeaponSprite => equipped >= 0 ? weapons[equipped].anim.frames[weaponFrameIndex] : null;
+    public Sprite CurrentWeaponSprite
+    {
+        get
+        {
+            if (equipped < 0) return null;
+            var a = weapons[equipped] != null ? weapons[equipped].anim : null;
+            if (!HasAnim(a)) return null;
+            return a.frames[Mathf.Clamp(weaponFrameIndex, 0, a.frames.Length - 1)];
+        }
+    }
+
+    // 프레임이 있고, 프레임마다 시간이 들어 있는 애니메이션인지
+    static bool HasAnim(SpriteAnim a) =>
+        a != null && a.frames != null && a.frames.Length > 0 && a.durations != null && a.durations.Length >= a.frames.Length;
     public Sprite CurrentSlashSprite => slashFrameIndex >= 0 && slash != null && slash.frames.Length > 0 ? slash.frames[slashFrameIndex] : null;
     public bool InventoryOpen => inventoryWindow != null && inventoryWindow.style.display != DisplayStyle.None;
     public bool SettingsOpen => settingsWindow != null && settingsWindow.style.display != DisplayStyle.None;
@@ -221,7 +234,8 @@ public class GameUIController : MonoBehaviour
         if (kb != null)
         {
             if (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame) ToggleInventory();
-            if (kb.escapeKey.wasPressedThisFrame) SetOpen(settingsWindow, settingsWindow.style.display == DisplayStyle.None);
+            // Esc 로 설정 창을 여는 기능은 없앰 (설정 버튼으로만 엶). 이미 열려 있을 때 Esc 로 닫는 것만 남겨 둠
+            if (kb.escapeKey.wasPressedThisFrame && settingsWindow.style.display != DisplayStyle.None) SetOpen(settingsWindow, false);
             if (spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
         }
         Animate(Time.deltaTime);
@@ -271,6 +285,7 @@ public class GameUIController : MonoBehaviour
             loopHitTimer = 0f;
             return;
         }
+        if (!HasAnim(weapons[equipped].anim)) return;   // 그림이 없는 무기는 휘두를 수 없음
         if (swinging) return;   // 휘두르는 중에는 이펙트도 다시 시작하지 않음
         StartSlash();   // 베기 이펙트
         swinging = true;
@@ -294,6 +309,17 @@ public class GameUIController : MonoBehaviour
     void Animate(float dt)
     {
         if (!bound) return;
+
+        // 화면 요소가 하나라도 비어 있으면(UXML 에 없거나 UI 가 다시 만들어진 경우) 다시 찾고,
+        // 그래도 없으면 빈 요소로 대신해서 NullReferenceException 으로 휘두르기 애니메이션이 멈추지 않게 함
+        if (root != null)
+        {
+            if (weaponFrame == null) weaponFrame = root.Q("weapon-frame") ?? new VisualElement();
+            if (slashFrame == null) slashFrame = root.Q("slash-frame") ?? new VisualElement();
+            if (hand == null) hand = root.Q("hand") ?? new VisualElement();
+            if (handFrame == null) handFrame = root.Q("hand-frame") ?? new VisualElement();
+            if (handSlash == null) handSlash = root.Q("hand-slash") ?? new VisualElement();
+        }
 
         // 전기톱이 켜져 있는 동안은 일정 간격으로 벰
         if (loopOn && equipped >= 0 && IsLoop(weapons[equipped]) && loopHitInterval > 0f && dt > 0f)
@@ -324,9 +350,12 @@ public class GameUIController : MonoBehaviour
         else
         {
             var w = weapons[equipped];
-            var a = w.anim;
-            weaponFrame.style.display = DisplayStyle.Flex;
-            if ((swinging || (IsLoop(w) && loopOn)) && a.frames.Length > 0)
+            var a = w != null ? w.anim : null;
+            // 이 무기에 그림(프레임)과 프레임 시간이 제대로 들어 있는지
+            bool hasAnim = HasAnim(a);
+            if (!hasAnim) swinging = false;   // 그림이 없는 무기는 휘두르는 상태에 갇히지 않게
+            weaponFrame.style.display = hasAnim ? DisplayStyle.Flex : DisplayStyle.None;
+            if (hasAnim && (swinging || (IsLoop(w) && loopOn)))
             {
                 weaponTimer += dt * (swinging ? SpeedFor(a, swingDuration) : 1f);   // 휘두르는 시간을 swingDuration 에 맞춤
                 while (weaponTimer >= a.durations[weaponFrameIndex])
@@ -346,8 +375,12 @@ public class GameUIController : MonoBehaviour
                     }
                 }
             }
-            DrawFrame(weaponFrame, a, weaponFrameIndex, characterScale);
-            if (firstPersonView) DrawFrame(handFrame, a, weaponFrameIndex, handScale);
+            if (hasAnim)
+            {
+                weaponFrameIndex = Mathf.Clamp(weaponFrameIndex, 0, a.frames.Length - 1);
+                DrawFrame(weaponFrame, a, weaponFrameIndex, characterScale);
+                if (firstPersonView) DrawFrame(handFrame, a, weaponFrameIndex, handScale);
+            }
         }
 
         if (slashFrameIndex < 0 || slash == null || slash.frames.Length == 0)
