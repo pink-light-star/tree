@@ -4,18 +4,43 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// 팀원이 그린 배경 · 플레이어 그림을 Farm 씬에 적용.
+// 팀원이 그린 배경 · 플레이어 · 나무 그림을 Farm 씬에 적용.
 //   메뉴: Tree/Apply Team Art (배경·캐릭터)
-//   - 배경: Assets/Art/Backgrounds/배경.png 를 맵 전체에 깔고, 임시 잔디 타일은 숨김
-//   - 캐릭터: Assets/Art/Character/Frames/ 의 idle/run/attack 그림을 PlayerAnimation 에 넣음
-//     (프레임 png 는 bash Tools/character_frames.sh 로 aseprite/gif 에서 뽑음)
+//   - 배경: Assets/Art/Backgrounds/배경.png. 맵(카메라 범위·벽)을 배경 크기에 맞추고 임시 잔디 타일은 숨김
+//   - 플레이어: Assets/Art/Character/Frames/ (대기·달리기·공격·전기톱 자세) → PlayerAnimation
+//   - 나무: Assets/Art/Trees/Frames/ (나무 캐릭터 3종의 대기·달리기·맞기·쓰러짐, 남는 통나무) → TreeAnimation
+//   프레임 png 는 bash Tools/character_frames.sh 로 aseprite/gif 에서 뽑음.
 // Tree/Build Farm Scene 으로 씬을 새로 만들어도 마지막에 이걸 불러서 같이 적용됨.
 public static class TeamArtSetup
 {
     private const string FarmScenePath = "Assets/Scenes/Farm.unity";
     private const string BackgroundPath = "Assets/Art/Backgrounds/배경.png";
-    private const string FramesDir = "Assets/Art/Character/Frames/";
-    private const float CharacterPPU = 40f;   // 50픽셀 키 → 1.25칸
+    private const string CharacterDir = "Assets/Art/Character/Frames/";
+    private const string TreeDir = "Assets/Art/Trees/Frames/";
+    private const string TreeDataDir = "Assets/Data/Trees/";
+    private const float ArtPPU = 32f;            // 캐릭터·나무 그림: 32픽셀 = 1칸 (카메라와 같음)
+    private const float BackgroundScale = 2.5f;  // 배경 크기 (배경 속 나무가 캐릭터보다 조금 크게)
+
+    // 배경 그림에서 못 지나가는 곳 (배경.png 픽셀 좌표: 왼쪽 위가 0,0 / x, y, 가로, 세로).
+    // 배경 그림을 바꾸면 여기 숫자만 고치고 메뉴를 다시 누르면 됨.
+    private static readonly string[] BlockerNames =
+    {
+        "절벽·폭포", "울타리",
+        "바위 작은", "바위", "그루터기", "통나무",
+        "덤불 왼쪽 위", "덤불 아래", "덤불 오른쪽",
+        "나무 왼쪽 위", "나무 위 1", "나무 위 2", "나무 위 3", "나무 위 4", "나무 위 5", "숲 오른쪽 위",
+        "나무 왼쪽 1", "나무 왼쪽 2", "나무 왼쪽 3", "숲 왼쪽 아래",
+        "나무 오른쪽 1", "나무 오른쪽 2", "숲 오른쪽 아래",
+    };
+    private static readonly RectInt[] Blockers =
+    {
+        new RectInt(85, 0, 290, 128), new RectInt(909, 92, 235, 38),
+        new RectInt(335, 390, 48, 22), new RectInt(459, 470, 62, 40), new RectInt(1062, 478, 76, 50), new RectInt(1188, 574, 100, 46),
+        new RectInt(37, 160, 56, 48), new RectInt(409, 562, 86, 48), new RectInt(1256, 502, 86, 50),
+        new RectInt(8, 100, 46, 38), new RectInt(388, 128, 44, 36), new RectInt(480, 46, 44, 32), new RectInt(909, 44, 46, 30), new RectInt(1108, 64, 46, 30), new RectInt(1198, 150, 52, 34), new RectInt(1254, 0, 154, 160),
+        new RectInt(8, 386, 44, 30), new RectInt(64, 540, 48, 30), new RectInt(170, 596, 52, 34), new RectInt(0, 640, 112, 64),
+        new RectInt(1360, 232, 48, 34), new RectInt(1366, 540, 42, 30), new RectInt(1298, 592, 110, 112),
+    };
 
     [MenuItem("Tree/Apply Team Art (배경·캐릭터)")]
     private static void ApplyToFarm()
@@ -25,45 +50,125 @@ public static class TeamArtSetup
         ApplyToOpenScene();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        Debug.Log("팀 그림 적용: Farm 씬에 배경과 플레이어 그림을 넣었어요.");
+        Debug.Log("팀 그림 적용: Farm 씬에 배경 · 플레이어 · 나무 그림을 넣었어요.");
     }
 
     // 지금 열린 씬에 적용 (FarmSetup 에서도 부름)
     public static void ApplyToOpenScene()
     {
-        ApplyBackground();
+        Rect map = ApplyBackground();
+        if (map.width > 0f) FitMap(map);
         ApplyPlayer();
+        ApplyTrees();
+        AssetDatabase.SaveAssets();
     }
 
     // ---------- 배경 ----------
-    private static void ApplyBackground()
+    // 돌려주는 값: 배경이 덮는 범위 (= 새 맵 범위)
+    private static Rect ApplyBackground()
     {
         Sprite bg = LoadSprite(BackgroundPath);
-        if (bg == null) { Debug.LogWarning("배경 그림이 없어요: " + BackgroundPath); return; }
-
-        // 맵 크기 (카메라가 따라가는 범위)
-        Vector2 min = new Vector2(-24, -16);
-        Vector2 max = new Vector2(24, 16);
-        CameraFollow2D follow = Object.FindAnyObjectByType<CameraFollow2D>();
-        if (follow != null) { min = follow.mapMin; max = follow.mapMax; }
-        Vector2 mapSize = max - min;
+        if (bg == null) { Debug.LogWarning("배경 그림이 없어요: " + BackgroundPath); return new Rect(); }
 
         GameObject old = GameObject.Find("Background");
         if (old != null) Object.DestroyImmediate(old);
         GameObject go = new GameObject("Background");
-        go.transform.position = new Vector3((min.x + max.x) / 2f, (min.y + max.y) / 2f, 0f);
+        go.transform.position = Vector3.zero;
+        go.transform.localScale = new Vector3(BackgroundScale, BackgroundScale, 1f);
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = bg;
         sr.sortingOrder = -200;   // 모든 것보다 뒤
-        // 그림 비율은 그대로 두고 맵을 다 덮게 (넘치는 쪽은 맵 밖이라 안 보임)
-        Vector2 size = bg.bounds.size;
-        float scale = Mathf.Max(mapSize.x / size.x, mapSize.y / size.y);
-        go.transform.localScale = new Vector3(scale, scale, 1f);
 
         // 임시 잔디·길 타일은 숨김 (지우지 않고 꺼 둠: Hierarchy 의 Grid/Ground 에서 다시 켤 수 있음)
         foreach (TilemapRenderer tr in Object.FindObjectsByType<TilemapRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (tr.gameObject.name == "Ground") tr.enabled = false;
+        }
+
+        Vector2 size = (Vector2)bg.bounds.size * BackgroundScale;
+        MakeBlockers(bg);
+        return new Rect(-size / 2f, size);
+    }
+
+    // 울타리 · 바위 · 나무 밑동 같은 곳에 보이지 않는 벽
+    private static void MakeBlockers(Sprite bg)
+    {
+        GameObject old = GameObject.Find("BackgroundBlockers");
+        if (old != null) Object.DestroyImmediate(old);
+        GameObject root = new GameObject("BackgroundBlockers");
+        float unit = BackgroundScale / bg.pixelsPerUnit;   // 배경 1픽셀 = 몇 칸
+        Vector2 half = new Vector2(bg.rect.width, bg.rect.height) / 2f;
+        for (int i = 0; i < Blockers.Length; i++)
+        {
+            RectInt r = Blockers[i];
+            GameObject go = new GameObject(i < BlockerNames.Length ? BlockerNames[i] : "막힘");
+            go.transform.SetParent(root.transform, false);
+            // 그림 좌표(위가 0) → 월드 좌표(가운데가 0, 위가 +)
+            float cx = (r.x + r.width / 2f - half.x) * unit;
+            float cy = (half.y - (r.y + r.height / 2f)) * unit;
+            go.transform.position = new Vector3(cx, cy, 0f);
+            BoxCollider2D col = go.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(r.width * unit, r.height * unit);
+        }
+    }
+
+    // 점이 막힌 곳 근처인지 (나무가 그 안에 서 있지 않게)
+    private static bool NearBlocker(Vector2 p, float margin)
+    {
+        GameObject root = GameObject.Find("BackgroundBlockers");
+        if (root == null) return false;
+        foreach (BoxCollider2D col in root.GetComponentsInChildren<BoxCollider2D>())
+        {
+            Vector2 c = col.transform.position;
+            Vector2 h = col.size / 2f + new Vector2(margin, margin);
+            if (Mathf.Abs(p.x - c.x) < h.x && Mathf.Abs(p.y - c.y) < h.y) return true;
+        }
+        return false;
+    }
+
+    // 카메라 범위 · 벽 · 나무를 배경 크기에 맞춤
+    private static void FitMap(Rect map)
+    {
+        CameraFollow2D follow = Object.FindAnyObjectByType<CameraFollow2D>();
+        if (follow != null)
+        {
+            follow.mapMin = map.min;
+            follow.mapMax = map.max;
+            EditorUtility.SetDirty(follow);
+        }
+
+        // 벽 4개: 위 · 아래 · 왼쪽 · 오른쪽 (FarmSetup 이 만든 순서)
+        GameObject walls = GameObject.Find("Walls");
+        if (walls != null && walls.transform.childCount >= 4)
+        {
+            SetWall(walls.transform.GetChild(0), new Vector2(map.center.x, map.yMax + 0.5f), new Vector2(map.width + 2f, 1f));
+            SetWall(walls.transform.GetChild(1), new Vector2(map.center.x, map.yMin - 0.5f), new Vector2(map.width + 2f, 1f));
+            SetWall(walls.transform.GetChild(2), new Vector2(map.xMin - 0.5f, map.center.y), new Vector2(1f, map.height + 2f));
+            SetWall(walls.transform.GetChild(3), new Vector2(map.xMax + 0.5f, map.center.y), new Vector2(1f, map.height + 2f));
+        }
+
+        // 장식 나무(못 베는 테두리 숲)는 배경에 숲이 그려져 있어서 지움. 맵 밖으로 나간 나무도 지움
+        GameObject trees = GameObject.Find("Trees");
+        if (trees == null) return;
+        Rect inside = new Rect(map.xMin + 1.5f, map.yMin + 1f, map.width - 3f, map.height - 3f);
+        List<GameObject> remove = new List<GameObject>();
+        foreach (Transform t in trees.transform)
+        {
+            bool choppable = t.GetComponent<FarmTree>() != null;
+            if (!choppable || !inside.Contains(t.position) || NearBlocker(t.position, 0.6f)) remove.Add(t.gameObject);
+        }
+        for (int i = 0; i < remove.Count; i++) Object.DestroyImmediate(remove[i]);
+    }
+
+    private static void SetWall(Transform wall, Vector2 center, Vector2 size)
+    {
+        wall.position = center;
+        BoxCollider2D col = wall.GetComponent<BoxCollider2D>();
+        if (col != null)
+        {
+            col.size = size;
+            col.offset = Vector2.zero;
+            EditorUtility.SetDirty(col);
         }
     }
 
@@ -73,9 +178,7 @@ public static class TeamArtSetup
         TopDownPlayer player = Object.FindAnyObjectByType<TopDownPlayer>();
         if (player == null || player.body == null) { Debug.LogWarning("씬에 TopDownPlayer 가 없어요."); return; }
 
-        Sprite[] idle = LoadFrames("idle");
-        Sprite[] run = LoadFrames("run");
-        Sprite[] attack = LoadFrames("attack");
+        Sprite[] idle = LoadFrames(CharacterDir, "idle");
         if (idle.Length == 0) { Debug.LogWarning("캐릭터 프레임이 없어요. bash Tools/character_frames.sh 를 먼저 돌려 주세요."); return; }
 
         player.bobWhenWalking = false;
@@ -90,24 +193,100 @@ public static class TeamArtSetup
         so.FindProperty("player").objectReferenceValue = player;
         so.FindProperty("body").objectReferenceValue = player.body;
         SetArray(so.FindProperty("idle"), idle);
-        SetArray(so.FindProperty("run"), run);
-        SetArray(so.FindProperty("attack"), attack);
+        SetArray(so.FindProperty("run"), LoadFrames(CharacterDir, "run"));
+        SetArray(so.FindProperty("attack"), LoadFrames(CharacterDir, "attack"));
+        SetArray(so.FindProperty("chainsaw"), LoadFrames(CharacterDir, "chainsaw"));
+        // 손 위치 (그림에서 잰 값. 무기 그림 기준점이 손잡이보다 1칸 아래라 y 에서 1 뺌)
+        so.FindProperty("handIdle").vector2Value = new Vector2(0.28f, -0.47f);
+        so.FindProperty("handRun").vector2Value = new Vector2(0.25f, -0.45f);
+        so.FindProperty("handAttack").vector2Value = new Vector2(0.3f, -0.4f);
+        so.FindProperty("handChainsaw").vector2Value = new Vector2(0.41f, -0.41f);
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // idle_0.png, idle_1.png ... 순서대로 (없으면 멈춤)
-    private static Sprite[] LoadFrames(string name)
+    // ---------- 나무 ----------
+    // 나무 종류 → 그림 번호 (1 갈색, 2 흰색, 3 분홍빛). 소나무 그림은 아직 없어서 갈색을 씀
+    private static int ArtNumber(string species)
+    {
+        if (species == "자작나무") return 2;
+        if (species == "단풍나무") return 3;
+        return 1;
+    }
+
+    private static void ApplyTrees()
+    {
+        // 나무 데이터(그림)도 새 그림으로 (FarmTree 가 시작할 때 데이터의 그림을 씀)
+        string[] kinds = { "참나무", "소나무", "자작나무", "단풍나무" };
+        for (int i = 0; i < kinds.Length; i++)
+        {
+            TreeData data = AssetDatabase.LoadAssetAtPath<TreeData>(TreeDataDir + kinds[i] + ".asset");
+            if (data == null) continue;
+            int n = ArtNumber(kinds[i]);
+            Sprite[] idle = LoadFrames(TreeDir, "tree" + n + "_idle");
+            if (idle.Length > 0) data.crownSprite = idle[0];
+            Sprite drop = LoadSingle(TreeDir + "tree" + n + "_drop.png");
+            if (drop != null) data.stumpSprite = drop;
+            EditorUtility.SetDirty(data);
+        }
+
+        foreach (FarmTree tree in Object.FindObjectsByType<FarmTree>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            string species = tree.data != null ? tree.data.displayName : tree.species;
+            int n = ArtNumber(species);
+            Sprite[] idle = LoadFrames(TreeDir, "tree" + n + "_idle");
+            if (idle.Length == 0) { Debug.LogWarning("나무 프레임이 없어요. bash Tools/character_frames.sh 를 먼저 돌려 주세요."); return; }
+
+            tree.crown.sprite = idle[0];
+            tree.crown.transform.localPosition = Vector3.zero;
+            Sprite drop = LoadSingle(TreeDir + "tree" + n + "_drop.png");
+            if (drop != null) tree.stump.sprite = drop;
+            tree.tipOver = false;      // 쓰러지는 그림이 따로 있음
+            tree.fallSeconds = 0.9f;
+            EditorUtility.SetDirty(tree);
+            EditorUtility.SetDirty(tree.crown);
+            EditorUtility.SetDirty(tree.stump);
+
+            // 그림자를 캐릭터 크기에 맞게
+            Transform shadow = tree.transform.Find("Shadow");
+            if (shadow != null) shadow.localScale = new Vector3(0.9f, 0.9f, 1f);
+
+            // 달리기 그림이 있으니 통통 튀는 건 살짝만
+            WanderMob mob = tree.GetComponent<WanderMob>();
+            if (mob != null) { mob.hopHeight = 0.03f; EditorUtility.SetDirty(mob); }
+
+            TreeAnimation anim = tree.GetComponent<TreeAnimation>();
+            if (anim == null) anim = tree.gameObject.AddComponent<TreeAnimation>();
+            SerializedObject so = new SerializedObject(anim);
+            so.FindProperty("tree").objectReferenceValue = tree;
+            so.FindProperty("mob").objectReferenceValue = mob;
+            so.FindProperty("look").objectReferenceValue = tree.crown;
+            SetArray(so.FindProperty("idle"), idle);
+            SetArray(so.FindProperty("run"), LoadFrames(TreeDir, "tree" + n + "_run"));
+            SetArray(so.FindProperty("hit"), LoadFrames(TreeDir, "tree" + n + "_hit"));
+            SetArray(so.FindProperty("death"), LoadFrames(TreeDir, "tree" + n + "_death"));
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+
+    // ---------- 그림 불러오기 ----------
+    // name_0.png, name_1.png ... 순서대로 (없으면 멈춤)
+    private static Sprite[] LoadFrames(string dir, string name)
     {
         List<Sprite> list = new List<Sprite>();
         for (int i = 0; i < 64; i++)
         {
-            string path = FramesDir + name + "_" + i + ".png";
-            if (AssetImporter.GetAtPath(path) == null) break;
-            SetupFrameImport(path);
-            Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            if (s != null) list.Add(s);
+            Sprite s = LoadSingle(dir + name + "_" + i + ".png");
+            if (s == null) break;
+            list.Add(s);
         }
         return list.ToArray();
+    }
+
+    private static Sprite LoadSingle(string path)
+    {
+        if (AssetImporter.GetAtPath(path) == null) return null;
+        SetupFrameImport(path);
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
     // 도트 그림 설정: 또렷하게(Point), 압축 없이, 발밑이 기준점
@@ -118,14 +297,14 @@ public static class TeamArtSetup
         imp.ReadTextureSettings(st);
         bool changed = imp.textureType != TextureImporterType.Sprite
             || imp.spriteImportMode != SpriteImportMode.Single
-            || imp.spritePixelsPerUnit != CharacterPPU
+            || imp.spritePixelsPerUnit != ArtPPU
             || imp.filterMode != FilterMode.Point
             || imp.textureCompression != TextureImporterCompression.Uncompressed
             || st.spriteAlignment != (int)SpriteAlignment.BottomCenter;
         if (!changed) return;
         imp.textureType = TextureImporterType.Sprite;
         imp.spriteImportMode = SpriteImportMode.Single;
-        imp.spritePixelsPerUnit = CharacterPPU;
+        imp.spritePixelsPerUnit = ArtPPU;
         imp.filterMode = FilterMode.Point;
         imp.textureCompression = TextureImporterCompression.Uncompressed;
         imp.mipmapEnabled = false;

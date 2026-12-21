@@ -11,4 +11,25 @@ mkdir -p "$OUT"
 "$A" -b "$SRC/플레이어 run.aseprite"    --save-as "$OUT/run_{frame}.png"
 "$A" -b "$SRC/플레이어 attack.aseprite" --save-as "$OUT/attack_{frame}.png"
 "$A" -b "$SRC/플레이어 줍는 모션.gif"   --save-as "$OUT/pickup_{frame}.png"
+"$A" -b "$SRC/플레이어 attack_chainsaw.aseprite" --save-as "$OUT/chainsaw_{frame}.png"   # 전기톱 잡은 자세
 ls "$OUT" | grep -c png
+
+# ---- 나무 캐릭터 (성윤지): 1=갈색(참나무·소나무), 2=흰색(자작나무), 3=분홍빛(단풍나무) ----
+T=Assets/Art/Trees
+TO=Assets/Art/Trees/Frames
+mkdir -p "$TO"
+"$A" -b "$T/나무 idle.gif"          --save-as "$TO/tree1_idle_{frame}.png"
+"$A" -b "$T/나무1 run.gif"          --save-as "$TO/tree1_run_{frame}.png"
+"$A" -b "$T/나무 hit.aseprite"      --save-as "$TO/tree1_hit_{frame}.png"
+"$A" -b "$T/나무 death.gif"         --save-as "$TO/tree1_death_{frame}.png"
+"$A" -b "$T/나무2 idle.gif"         --save-as "$TO/tree2_idle_{frame}.png"
+"$A" -b "$T/나무 2 run.gif"         --save-as "$TO/tree2_run_{frame}.png"
+"$A" -b "$T/나무2 hit.aseprite"     --save-as "$TO/tree2_hit_{frame}.png"
+"$A" -b "$T/나무2 death.aseprite"   --save-as "$TO/tree2_death_{frame}.png"
+"$A" -b "$T/나무 3 idle.gif"        --save-as "$TO/tree3_idle_{frame}.png"
+"$A" -b "$T/나무 3 run.aseprite"    --save-as "$TO/tree3_run_{frame}.png"
+"$A" -b "$T/나무 3 hit.aseprite"    --save-as "$TO/tree3_hit_{frame}.png"
+"$A" -b "$T/나무 3 death.aseprite"  --save-as "$TO/tree3_death_{frame}.png"
+# 쓰러진 뒤 남는 통나무 조각 (여백 잘라냄)
+for n in 1 2 3; do "$A" -b "$T/Drops/나무${n}이 죽었을 때 떨어지는 거.aseprite" --trim --save-as "$TO/tree${n}_drop.png"; done
+ls "$TO" | grep -c png

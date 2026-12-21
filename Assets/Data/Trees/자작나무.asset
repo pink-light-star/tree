@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: "\uC790\uC791\uB098\uBB34"
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   displayName: "\uC790\uC791\uB098\uBB34"
-  crownSprite: {fileID: -8742923934704161670, guid: ebedcb22d49f44a9f9bb49c454ad17ef, type: 3}
-  stumpSprite: {fileID: 4705881847378730582, guid: b9a11273f97a64ced9cacfba8d1eccc0, type: 3}
+  crownSprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  stumpSprite: {fileID: 21300000, guid: 9fad1b8e90a864797aa86c8895b7bad8, type: 3}
   tier: 1
   hitsToFell: 2
   regrowSeconds: 20

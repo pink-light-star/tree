@@ -87,6 +87,8 @@ public class GameUIController : MonoBehaviour
     // 장착한 무기 단계 (없으면 0)
     public int EquippedTier => equipped >= 0 && equipped < weapons.Count ? Mathf.Max(1, weapons[equipped].tier) : 0;
     public bool IsSwinging => swinging;
+    // 지금 든 무기가 계속 도는 무기(전기톱)인지
+    public bool EquippedLoops => equipped >= 0 && equipped < weapons.Count && weapons[equipped].loopIdle;
 
     // 화면 좌표(마우스)가 UI 버튼 위인지 (버튼 누를 때 게임 속에서 휘두르지 않게)
     public bool IsPointerOverButton(Vector2 screenPos)

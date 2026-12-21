@@ -17,6 +17,10 @@ public class FarmTree : MonoBehaviour
     public SpriteRenderer crown;
     [Tooltip("그루터기 그림. 쓰러지면 보임")]
     public SpriteRenderer stump;
+    [Tooltip("쓰러질 때 옆으로 기울기 (쓰러지는 그림이 따로 있으면 끄기)")]
+    public bool tipOver = true;
+    [Tooltip("쓰러져서 사라지는 데 걸리는 시간(초)")]
+    public float fallSeconds = 0.5f;
 
     public bool Felled { get; private set; }
     public int Hits => hits;
@@ -88,10 +92,11 @@ public class FarmTree : MonoBehaviour
         if (mover != null) mover.enabled = false;   // 그루터기는 못 움직임
         // 옆으로 기울며 사라짐
         var t0 = crown.transform;
-        for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f)
+        for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.05f, fallSeconds))
         {
-            t0.localRotation = Quaternion.Euler(0f, 0f, -80f * t * t);
-            crown.color = new Color(1f, 1f, 1f, 1f - t);
+            if (tipOver) t0.localRotation = Quaternion.Euler(0f, 0f, -80f * t * t);
+            // 기울 때는 바로 흐려지고, 쓰러지는 그림이 있으면 끝에서만 흐려짐
+            crown.color = new Color(1f, 1f, 1f, tipOver ? 1f - t : Mathf.Clamp01((1f - t) * 4f));
             yield return null;
         }
         crown.enabled = false;

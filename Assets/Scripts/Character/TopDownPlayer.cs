@@ -21,6 +21,8 @@ public class TopDownPlayer : MonoBehaviour
     public Vector2 Facing { get; private set; } = Vector2.down;
     [Tooltip("걸을 때 몸을 통통 튀게 (걷는 그림이 없을 때만 켜기)")]
     public bool bobWhenWalking = true;
+    [Tooltip("손에 든 무기 위치 (오른쪽을 볼 때 기준, 왼쪽을 보면 x 가 반대). PlayerAnimation 이 자세마다 바꿈")]
+    public Vector2 weaponOffset = new Vector2(0.35f, 0.15f);
     public bool IsMoving { get; private set; }
     public bool IsRunning { get; private set; }
 
@@ -114,7 +116,7 @@ public class TopDownPlayer : MonoBehaviour
             heldWeapon.sprite = w;
             heldWeapon.enabled = w != null;
             heldWeapon.flipX = left;
-            heldWeapon.transform.localPosition = new Vector3(left ? -0.35f : 0.35f, 0.15f, 0f);
+            heldWeapon.transform.localPosition = new Vector3(left ? -weaponOffset.x : weaponOffset.x, weaponOffset.y, 0f);
             // 뒤를 보면 무기가 몸 뒤로
             heldWeapon.sortingOrder = Facing.y > 0f ? -1 : 1;
         }
