@@ -1,0 +1,123 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// 박채완 님 상점(상점 NPC·상점 방·맵 이동)을 Farm 씬에 놓는다.
+// 메뉴 Tree > Add Shop NPC To Farm (다시 눌러도 예전 것을 지우고 새로 놓음)
+//  - 오른쪽 가로 길 끝의 '상점 입구'로 걸어 들어가면 상점 방(ShopRoom 프리팹, x=40)으로 이동
+//  - 상점 방의 상점 NPC(ShopNpc 프리팹, 박채완 님 텍스처) 앞에서 F → 골드로 사는 상점 창(ShopUI)
+//  - 상점 방 아래쪽 문으로 나가면 농장으로 돌아옴
+// 위치·카메라 값은 박채완 님 Main 씬과 같게 맞춤.
+public static class ShopNpcSetup
+{
+    const string ScenePath = "Assets/Scenes/Farm.unity";
+    const string ShopRoomPrefab = "Assets/Scripts/Character/ShopRoom.prefab";
+    const string ShopNpcPrefab = "Assets/Scripts/Character/ShopNpc.prefab";
+    const string FontPath = "Assets/Fonts/CookieRun-Bold.otf";
+
+    static readonly Vector2 RoomPos = new Vector2(40f, -0.195f);
+    static readonly Vector3 RoomScale = new Vector3(1.4304668f, 1.6675684f, 1f);
+    static readonly Vector2 NpcPos = new Vector2(44.6f, -3f);
+    static readonly Vector2 RoomCamera = new Vector2(40f, 0f);
+    static readonly Vector2 RoomSpawn = new Vector2(41f, -4.5f);
+    // 농장 쪽: 맵 오른쪽 끝(x=24) 바로 안쪽, 가로 길(y=-1~0) 위
+    static readonly Vector2 EntrancePos = new Vector2(23.2f, -0.5f);
+    static readonly Vector2 FarmReturn = new Vector2(21.3f, -0.5f);
+    static readonly Vector2 FarmCamera = new Vector2(14f, -0.5f);
+
+    const string Hint = "   ·   오른쪽 길 끝 = 상점 (상인 앞에서 F)";
+
+    [MenuItem("Tree/Add Shop NPC To Farm")]
+    public static void Run()
+    {
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+        foreach (var name in new[] { "ShopRoom", "ShopNpc", "상점 입구" })
+        {
+            GameObject old;
+            while ((old = GameObject.Find(name)) != null) Object.DestroyImmediate(old);
+        }
+
+        // 입구 자리를 막는 장식 나무는 치움
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (t == null || !t.name.Contains("(장식)")) continue;
+            if (Vector2.Distance(t.position, EntrancePos) < 2.2f) Object.DestroyImmediate(t.gameObject);
+        }
+
+        // 상점 방
+        var room = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ShopRoomPrefab), scene);
+        room.name = "ShopRoom";
+        room.transform.position = RoomPos;
+        room.transform.localScale = RoomScale;
+        var back = room.GetComponentInChildren<TreeRoomTransition>(true);
+        if (back != null)
+        {
+            var so = new SerializedObject(back);
+            so.FindProperty("cameraPosition").vector2Value = FarmCamera;
+            so.FindProperty("playerPosition").vector2Value = FarmReturn;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+        else Debug.LogWarning("ShopNpcSetup: ShopRoom 프리팹에 TreeRoomTransition 이 없어요 (상점에서 못 나옴)");
+
+        // 상점 NPC
+        var player = Object.FindAnyObjectByType<TopDownPlayer>();
+        var shopUI = Object.FindAnyObjectByType<ShopUI>(FindObjectsInactive.Include);
+        var npc = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ShopNpcPrefab), scene);
+        npc.name = "ShopNpc";
+        npc.transform.position = NpcPos;
+        var npcComp = npc.GetComponent<ShopNpc>();
+        {
+            var so = new SerializedObject(npcComp);
+            so.FindProperty("player").objectReferenceValue = player != null ? player.transform : null;
+            so.FindProperty("shopUI").objectReferenceValue = shopUI;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 농장 쪽 입구 (밟으면 상점 방으로)
+        var door = new GameObject("상점 입구");
+        door.transform.position = EntrancePos;
+        var box = door.AddComponent<BoxCollider2D>();
+        box.isTrigger = true;
+        box.size = new Vector2(1.2f, 2.4f);
+        var go = door.AddComponent<ShopRoomTransition>();
+        {
+            var so = new SerializedObject(go);
+            so.FindProperty("cameraPosition").vector2Value = RoomCamera;
+            so.FindProperty("playerPosition").vector2Value = RoomSpawn;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+        // 표지판 글씨
+        var font = AssetDatabase.LoadAssetAtPath<Font>(FontPath);
+        var sign = new GameObject("Sign");
+        sign.transform.SetParent(door.transform, false);
+        sign.transform.localPosition = new Vector3(-0.4f, 1.9f, 0f);
+        var tm = sign.AddComponent<TextMesh>();
+        tm.text = "상점 →";
+        tm.anchor = TextAnchor.MiddleCenter;
+        tm.fontSize = 48;
+        tm.characterSize = 0.06f;
+        tm.color = new Color(1f, 0.95f, 0.75f);
+        if (font != null)
+        {
+            tm.font = font;
+            sign.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+        }
+        sign.GetComponent<MeshRenderer>().sortingOrder = 500;
+
+        // 안내 문구
+        var ui = Object.FindAnyObjectByType<GameUIController>(FindObjectsInactive.Include);
+        if (ui != null && !string.IsNullOrEmpty(ui.hintText) && !ui.hintText.Contains("상점"))
+        {
+            ui.hintText += Hint;
+            EditorUtility.SetDirty(ui);
+        }
+
+        if (player == null) Debug.LogWarning("ShopNpcSetup: Farm 씬에 TopDownPlayer 가 없어요");
+        if (shopUI == null) Debug.LogWarning("ShopNpcSetup: Farm 씬에 ShopUI 가 없어요 (F 를 눌러도 상점 창이 안 열림)");
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log($"ShopNpcSetup: 끝 (player={(player != null)}, shopUI={(shopUI != null)}, back={(back != null)})");
+    }
+}
