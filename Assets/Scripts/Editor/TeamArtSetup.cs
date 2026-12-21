@@ -37,9 +37,10 @@ public static class TeamArtSetup
         new RectInt(85, 0, 290, 128), new RectInt(909, 92, 235, 38),
         new RectInt(335, 390, 48, 22), new RectInt(459, 470, 62, 40), new RectInt(1062, 478, 76, 50), new RectInt(1188, 574, 100, 46),
         new RectInt(37, 160, 56, 48), new RectInt(409, 562, 86, 48), new RectInt(1256, 502, 86, 50),
-        new RectInt(8, 100, 46, 38), new RectInt(388, 128, 44, 36), new RectInt(480, 46, 44, 32), new RectInt(909, 44, 46, 30), new RectInt(1108, 64, 46, 30), new RectInt(1198, 150, 52, 34), new RectInt(1254, 0, 154, 160),
-        new RectInt(8, 386, 44, 30), new RectInt(64, 540, 48, 30), new RectInt(170, 596, 52, 34), new RectInt(0, 640, 112, 64),
-        new RectInt(1360, 232, 48, 34), new RectInt(1366, 540, 42, 30), new RectInt(1298, 592, 110, 112),
+        // 나무는 잎까지 통째로 막음 (배경 그림이라 캐릭터가 잎 위에 올라가 보이지 않게)
+        new RectInt(0, 0, 100, 140), new RectInt(343, 0, 135, 165), new RectInt(448, 0, 124, 80), new RectInt(862, 0, 142, 76), new RectInt(1067, 0, 132, 96), new RectInt(1152, 18, 147, 167), new RectInt(1254, 0, 154, 160),
+        new RectInt(0, 255, 102, 160), new RectInt(14, 408, 142, 162), new RectInt(123, 468, 148, 162), new RectInt(0, 563, 127, 141),
+        new RectInt(1312, 95, 96, 172), new RectInt(1317, 405, 91, 166), new RectInt(1297, 586, 111, 118),
     };
 
     [MenuItem("Tree/Apply Team Art (배경·캐릭터)")]
