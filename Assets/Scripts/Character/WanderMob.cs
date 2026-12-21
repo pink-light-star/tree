@@ -41,6 +41,9 @@ public class WanderMob : MonoBehaviour
     public bool IsWalking => walking;
     public bool IsTired => tired > 0f;
 
+    // 어느 생물이든 통통 뛰다 땅에 닿을 때마다 (발소리용, GameSounds 가 들음)
+    public static event System.Action<WanderMob> AnyStep;
+
     Rigidbody2D rb;
     Vector2 home, dir, slideDir;
     float timer, hop, hurt, stun, panic, slide, wobble, tired;
@@ -115,7 +118,13 @@ public class WanderMob : MonoBehaviour
         }
 
         // 모양: 통통 튐 + 늘었다 줄었다, 도망칠 때 더 빠르게
-        if (walking) hop += dt * (fleeing ? 20f : 11f);
+        if (walking)
+        {
+            float before = hop;
+            hop += dt * (fleeing ? 20f : 11f);
+            // sin(hop) 이 0 을 지날 때 = 땅에 닿음
+            if (Mathf.Floor(hop / Mathf.PI) != Mathf.Floor(before / Mathf.PI)) AnyStep?.Invoke(this);
+        }
         else hop = Mathf.MoveTowards(hop % Mathf.PI, 0f, dt * 12f);
         if (visual != null)
         {

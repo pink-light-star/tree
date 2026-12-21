@@ -10,6 +10,8 @@ public class FarmTree : MonoBehaviour
 
     public string species = "참나무";
     public int hitsToFell = 3;
+    [Tooltip("나무 단계. 이보다 낮은 단계 무기로는 데미지가 안 들어감")]
+    [Min(1)] public int tier = 1;
     public float regrowSeconds = 20f;
     [Tooltip("나무 그림 (줄기+잎). 쓰러지면 숨김")]
     public SpriteRenderer crown;
@@ -18,6 +20,11 @@ public class FarmTree : MonoBehaviour
 
     public bool Felled { get; private set; }
     public int Hits => hits;
+
+    // 한 번 휘둘러 맞힌 결과
+    public enum StrikeResult { Blocked, Damaged, Felled }
+    // 어느 나무든 휘두르기에 맞으면 한 번 (맞은 나무, 결과, 한 방에 쓰러뜨렸는지). 타격음이 이걸 들음 (GameSounds)
+    public static event System.Action<FarmTree, StrikeResult, bool> AnyStrike;
 
     int hits;
     float shake;
@@ -32,7 +39,26 @@ public class FarmTree : MonoBehaviour
         mover = GetComponent<WanderMob>();
     }
 
-    // 쓰러뜨렸으면 true. from: 때린 방향 (도망갈 방향)
+    // 한 번 휘두르기. power: 이번에 때리는 횟수 (공격력 스킬), weaponTier: 무기 단계.
+    // 무기 단계가 나무 단계보다 낮으면 데미지 없이 튕겨 나옴 (Blocked).
+    public StrikeResult Strike(Vector2 from, int power, int weaponTier)
+    {
+        if (Felled) return StrikeResult.Blocked;
+        if (weaponTier < tier)
+        {
+            shake = 0.08f;   // 살짝만 떨림
+            AnyStrike?.Invoke(this, StrikeResult.Blocked, false);
+            return StrikeResult.Blocked;
+        }
+        bool fresh = hits == 0;
+        bool felled = false;
+        for (int i = 0; i < Mathf.Max(1, power) && !felled; i++) felled = Hit(from);
+        var result = felled ? StrikeResult.Felled : StrikeResult.Damaged;
+        AnyStrike?.Invoke(this, result, felled && fresh);   // 멀쩡한 나무를 한 번에 쓰러뜨림 = 한 방
+        return result;
+    }
+
+    // 한 대 때리기 (단계 확인·소리 없음). 쓰러뜨렸으면 true. from: 때린 방향 (도망갈 방향)
     public bool Hit(Vector2 from = default)
     {
         if (Felled) return false;

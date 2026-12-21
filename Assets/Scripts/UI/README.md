@@ -4,6 +4,7 @@
 
 - `GameUIController.cs` — 나무 수·코인, 퀵슬롯(1~8), 인벤토리·설정 창, 캐릭터 상자의 무기 aseprite 애니메이션, 베기 이펙트
 - `ShopUI.cs` — 상점 창 (물건 6칸, 고르기·사기) + 상인 대사 창 (한 글자씩 나옴)
+- `LoadingScreen.cs` — 씬을 옮길 때 로딩 화면. `LoadingScreen.Load("Farm")` 로 옮겨요 (나무가 통통, 점이 하나씩)
 - `UITester.cs` — UI 실험 씬(`Assets/Scenes/UITest.unity`)의 시험 버튼 상자 (F1 숨기기)
 
 ## 화면 만들기
@@ -36,3 +37,9 @@
 
 ## 글꼴
 모든 글자는 쿠키런체(`Assets/Fonts/CookieRun-Regular.otf`, 제목·가격은 `CookieRun-Bold.otf`)를 써요.
+
+## 로딩 화면
+- 그림: `Assets/Art/UI/loading.aseprite` → 조각 PNG `Assets/Art/UI/Loading/Resources/Loading/` (나무·글자·점 3개·풀밭)
+  그림을 고쳤으면: `/Applications/Aseprite.app/Contents/MacOS/aseprite -b Assets/Art/UI/loading.aseprite --script-param out=Assets/Art/UI/Loading/Resources/Loading --script Tools/loading_cut.lua`
+- 씬에 둘 필요 없어요. `SceneManager.LoadScene(...)` 대신 `LoadingScreen.Load("씬 이름")` 을 쓰면 돼요.
+- 옮길 씬은 File > Build Profiles 씬 목록에 있어야 해요 (지금은 Farm, SampleScene).

@@ -20,13 +20,13 @@ public static class FarmSetup
     const int MapW = 48, MapH = 32;
 
     // 맞아야 하는 횟수가 적은 나무일수록 빨리 도망감 (플레이어 걷기 4, 달리기 6.5)
-    struct TreeKind { public string name, file; public int hits; public float flee; }
+    struct TreeKind { public string name, file; public int hits, tier; public float flee; }
     static readonly TreeKind[] Trees =
     {
-        new TreeKind { name = "참나무", file = "tree_oak", hits = 3, flee = 3.0f },
-        new TreeKind { name = "소나무", file = "tree_pine", hits = 4, flee = 2.5f },
-        new TreeKind { name = "자작나무", file = "tree_birch", hits = 2, flee = 3.8f },
-        new TreeKind { name = "단풍나무", file = "tree_maple", hits = 3, flee = 3.2f },
+        new TreeKind { name = "참나무", file = "tree_oak", hits = 3, tier = 2, flee = 3.0f },
+        new TreeKind { name = "소나무", file = "tree_pine", hits = 4, tier = 2, flee = 2.5f },
+        new TreeKind { name = "자작나무", file = "tree_birch", hits = 2, tier = 1, flee = 3.8f },
+        new TreeKind { name = "단풍나무", file = "tree_maple", hits = 3, tier = 1, flee = 3.2f },
     };
 
     [MenuItem("Tree/Build Farm Scene")]
@@ -142,6 +142,7 @@ public static class FarmSetup
 
         var tp = player.AddComponent<TopDownPlayer>();
         tp.ui = ui; tp.body = body; tp.heldWeapon = weapon; tp.heldSlash = slash;
+        player.AddComponent<PlayerFootsteps>();   // 발소리 (jsfxr)
         // 나무가 플레이어를 보고 도망가게
         foreach (var m in forest.GetComponentsInChildren<WanderMob>()) m.threat = player.transform;
 
@@ -206,7 +207,7 @@ public static class FarmSetup
         if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
         if (!AssetDatabase.IsValidFolder(DataDir)) AssetDatabase.CreateFolder("Assets/Data", "Trees");
         d = ScriptableObject.CreateInstance<TreeData>();
-        d.displayName = kind.name; d.hitsToFell = kind.hits; d.fleeSpeed = kind.flee;
+        d.displayName = kind.name; d.hitsToFell = kind.hits; d.tier = kind.tier; d.fleeSpeed = kind.flee;
         d.crownSprite = crown; d.stumpSprite = stump;
         AssetDatabase.CreateAsset(d, path);
         return d;

@@ -20,12 +20,22 @@ public class TopDownPlayer : MonoBehaviour
 
     public Vector2 Facing { get; private set; } = Vector2.down;
 
+    // 발이 땅에 닿을 때마다 (true = 달리는 중). 발소리가 이걸 들음 (PlayerFootsteps)
+    public event System.Action<bool> Stepped;
+
     Rigidbody2D rb;
     Vector2 move;
     float walkBob;
+    int stepCount = -1;   // 지금까지 디딘 걸음 (-1 = 서 있음)
 
     // 바라보는 방향 바꾸기 (컷신·테스트용)
     public void Face(Vector2 dir) { if (dir.sqrMagnitude > 0f) Facing = dir.normalized; }
+
+    void Awake()
+    {
+        // 씬에 없으면 발소리를 붙여 줌
+        if (GetComponent<PlayerFootsteps>() == null) gameObject.AddComponent<PlayerFootsteps>();
+    }
 
     void Start()
     {
@@ -64,8 +74,11 @@ public class TopDownPlayer : MonoBehaviour
             // 4방향으로 바라봄
             Facing = Mathf.Abs(move.x) > Mathf.Abs(move.y) ? new Vector2(Mathf.Sign(move.x), 0f) : new Vector2(0f, Mathf.Sign(move.y));
             walkBob += Time.deltaTime * (run ? 16f : 11f);
+            // 통통 튀는 몸이 바닥에 내려올 때 (sin 이 0) 한 걸음
+            int step = Mathf.FloorToInt(walkBob / Mathf.PI);
+            if (step != stepCount) { stepCount = step; Stepped?.Invoke(run); }
         }
-        else walkBob = 0f;
+        else { walkBob = 0f; stepCount = -1; }
 
         // 왼쪽 클릭은 UI 위가 아닐 때만 (창이 닫혀 있을 때)
         if (!uiOpen && mouse != null && mouse.leftButton.wasPressedThisFrame && ui != null && !ui.IsPointerOverButton(mouse.position.ReadValue())) ui.Swing();
@@ -129,10 +142,9 @@ public class TopDownPlayer : MonoBehaviour
         }
         if (target is FarmTree tree)
         {
-            // 공격력 스킬: 한 번 휘두를 때 여러 번 맞음
+            // 공격력 스킬: 한 번 휘두를 때 여러 번 맞음. 무기 단계가 나무 단계보다 낮으면 튕김
             int power = 1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, ui.Equipped)));
-            bool felled = false;
-            for (int i = 0; i < power && !felled; i++) felled = tree.Hit(Facing);
+            bool felled = tree.Strike(Facing, power, ui.EquippedTier) == FarmTree.StrikeResult.Felled;
             // 나무 추가 획득 스킬
             if (felled) ui.AddTrees(1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.TreeGain))));
         }

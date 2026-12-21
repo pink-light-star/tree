@@ -9,20 +9,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 473cfdafc38e4ada99871163b17221ba, type: 3}
+  m_Script: {fileID: 11500000, guid: d95470bec5f024bdea1a38df4caf3399, type: 3}
   m_Name: "\uB2A5\uB825\uCE58_\uD2BC\uD2BC\uD55C\uB2E4\uB9AC"
-  m_EditorClassIdentifier: Assembly-CSharp::SkillNode
-  displayName: "\uD2BC\uD2BC\uD55C \uB2E4\uB9AC"
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  skillName: "\uD2BC\uD2BC\uD55C \uB2E4\uB9AC"
   description: "\uAC77\uAE30 \uC18D\uB3C4\uAC00 10% \uBE68\uB77C\uC838\uC694."
-  icon: {fileID: 0}
-  category: 1
-  gridPosition: {x: 0, y: 0}
+  icons:
+  - {fileID: 21300000, guid: 5afe1ec60db8b4f7da7f59270a882b8c, type: 3}
+  - {fileID: 21300000, guid: a9a5d7276966f416b99d640df9c67338, type: 3}
+  - {fileID: 21300000, guid: 677a63c9a96554e54b08bd9d2e5ed9b4, type: 3}
+  - {fileID: 21300000, guid: 616568b96fff6458caca2c89953cde42, type: 3}
   maxLevel: 3
-  currency: 0
-  baseCost: 25
+  payWithTrees: 0
+  cost: 25
   costGrowth: 1.6
-  requires: []
-  effects:
-  - stat: 3
-    perLevel: 10
-    weaponIndex: -1
+  needSkill: {fileID: 0}
+  needLevel: 1
+  stat: 3
+  valuePerLevel: 10
+  weaponIndex: -1

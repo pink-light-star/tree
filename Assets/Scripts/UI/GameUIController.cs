@@ -20,6 +20,8 @@ public class WeaponEntry
     public SpriteAnim anim;
     [Tooltip("전기톱처럼 장착하면 계속 움직이는 무기")]
     public bool loopIdle;
+    [Tooltip("무기 단계. 나무 단계보다 낮으면 그 나무는 안 베어짐 (돌 때린 것처럼 튕김)")]
+    [Min(1)] public int tier = 1;
 }
 
 // 레거시 UI (Canvas + Image + Text + Button) 게임 화면.
@@ -80,6 +82,8 @@ public class GameUIController : MonoBehaviour
     public int TreeCount { get; private set; }
     public int Coins { get; private set; }
     public int Equipped => equipped;
+    // 장착한 무기 단계 (없으면 0)
+    public int EquippedTier => equipped >= 0 && equipped < weapons.Count ? Mathf.Max(1, weapons[equipped].tier) : 0;
     public bool IsSwinging => swinging;
 
     // 화면 좌표(마우스)가 UI 버튼 위인지 (버튼 누를 때 게임 속에서 휘두르지 않게)
@@ -100,7 +104,9 @@ public class GameUIController : MonoBehaviour
     public bool InventoryOpen => inventoryWindow != null && inventoryWindow.activeSelf;
     public bool SettingsOpen => settingsWindow != null && settingsWindow.activeSelf;
     public bool ShopOpen => shop != null && (shop.IsOpen || shop.ClosedFrame == Time.frameCount);
-    public bool AnyWindowOpen => InventoryOpen || SettingsOpen || ShopOpen;
+    // 스킬 트리 창 (K) 이 열려 있거나 이번 프레임에 닫혔는지
+    public bool SkillsOpen => SkillTreeUI.Instance != null && (SkillTreeUI.Instance.IsOpen || SkillTreeUI.Instance.ClosedFrame == Time.frameCount);
+    public bool AnyWindowOpen => InventoryOpen || SettingsOpen || ShopOpen || SkillsOpen;
 
     static readonly Key[] HotbarKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
 
@@ -182,7 +188,7 @@ public class GameUIController : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            bool shopOpen = ShopOpen;   // 상점이 열려 있으면 Esc 는 상점이 닫음
+            bool shopOpen = ShopOpen || SkillsOpen;   // 상점·스킬 창이 열려 있으면 Esc 는 그 창이 닫음
             if (!shopOpen && (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame)) ToggleInventory();
             if (!shopOpen && kb.escapeKey.wasPressedThisFrame) SetSettingsOpen(!SettingsOpen);
             if (!shopOpen && spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();

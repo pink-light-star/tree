@@ -65,6 +65,8 @@ public class UITester : MonoBehaviour
             if (ui.shop.IsOpen) ui.shop.Close(); else ui.shop.Open();
         }
 
+        if (GUILayout.Button("Farm 씬으로 이동 (로딩 화면)")) LoadingScreen.Load("Farm");
+
         GUILayout.Space(6);
         if (GUILayout.Button("처음 상태로"))
         {
@@ -88,28 +90,22 @@ public class UITester : MonoBehaviour
         float w = 260f;
         GUILayout.BeginArea(new Rect(Screen.width / boxScale - w - 16f, 80f, w, 1000f));
         GUILayout.BeginVertical("box");
-        GUILayout.Label("스킬 트리  (F2 숨기기)");
-        if (tree == null || tree.nodes.Count == 0)
+        GUILayout.Label("스킬 트리  (F2 숨기기, 창은 K)");
+        if (tree == null || tree.Skills.Count == 0)
         {
-            GUILayout.Label("SkillTree 가 없어요.\n메뉴 Tree > Build Default Skills");
+            GUILayout.Label("SkillTree 가 없어요.\n메뉴 Tree > Build Legacy UI");
         }
         else
         {
-            SkillCategory? last = null;
-            foreach (var n in tree.nodes)
+            foreach (SkillData skill in tree.Skills)
             {
-                if (n == null) continue;
-                if (last != n.category)
-                {
-                    last = n.category;
-                    GUILayout.Label(n.category == SkillCategory.Weapon ? "[무기]" : n.category == SkillCategory.Stat ? "[능력치]" : "[재화]");
-                }
-                int lv = tree.Level(n);
-                string cost = tree.IsMaxed(n) ? "최고" : $"{tree.NextCost(n)} {n.CurrencyName}";
-                GUI.enabled = tree.CanUpgrade(n, out var why);
-                if (GUILayout.Button($"{n.displayName}  Lv {lv}/{n.maxLevel}  ({cost})")) tree.TryUpgrade(n);
+                int lv = tree.GetLevel(skill);
+                string cost = tree.IsMaxed(skill) ? "최고" : skill.GetCost(lv) + " " + skill.MoneyName();
+                string why = tree.WhyCantUpgrade(skill);
+                GUI.enabled = why == "";
+                if (GUILayout.Button(skill.skillName + "  Lv " + lv + "/" + skill.maxLevel + "  (" + cost + ")")) tree.Upgrade(skill);
                 GUI.enabled = true;
-                if (!string.IsNullOrEmpty(why) && !tree.IsMaxed(n) && lv == 0 && !tree.RequirementsMet(n)) GUILayout.Label("   " + why);
+                if (!tree.IsUnlocked(skill)) GUILayout.Label("   " + why);
             }
             GUILayout.Space(4);
             GUILayout.Label($"공격력 +{tree.Total(SkillStat.AttackPower, ui.Equipped)}   휘두르기 x{SkillTree.Multiplier(SkillStat.SwingSpeed, ui.Equipped):0.00}");

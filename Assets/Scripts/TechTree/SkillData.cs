@@ -1,0 +1,65 @@
+using UnityEngine;
+
+// 스킬이 키우는 값
+public enum SkillStat
+{
+    [InspectorName("공격력 (한 번에 더 때리는 횟수)")] AttackPower,
+    [InspectorName("휘두르기 속도 %")] SwingSpeed,
+    [InspectorName("공격 범위 %")] HitRange,
+    [InspectorName("걷기 속도 %")] WalkSpeed,
+    [InspectorName("달리기 속도 %")] RunSpeed,
+    [InspectorName("나무 추가 획득 (그루당)")] TreeGain,
+    [InspectorName("코인 획득 %")] CoinGain,
+    [InspectorName("상점 할인 %")] ShopDiscount,
+}
+
+// 스킬 하나. Project 창에서 우클릭 > Create > 통나무즈 > 스킬 로 만들고 Inspector 에서 고친다.
+[CreateAssetMenu(menuName = "통나무즈/스킬", fileName = "새 스킬", order = 1)]
+public class SkillData : ScriptableObject
+{
+    [Header("보이는 것")]
+    public string skillName = "스킬";
+    [TextArea] public string description;
+    [Tooltip("0번 = 안 배움, 1번 = 1레벨, 2번 = 2레벨 ... (모자라면 마지막 그림)")]
+    public Sprite[] icons;
+
+    [Header("레벨과 값")]
+    public int maxLevel = 3;
+    [Tooltip("켜면 코인 대신 나무로 배움")]
+    public bool payWithTrees;
+    [Tooltip("1레벨 배울 때 값")]
+    public int cost = 30;
+    [Tooltip("레벨이 오를 때마다 값에 곱함 (1.6 = 60% 비싸짐)")]
+    public float costGrowth = 1.6f;
+
+    [Header("먼저 배워야 하는 스킬 (없으면 비워 두기)")]
+    public SkillData needSkill;
+    public int needLevel = 1;
+
+    [Header("효과")]
+    public SkillStat stat;
+    [Tooltip("1레벨마다 오르는 값")]
+    public float valuePerLevel = 1f;
+    [Tooltip("이 무기를 들었을 때만 (-1 = 모든 무기, 0 도끼, 1 전기톱, 2 큰 도끼)")]
+    public int weaponIndex = -1;
+
+    // 지금 레벨에서 다음 레벨로 올리는 값
+    public int GetCost(int level)
+    {
+        return Mathf.RoundToInt(cost * Mathf.Pow(costGrowth, level));
+    }
+
+    // 이 레벨에서 보여 줄 아이콘
+    public Sprite GetIcon(int level)
+    {
+        if (icons == null || icons.Length == 0) return null;
+        if (level >= icons.Length) level = icons.Length - 1;
+        return icons[level];
+    }
+
+    public string MoneyName()
+    {
+        if (payWithTrees) return "나무";
+        return "코인";
+    }
+}

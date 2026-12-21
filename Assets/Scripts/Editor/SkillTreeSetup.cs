@@ -1,133 +1,306 @@
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 
-// 메뉴 Tree > Build Default Skills
-//   Assets/Data/Skills 에 기본 스킬(무기 4 · 능력치 3 · 재화 3)을 만들고,
-//   지금 열린 씬의 GameUI 에 SkillTree 를 붙여 스킬을 채운다.
-// 이미 있는 스킬 파일은 덮어쓰지 않는다 (Inspector 에서 고친 값 보존). 다시 만들려면 파일을 지우고 메뉴를 누르기.
+// 스킬 트리 처음 만들기 (한 번만 쓰면 됨)
+//   1. 메뉴 Tree > Create Default Skills : Assets/Data/Skills 에 기본 스킬 10개를 만든다 (이미 있으면 그대로 둠).
+//   2. 메뉴 Tree > Build Legacy UI 를 누르면 GameUI 안에 스킬 트리 창(SkillTreeWindow)이 같이 만들어진다.
+// 그다음부터는 스킬 파일은 Inspector 에서, 칸 위치는 씬에서 고친다.
+// (Build Legacy UI 를 다시 누르면 씬에서 옮긴 칸 위치는 처음대로 돌아가요)
 public static class SkillTreeSetup
 {
-    public const string Dir = "Assets/Data/Skills";
+    const string SkillDir = "Assets/Data/Skills";
+    const string ArtDir = "Assets/Art/UI/SkillTree/Resources/SkillTree/";
+    const string IconDir = ArtDir + "Icons/";
 
-    // 이름, 종류, 설명, 최고 레벨, 내는 것, 처음 값, 값 증가, 칸(x,y), 효과, 무기 번호, (먼저 배울 스킬, 레벨)
-    struct Def
+    // 기본 스킬: 파일 이름, 이름, 설명, 효과, 레벨당 값, 최고 레벨, 값, 값 증가, 나무로 배움, 무기, 아이콘, 먼저 배울 스킬, 그 레벨, 창 위치
+    class Default
     {
-        public string file, name, desc;
-        public SkillCategory cat;
-        public int max;
-        public SkillCurrency cur;
-        public int cost;
-        public float growth;
-        public Vector2Int pos;
+        public string file, name, desc, icon, need;
         public SkillStat stat;
-        public float per;
-        public int weapon;
-        public string req;
-        public int reqLevel;
+        public float value, growth;
+        public int maxLevel, cost, weapon, needLevel;
+        public bool trees;
+        public Vector2 pos;
     }
 
-    static readonly Def[] Defaults =
+    static readonly List<Default> Defaults = new List<Default>
     {
         // 무기
-        new Def { file = "무기_날갈기", name = "날 갈기", desc = "한 번 휘두를 때 나무를 한 번 더 때려요.", cat = SkillCategory.Weapon, max = 3, cur = SkillCurrency.Coin, cost = 30, growth = 1.8f, pos = new Vector2Int(0, 0), stat = SkillStat.AttackPower, per = 1, weapon = -1 },
-        new Def { file = "무기_손목힘", name = "손목 힘", desc = "무기를 15% 빨리 휘둘러요.", cat = SkillCategory.Weapon, max = 3, cur = SkillCurrency.Coin, cost = 40, growth = 1.6f, pos = new Vector2Int(0, 1), stat = SkillStat.SwingSpeed, per = 15, weapon = -1, req = "무기_날갈기", reqLevel = 1 },
-        new Def { file = "무기_넓게베기", name = "넓게 베기", desc = "공격 범위가 20% 넓어져요.", cat = SkillCategory.Weapon, max = 2, cur = SkillCurrency.Coin, cost = 80, growth = 1.7f, pos = new Vector2Int(0, 2), stat = SkillStat.HitRange, per = 20, weapon = -1, req = "무기_손목힘", reqLevel = 1 },
-        new Def { file = "무기_전기톱튜닝", name = "전기톱 튜닝", desc = "전기톱을 들었을 때 한 번 더 때려요.", cat = SkillCategory.Weapon, max = 2, cur = SkillCurrency.Coin, cost = 150, growth = 2f, pos = new Vector2Int(1, 1), stat = SkillStat.AttackPower, per = 1, weapon = 1, req = "무기_날갈기", reqLevel = 2 },
+        new Default { file = "무기_날갈기", name = "날 갈기", desc = "한 번 휘두를 때 나무를 한 번 더 때려요.", stat = SkillStat.AttackPower, value = 1, maxLevel = 3, cost = 30, growth = 1.8f, weapon = -1, icon = "axe", pos = new Vector2(-470, 90) },
+        new Default { file = "무기_손목힘", name = "손목 힘", desc = "무기를 15% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 15, maxLevel = 3, cost = 40, growth = 1.6f, weapon = -1, icon = "muscle", need = "무기_날갈기", needLevel = 1, pos = new Vector2(-620, 200) },
+        new Default { file = "무기_넓게베기", name = "넓게 베기", desc = "공격 범위가 20% 넓어져요.", stat = SkillStat.HitRange, value = 20, maxLevel = 2, cost = 80, growth = 1.7f, weapon = -1, icon = "range", need = "무기_손목힘", needLevel = 1, pos = new Vector2(-670, 340) },
+        new Default { file = "무기_전기톱튜닝", name = "전기톱 튜닝", desc = "전기톱을 들었을 때 한 번 더 때려요.", stat = SkillStat.AttackPower, value = 1, maxLevel = 2, cost = 150, growth = 2f, weapon = 1, icon = "chainsaw", need = "무기_날갈기", needLevel = 2, pos = new Vector2(-430, 265) },
         // 능력치
-        new Def { file = "능력치_튼튼한다리", name = "튼튼한 다리", desc = "걷기 속도가 10% 빨라져요.", cat = SkillCategory.Stat, max = 3, cur = SkillCurrency.Coin, cost = 25, growth = 1.6f, pos = new Vector2Int(0, 0), stat = SkillStat.WalkSpeed, per = 10, weapon = -1 },
-        new Def { file = "능력치_달리기연습", name = "달리기 연습", desc = "달리기 속도가 10% 빨라져요.", cat = SkillCategory.Stat, max = 3, cur = SkillCurrency.Coin, cost = 35, growth = 1.6f, pos = new Vector2Int(0, 1), stat = SkillStat.RunSpeed, per = 10, weapon = -1, req = "능력치_튼튼한다리", reqLevel = 1 },
-        new Def { file = "능력치_나무꾼체력", name = "나무꾼 체력", desc = "무기를 10% 빨리 휘둘러요.", cat = SkillCategory.Stat, max = 2, cur = SkillCurrency.Tree, cost = 15, growth = 2f, pos = new Vector2Int(1, 1), stat = SkillStat.SwingSpeed, per = 10, weapon = -1, req = "능력치_튼튼한다리", reqLevel = 2 },
+        new Default { file = "능력치_튼튼한다리", name = "튼튼한 다리", desc = "걷기 속도가 10% 빨라져요.", stat = SkillStat.WalkSpeed, value = 10, maxLevel = 3, cost = 25, growth = 1.6f, weapon = -1, icon = "leg", pos = new Vector2(0, 150) },
+        new Default { file = "능력치_달리기연습", name = "달리기 연습", desc = "달리기 속도가 10% 빨라져요.", stat = SkillStat.RunSpeed, value = 10, maxLevel = 3, cost = 35, growth = 1.6f, weapon = -1, icon = "run", need = "능력치_튼튼한다리", needLevel = 1, pos = new Vector2(-100, 300) },
+        new Default { file = "능력치_나무꾼체력", name = "나무꾼 체력", desc = "무기를 10% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 10, maxLevel = 2, cost = 15, growth = 2f, trees = true, weapon = -1, icon = "muscle", need = "능력치_튼튼한다리", needLevel = 2, pos = new Vector2(100, 300) },
         // 재화
-        new Def { file = "재화_나무꾼요령", name = "나무꾼 요령", desc = "나무를 쓰러뜨리면 1그루 더 얻어요.", cat = SkillCategory.Currency, max = 3, cur = SkillCurrency.Tree, cost = 10, growth = 2f, pos = new Vector2Int(0, 0), stat = SkillStat.TreeGain, per = 1, weapon = -1 },
-        new Def { file = "재화_장사수완", name = "장사 수완", desc = "코인을 20% 더 벌어요.", cat = SkillCategory.Currency, max = 3, cur = SkillCurrency.Coin, cost = 50, growth = 1.8f, pos = new Vector2Int(1, 0), stat = SkillStat.CoinGain, per = 20, weapon = -1 },
-        new Def { file = "재화_단골손님", name = "단골 손님", desc = "상점 물건이 5% 싸져요.", cat = SkillCategory.Currency, max = 4, cur = SkillCurrency.Coin, cost = 60, growth = 1.5f, pos = new Vector2Int(1, 1), stat = SkillStat.ShopDiscount, per = 5, weapon = -1, req = "재화_장사수완", reqLevel = 1 },
+        new Default { file = "재화_나무꾼요령", name = "나무꾼 요령", desc = "나무를 쓰러뜨리면 1그루 더 얻어요.", stat = SkillStat.TreeGain, value = 1, maxLevel = 3, cost = 10, growth = 2f, trees = true, weapon = -1, icon = "logs", pos = new Vector2(375, 125) },
+        new Default { file = "재화_장사수완", name = "장사 수완", desc = "코인을 20% 더 벌어요.", stat = SkillStat.CoinGain, value = 20, maxLevel = 3, cost = 50, growth = 1.8f, weapon = -1, icon = "coin", pos = new Vector2(565, 55) },
+        new Default { file = "재화_단골손님", name = "단골 손님", desc = "상점 물건이 5% 싸져요.", stat = SkillStat.ShopDiscount, value = 5, maxLevel = 4, cost = 60, growth = 1.5f, weapon = -1, icon = "tag", need = "재화_장사수완", needLevel = 1, pos = new Vector2(615, 200) },
     };
 
-    [MenuItem("Tree/Build Default Skills")]
-    public static void Build()
+    // 갈래: 아이콘, 위치, 그 갈래에서 바로 뻗는 스킬
+    static readonly string[] GroupIcons = { "axe_0", "muscle_0", "coin_0" };
+    static readonly Vector2[] GroupPos = { new Vector2(-420, -50), new Vector2(0, 0), new Vector2(420, -50) };
+    static readonly string[] GroupPrefix = { "무기_", "능력치_", "재화_" };
+
+    [MenuItem("Tree/Create Default Skills (기본 스킬 만들기)")]
+    public static void CreateDefaultSkills()
     {
-        var nodes = CreateDefaultSkills();
-        var ui = Object.FindAnyObjectByType<GameUIController>(FindObjectsInactive.Include);
-        if (ui == null)
+        if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
+        if (!AssetDatabase.IsValidFolder(SkillDir)) AssetDatabase.CreateFolder("Assets/Data", "Skills");
+
+        foreach (Default d in Defaults)
         {
-            Debug.Log($"스킬 {nodes.Count}개를 {Dir} 에 만들었어요. 씬에 GameUI 가 없어서 SkillTree 는 안 붙였어요.");
-            return;
+            string path = SkillDir + "/" + d.file + ".asset";
+            if (AssetDatabase.LoadAssetAtPath<SkillData>(path) != null) continue;
+            SkillData s = ScriptableObject.CreateInstance<SkillData>();
+            s.skillName = d.name;
+            s.description = d.desc;
+            s.stat = d.stat;
+            s.valuePerLevel = d.value;
+            s.maxLevel = d.maxLevel;
+            s.cost = d.cost;
+            s.costGrowth = d.growth;
+            s.payWithTrees = d.trees;
+            s.weaponIndex = d.weapon;
+            s.icons = LoadIcons(d.icon);
+            AssetDatabase.CreateAsset(s, path);
         }
-        Attach(ui, nodes);
-        EditorSceneManager.MarkSceneDirty(ui.gameObject.scene);
-        Debug.Log($"스킬 {nodes.Count}개를 만들고 {ui.name} 에 SkillTree 를 붙였어요. 씬을 저장해 주세요.", ui);
+        // 먼저 배울 스킬 연결 (파일이 다 생긴 다음에)
+        foreach (Default d in Defaults)
+        {
+            if (string.IsNullOrEmpty(d.need)) continue;
+            SkillData s = LoadSkill(d.file);
+            if (s.needSkill != null) continue;
+            s.needSkill = LoadSkill(d.need);
+            s.needLevel = d.needLevel;
+            EditorUtility.SetDirty(s);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("기본 스킬을 " + SkillDir + " 에 만들었어요.");
     }
 
-    // 배치 모드용: 기본 스킬 만들기 → 모든 UI 씬 다시 만들기 (SkillTree 가 붙음)
-    //   Unity -batchmode -quit -projectPath . -executeMethod SkillTreeSetup.BatchBuild
+    // 배치 모드: 기본 스킬 만들기 → UI 씬 다시 만들기 (창 포함)
     public static void BatchBuild()
     {
         CreateDefaultSkills();
         GameUISetup.BuildAll();
     }
 
-    // GameUI 에 SkillTree 붙이기 (GameUISetup.CreateUI 에서도 씀)
-    public static SkillTree Attach(GameUIController ui, List<SkillNode> nodes = null)
+    static SkillData LoadSkill(string file)
     {
-        var tree = ui.GetComponent<SkillTree>();
-        if (tree == null) tree = ui.gameObject.AddComponent<SkillTree>();
-        tree.wallet = ui;
-        tree.nodes = nodes ?? LoadSkills();
-        EditorUtility.SetDirty(tree);
-        return tree;
+        return AssetDatabase.LoadAssetAtPath<SkillData>(SkillDir + "/" + file + ".asset");
     }
 
-    // Assets/Data/Skills 의 스킬 전부 (종류 → 칸 순서)
-    public static List<SkillNode> LoadSkills()
+    // 아이콘 이름 → [이름_0, 이름_1, ...]
+    static Sprite[] LoadIcons(string name)
     {
-        if (!AssetDatabase.IsValidFolder(Dir)) return new List<SkillNode>();
-        return AssetDatabase.FindAssets("t:SkillNode", new[] { Dir })
-            .Select(g => AssetDatabase.LoadAssetAtPath<SkillNode>(AssetDatabase.GUIDToAssetPath(g)))
-            .Where(n => n != null)
-            .OrderBy(n => n.category).ThenBy(n => n.gridPosition.y).ThenBy(n => n.gridPosition.x)
-            .ToList();
+        List<Sprite> list = new List<Sprite>();
+        for (int i = 0; i <= 5; i++)
+        {
+            Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(IconDir + name + "_" + i + ".png");
+            if (s == null) break;
+            list.Add(s);
+        }
+        return list.ToArray();
     }
 
-    static List<SkillNode> CreateDefaultSkills()
+    // ================= 창 만들기 (GameUISetup.CreateUI 가 부름) =================
+    public static void Build(Transform root, GameUIController ctrl)
     {
-        if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
-        if (!AssetDatabase.IsValidFolder(Dir)) AssetDatabase.CreateFolder("Assets/Data", "Skills");
+        CreateDefaultSkills();
+        Font font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/CookieRun-Regular.otf");
+        Font bold = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/CookieRun-Bold.otf");
+        Sprite box = AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skill_box.png");
+        Sprite branch = AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skill_branch.png");
+        Sprite trunk = AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skill_trunk.png");
 
-        var made = new Dictionary<string, SkillNode>();
-        foreach (var d in Defaults)
+        SkillTree tree = ctrl.gameObject.AddComponent<SkillTree>();
+        SkillTreeUI ui = ctrl.gameObject.AddComponent<SkillTreeUI>();
+
+        // 창 (화면 전체를 어둡게) + 판
+        RectTransform window = Box(root, "SkillTreeWindow", Vector2.zero, Vector2.zero);
+        window.anchorMin = Vector2.zero;
+        window.anchorMax = Vector2.one;
+        window.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.5f);
+
+        RectTransform panel = Box(window, "Panel", Vector2.zero, new Vector2(1560, 980));
+        Sliced(panel, box, 3);
+
+        Text title = Label(panel, "Title", "스킬 트리", bold, 44, TextAnchor.UpperLeft, new Vector2(-530, 420), new Vector2(400, 60));
+        Text money = Label(panel, "Money", "", font, 30, TextAnchor.UpperRight, new Vector2(330, 420), new Vector2(600, 50));
+
+        RectTransform close = Box(panel, "CloseButton", new Vector2(702, 425), new Vector2(56, 56));
+        Button closeButton = close.gameObject.AddComponent<Button>();
+        closeButton.targetGraphic = Sliced(close, box, 2);
+        Label(close, "X", "X", bold, 32, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(56, 56));
+
+        // 나무: 이 안에서 칸과 가지가 같은 기준 (가운데 0,0)
+        RectTransform treeArea = Box(panel, "Tree", Vector2.zero, new Vector2(1560, 980));
+
+        // 가지 먼저 (칸 밑에 깔리게)
+        RectTransform fork = Box(treeArea, "Fork", new Vector2(0, -130), Vector2.zero);
+        Dictionary<string, RectTransform> spots = new Dictionary<string, RectTransform>();
+        List<SkillBranch> branchList = new List<SkillBranch>();
+        RectTransform[] groups = new RectTransform[GroupIcons.Length];
+        for (int g = 0; g < GroupIcons.Length; g++)
+            groups[g] = Box(treeArea, "Group_" + GroupPrefix[g].TrimEnd('_'), GroupPos[g], new Vector2(80, 80));
+        foreach (Default d in Defaults)
+            spots[d.file] = Box(treeArea, "Skill_" + d.file, d.pos, new Vector2(96, 96));
+
+        for (int g = 0; g < groups.Length; g++)
+            AddBranch(treeArea, branch, fork, groups[g], 3);
+        foreach (Default d in Defaults)
         {
-            var path = $"{Dir}/{d.file}.asset";
-            var node = AssetDatabase.LoadAssetAtPath<SkillNode>(path);
-            if (node == null)
-            {
-                node = ScriptableObject.CreateInstance<SkillNode>();
-                node.displayName = d.name;
-                node.description = d.desc;
-                node.category = d.cat;
-                node.gridPosition = d.pos;
-                node.maxLevel = d.max;
-                node.currency = d.cur;
-                node.baseCost = d.cost;
-                node.costGrowth = d.growth;
-                node.effects.Add(new SkillEffect { stat = d.stat, perLevel = d.per, weaponIndex = d.weapon });
-                AssetDatabase.CreateAsset(node, path);
-            }
-            made[d.file] = node;
+            RectTransform from = !string.IsNullOrEmpty(d.need) ? spots[d.need] : groups[GroupIndex(d.file)];
+            AddBranch(treeArea, branch, from, spots[d.file], 2);
         }
-        // 먼저 배울 스킬은 다 만든 다음에 연결
-        foreach (var d in Defaults)
+
+        // 밑동
+        RectTransform trunkRect = Box(treeArea, "Trunk", new Vector2(0, -190), new Vector2(60, 120));
+        Image trunkImage = trunkRect.gameObject.AddComponent<Image>();
+        trunkImage.sprite = trunk;
+        trunkImage.raycastTarget = false;
+
+        // 갈래 아이콘 (가지 위에 그리게 맨 뒤로)
+        for (int g = 0; g < groups.Length; g++)
         {
-            if (string.IsNullOrEmpty(d.req) || !made.TryGetValue(d.req, out var req)) continue;
-            var node = made[d.file];
-            if (node.requires.Count > 0) continue;
-            node.requires.Add(new SkillRequirement { skill = req, level = d.reqLevel });
-            EditorUtility.SetDirty(node);
+            groups[g].SetAsLastSibling();
+            Sliced(groups[g], box, 2);
+            Icon(groups[g], AssetDatabase.LoadAssetAtPath<Sprite>(IconDir + GroupIcons[g] + ".png"), 64);
         }
-        AssetDatabase.SaveAssets();
-        return LoadSkills();
+
+        // 스킬 칸
+        foreach (Default d in Defaults)
+        {
+            RectTransform rt = spots[d.file];
+            rt.SetAsLastSibling();
+            Image frame = rt.gameObject.AddComponent<Image>();
+            frame.sprite = box;
+            Outline line = rt.gameObject.AddComponent<Outline>();
+            line.effectColor = new Color(1f, 0.93f, 0.3f, 1f);
+            line.effectDistance = new Vector2(5, -5);
+            line.enabled = false;
+            Button button = rt.gameObject.AddComponent<Button>();
+            button.targetGraphic = frame;
+            button.transition = Selectable.Transition.None;
+            Image icon = Icon(rt, null, 96);
+
+            SkillSlot slot = rt.gameObject.AddComponent<SkillSlot>();
+            SerializedObject so = new SerializedObject(slot);
+            so.FindProperty("skill").objectReferenceValue = LoadSkill(d.file);
+            so.FindProperty("frame").objectReferenceValue = frame;
+            so.FindProperty("icon").objectReferenceValue = icon;
+            so.FindProperty("selectLine").objectReferenceValue = line;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            icon.sprite = LoadSkill(d.file).GetIcon(0);
+        }
+
+        // 설명 상자
+        RectTransform info = Box(panel, "Info", new Vector2(0, -355), new Vector2(1460, 170));
+        Sliced(info, box, 2);
+        Text nameText = Label(info, "Name", "", bold, 32, TextAnchor.UpperLeft, new Vector2(-180, 45), new Vector2(1040, 44));
+        Text infoText = Label(info, "Info", "", font, 24, TextAnchor.UpperLeft, new Vector2(-180, -20), new Vector2(1040, 90));
+        RectTransform up = Box(info, "UpgradeButton", new Vector2(540, 0), new Vector2(320, 90));
+        Button upgradeButton = up.gameObject.AddComponent<Button>();
+        upgradeButton.targetGraphic = Sliced(up, box, 3);
+        ColorBlock colors = upgradeButton.colors;
+        colors.disabledColor = new Color(0.45f, 0.42f, 0.4f, 1f);
+        upgradeButton.colors = colors;
+        Text upgradeText = Label(up, "Label", "배우기", bold, 28, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(320, 90));
+
+        // 연결
+        SerializedObject s2 = new SerializedObject(ui);
+        s2.FindProperty("tree").objectReferenceValue = tree;
+        s2.FindProperty("window").objectReferenceValue = window.gameObject;
+        s2.FindProperty("moneyText").objectReferenceValue = money;
+        s2.FindProperty("nameText").objectReferenceValue = nameText;
+        s2.FindProperty("infoText").objectReferenceValue = infoText;
+        s2.FindProperty("upgradeButton").objectReferenceValue = upgradeButton;
+        s2.FindProperty("upgradeText").objectReferenceValue = upgradeText;
+        s2.FindProperty("closeButton").objectReferenceValue = closeButton;
+        s2.ApplyModifiedPropertiesWithoutUndo();
+        SerializedObject s3 = new SerializedObject(tree);
+        s3.FindProperty("wallet").objectReferenceValue = ctrl;
+        s3.ApplyModifiedPropertiesWithoutUndo();
+
+        window.gameObject.SetActive(false);   // 씬 편집할 때 가리지 않게 (Hierarchy 에서 체크하면 보임)
+    }
+
+    static int GroupIndex(string file)
+    {
+        for (int g = 0; g < GroupPrefix.Length; g++)
+            if (file.StartsWith(GroupPrefix[g])) return g;
+        return 0;
+    }
+
+    static void AddBranch(RectTransform parent, Sprite sprite, RectTransform from, RectTransform to, int scale)
+    {
+        RectTransform rt = Box(parent, "Branch_" + to.name, from.anchoredPosition, new Vector2(10, 27 * scale));
+        rt.pivot = new Vector2(0f, 1f - 12.5f / 27f);   // 그림의 굵은 줄기(위에서 11~14px)가 선 위에
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = sprite;
+        img.raycastTarget = false;
+        SkillBranch b = rt.gameObject.AddComponent<SkillBranch>();
+        SerializedObject so = new SerializedObject(b);
+        so.FindProperty("from").objectReferenceValue = from;
+        so.FindProperty("to").objectReferenceValue = to;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        // 편집기 Update 를 기다리지 않고 지금 모양 잡기
+        Vector2 dir = to.anchoredPosition - from.anchoredPosition;
+        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        rt.sizeDelta = new Vector2(dir.magnitude, rt.sizeDelta.y);
+        rt.localEulerAngles = new Vector3(0, 0, angle);
+        if (angle > 90f || angle < -90f) rt.localScale = new Vector3(1, -1, 1);
+    }
+
+    // ---- 부품 ----
+    static RectTransform Box(Transform parent, string name, Vector2 pos, Vector2 size)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.layer = LayerMask.NameToLayer("UI");
+        RectTransform rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        return rt;
+    }
+
+    static Image Sliced(RectTransform rt, Sprite sprite, int scale)
+    {
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = sprite;
+        img.type = Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = 1f / scale;
+        return img;
+    }
+
+    static Image Icon(RectTransform parent, Sprite sprite, float size)
+    {
+        RectTransform rt = Box(parent, "Icon", Vector2.zero, new Vector2(size, size));
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = sprite;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    static Text Label(RectTransform parent, string name, string text, Font font, int size, TextAnchor align, Vector2 pos, Vector2 boxSize)
+    {
+        RectTransform rt = Box(parent, name, pos, boxSize);
+        Text t = rt.gameObject.AddComponent<Text>();
+        t.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.fontSize = size;
+        t.color = new Color32(92, 52, 28, 255);
+        t.alignment = align;
+        t.text = text;
+        t.raycastTarget = false;
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        return t;
     }
 }

@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: "\uC790\uC791\uB098\uBB34"
   crownSprite: {fileID: -8742923934704161670, guid: ebedcb22d49f44a9f9bb49c454ad17ef, type: 3}
   stumpSprite: {fileID: 4705881847378730582, guid: b9a11273f97a64ced9cacfba8d1eccc0, type: 3}
+  tier: 1
   hitsToFell: 2
   regrowSeconds: 20
   wanderSpeed: 1.2

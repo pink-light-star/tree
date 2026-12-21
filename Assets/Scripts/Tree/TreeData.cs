@@ -14,6 +14,8 @@ public class TreeData : ScriptableObject
     public Sprite stumpSprite;
 
     [Header("베기")]
+    [Tooltip("나무 단계. 이보다 낮은 단계 무기로는 데미지가 안 들어감")]
+    [Min(1)] public int tier = 1;
     [Tooltip("이만큼 맞으면 쓰러짐")]
     [Min(1)] public int hitsToFell = 3;
     [Tooltip("쓰러진 뒤 다시 자라기까지 걸리는 시간(초)")]
@@ -39,6 +41,7 @@ public class TreeData : ScriptableObject
         {
             tree.species = displayName;
             tree.hitsToFell = hitsToFell;
+            tree.tier = tier;
             tree.regrowSeconds = regrowSeconds;
             if (crownSprite != null && tree.crown != null) tree.crown.sprite = crownSprite;
             if (stumpSprite != null && tree.stump != null) tree.stump.sprite = stumpSprite;
