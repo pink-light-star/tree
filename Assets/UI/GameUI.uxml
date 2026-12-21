@@ -86,7 +86,7 @@
         <ui:VisualElement name="settings-window" class="window-backdrop">
             <ui:VisualElement class="settings-box">
                 <ui:Label text="설정" picking-mode="Ignore" class="panel-title"/>
-                <ui:Label text="준비 중이에요" picking-mode="Ignore" class="settings-text"/>
+                <ui:Button name="settings-close" text="음량&#10;" class="settings-close"/>
                 <ui:Button name="settings-close" text="닫기" class="settings-close"/>
             </ui:VisualElement>
         </ui:VisualElement>
