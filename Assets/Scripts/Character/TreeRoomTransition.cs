@@ -13,13 +13,22 @@ public class TreeRoomTransition : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        PlayerMovement player = other.GetComponentInParent<PlayerMovement>();
+        TopDownPlayer player = other.GetComponentInParent<TopDownPlayer>();
         if (player == null) return;
 
         // 카메라 이동 (z값은 유지)
         Camera cam = Camera.main;
         if (cam != null)
         {
+            if (Camera.main != null)
+            {
+                var camScript = Camera.main.GetComponent<CameraFollow2D>();
+                if (camScript != null)
+                {
+                    camScript.enabled = true;
+                }
+            }
+
             Vector3 camPos = cam.transform.position;
             cam.transform.position = new Vector3(cameraPosition.x, cameraPosition.y, camPos.z);
         }
