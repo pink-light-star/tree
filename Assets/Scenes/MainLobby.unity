@@ -686,7 +686,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MainLobbyUI
   startButton: {fileID: 1748901603}
   startArt: {fileID: 665877088}
-  gameScene: Main
+  gameScene: Farm
   breathe: 0.03
 --- !u!114 &904566388
 MonoBehaviour:
