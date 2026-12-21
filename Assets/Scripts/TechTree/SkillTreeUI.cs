@@ -20,6 +20,8 @@ public class SkillTreeUI : MonoBehaviour
     [SerializeField] private Button upgradeButton;
     [SerializeField] private Text upgradeText;
     [SerializeField] private Button closeButton;
+    [Tooltip("화면 오른쪽 위의 스킬 트리 버튼 (누르면 창이 열리고 닫힘)")]
+    [SerializeField] private Button openButton;
 
     [Header("색")]
     [SerializeField] private Color lockedColor = new Color(0.45f, 0.42f, 0.4f, 1f);
@@ -44,6 +46,7 @@ public class SkillTreeUI : MonoBehaviour
         branches = window.GetComponentsInChildren<SkillBranch>(true);
         upgradeButton.onClick.AddListener(UpgradeSelected);
         closeButton.onClick.AddListener(Close);
+        if (openButton != null) openButton.onClick.AddListener(Toggle);
     }
 
     private void Update()
@@ -62,6 +65,12 @@ public class SkillTreeUI : MonoBehaviour
         }
 
         if (IsOpen) moneyText.text = "코인 " + tree.GetMoney(false) + "   나무 " + tree.GetMoney(true);
+    }
+
+    public void Toggle()
+    {
+        if (IsOpen) Close();
+        else Open();
     }
 
     public void Open()

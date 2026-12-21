@@ -117,6 +117,8 @@ public static class GameUISetup
         {
             ui.spaceToSwing = old.spaceToSwing;
             ui.hintText = old.hintText;
+            if (!string.IsNullOrEmpty(ui.hintText) && !ui.hintText.Contains("스킬트리"))
+                ui.hintText = ui.hintText.Replace("Tab 인벤토리", "Tab 인벤토리   ·   K 스킬트리");
             ui.startEquipped = old.startEquipped;
             foreach (var p in Object.FindObjectsByType<TopDownPlayer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (p.ui == old || p.ui == null) { p.ui = ui; EditorUtility.SetDirty(p); }
@@ -190,7 +192,7 @@ public static class GameUISetup
     static void BuildHint(Transform root, GameUIController ctrl)
     {
         var hint = Box(root, "Hint", Vector2.zero, Vector2.zero, new Vector2(24, 112), new Vector2(1500, 30));
-        ctrl.hintLabel = AddText(hint, "WASD 이동   ·   1~8 무기 고르기   ·   Space 휘두르기   ·   Tab 인벤토리   ·   B 상점   ·   Esc 설정", 18, TextAnchor.MiddleLeft);
+        ctrl.hintLabel = AddText(hint, "WASD 이동   ·   1~8 무기 고르기   ·   Space 휘두르기   ·   Tab 인벤토리   ·   K 스킬트리   ·   B 상점   ·   Esc 설정", 18, TextAnchor.MiddleLeft);
         ctrl.hintLabel.color = new Color(1, 1, 1, 0.85f);
     }
 

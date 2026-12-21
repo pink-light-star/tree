@@ -223,12 +223,42 @@ public static class SkillTreeSetup
         s2.FindProperty("upgradeButton").objectReferenceValue = upgradeButton;
         s2.FindProperty("upgradeText").objectReferenceValue = upgradeText;
         s2.FindProperty("closeButton").objectReferenceValue = closeButton;
+        s2.FindProperty("openButton").objectReferenceValue = BuildHudButton(root, font);
         s2.ApplyModifiedPropertiesWithoutUndo();
         SerializedObject s3 = new SerializedObject(tree);
         s3.FindProperty("wallet").objectReferenceValue = ctrl;
         s3.ApplyModifiedPropertiesWithoutUndo();
 
         window.gameObject.SetActive(false);   // 씬 편집할 때 가리지 않게 (Hierarchy 에서 체크하면 보임)
+    }
+
+    // 오른쪽 위 HUD 의 설정 버튼 왼쪽에 스킬 트리 버튼 (아래에 작게 K)
+    static Button BuildHudButton(Transform root, Font font)
+    {
+        Transform hud = root.Find("HUD");
+        if (hud == null) return null;
+        RectTransform rt = Box(hud, "SkillTreeButton", Vector2.zero, new Vector2(48, 48));
+        LayoutElement le = rt.gameObject.AddComponent<LayoutElement>();
+        le.minWidth = 48;
+        le.preferredWidth = 48;
+        le.minHeight = 48;
+        le.preferredHeight = 48;
+        Transform settings = hud.Find("SettingsButton");
+        if (settings != null) rt.SetSiblingIndex(settings.GetSiblingIndex());
+
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skilltree_button.png");
+        img.preserveAspect = true;
+        Button button = rt.gameObject.AddComponent<Button>();
+        button.targetGraphic = img;
+        Navigation nav = button.navigation;
+        nav.mode = Navigation.Mode.None;   // Space 가 버튼을 누르지 않게
+        button.navigation = nav;
+
+        Text key = Label(rt, "Key", "K", font, 16, TextAnchor.LowerRight, new Vector2(6, -6), new Vector2(48, 48));
+        key.raycastTarget = false;
+        key.gameObject.AddComponent<Outline>().effectColor = Color.black;
+        return button;
     }
 
     static int GroupIndex(string file)
