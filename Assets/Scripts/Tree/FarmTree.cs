@@ -5,6 +5,9 @@ using UnityEngine;
 // 같은 오브젝트에 WanderMob 이 있으면 돌아다니다 플레이어를 보면 도망간다 (베이면 멈춤, 다시 자라면 또 움직임).
 public class FarmTree : MonoBehaviour
 {
+    [Tooltip("나무 데이터 (Create → 통나무즈 → 나무 데이터). 넣으면 아래 값과 그림, 움직임을 이걸로 덮어씀")]
+    public TreeData data;
+
     public string species = "참나무";
     public int hitsToFell = 3;
     public float regrowSeconds = 20f;
@@ -23,6 +26,7 @@ public class FarmTree : MonoBehaviour
 
     void Awake()
     {
+        if (data != null) data.ApplyTo(this, GetComponent<WanderMob>());
         crownPos = crown.transform.localPosition;
         stump.enabled = false;
         mover = GetComponent<WanderMob>();
