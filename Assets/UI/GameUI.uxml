@@ -1,80 +1,93 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/GameUI.uss" />
-    <Style src="project://database/Assets/UI/GameUI.Art.uss" />
-    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
-
-        <!-- 왼쪽 위: 베어낸 나무 수 / 코인 -->
-        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
-            <ui:VisualElement class="hud-item" picking-mode="Ignore">
-                <ui:VisualElement name="tree-icon" class="hud-icon art-tree-count" picking-mode="Ignore" />
-                <ui:Label name="tree-count" text="0" class="hud-label" picking-mode="Ignore" />
+    <Style src="project://database/Assets/UI/GameUI.uss?fileID=7433441132597879392&amp;guid=5aa59e78c502a47568ee2df32de92cfc&amp;type=3#GameUI"/>
+    <Style src="project://database/Assets/UI/GameUI.Art.uss?fileID=7433441132597879392&amp;guid=c146f4beba38347149de8e074812ed7a&amp;type=3#GameUI.Art"/>
+    <ui:VisualElement name="root" picking-mode="Ignore" class="root">
+        <ui:VisualElement name="hud" picking-mode="Ignore" class="hud">
+            <ui:VisualElement picking-mode="Ignore" class="hud-item">
+                <ui:VisualElement name="coin-icon" picking-mode="Ignore" class="hud-icon art-tree-count" style="background-image: url(&quot;project://database/Assets/Art/UI/coin.aseprite?fileID=-8328923581568760697&amp;guid=111c5a5edbc484183bdb1b8cc0c394bd&amp;type=3#coin&quot;); background-position-x: center; background-position-y: center;"/>
+                <ui:Label name="coin-count" text="0" picking-mode="Ignore" class="hud-label"/>
             </ui:VisualElement>
-            <ui:VisualElement class="hud-item" picking-mode="Ignore">
-                <ui:VisualElement name="coin-icon" class="hud-icon art-coin" picking-mode="Ignore" />
-                <ui:Label name="coin-count" text="0" class="hud-label" picking-mode="Ignore" />
+            <ui:VisualElement picking-mode="Ignore" class="hud-item">
+                <ui:VisualElement name="tree-icon" picking-mode="Ignore" class="hud-icon art-coin" style="background-image: url(&quot;project://database/Assets/Art/UI/tree_count.aseprite?fileID=-8328923581568760697&amp;guid=036b6f08bcc3646c0ab8186a8f5f76eb&amp;type=3#tree_count&quot;); background-position-x: center; background-position-y: center;"/>
+                <ui:Label name="tree-count" text="0" picking-mode="Ignore" class="hud-label"/>
             </ui:VisualElement>
         </ui:VisualElement>
-
-        <!-- 오른쪽 위: 설정 버튼 -->
-        <ui:Button name="settings-button" text="" class="settings-button art-setting" />
-
-        <!-- 아래 가운데: 조작 안내 -->
-        <ui:Label name="hint" text="Tab 인벤토리   ·   무기 클릭 장착 / 장비 칸 클릭 해제   ·   Space 휘두르기   ·   Esc 설정" class="hint" picking-mode="Ignore" />
-
-        <!-- 3D: 화면 가운데 조준점 / 오른쪽 아래 손에 든 무기 -->
-        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
-        <ui:VisualElement name="hand" class="hand" picking-mode="Ignore">
-            <ui:VisualElement name="hand-frame" class="anim-frame" picking-mode="Ignore" />
-            <ui:VisualElement name="hand-slash" class="anim-frame" picking-mode="Ignore" />
+        <ui:Button name="settings-button" text="" icon-image="" class="settings-button art-setting" style="background-image: url(&quot;project://database/Assets/Art/UI/setting.aseprite?fileID=-8328923581568760697&amp;guid=3a48b42aeec6d4ecda343b6c9cf64355&amp;type=3#setting&quot;); background-position-x: center; background-position-y: center; -unity-slice-scale: 1px;"/>
+        <ui:Label name="hint" text="Tab 인벤토리   ·   무기 클릭 장착 / 장비 칸 클릭 해제   ·   Space 휘두르기 / 오른쪽 상단에 설정 버튼이 있어요!" picking-mode="Ignore" class="hint"/>
+        <ui:VisualElement name="crosshair" picking-mode="Ignore" class="crosshair"/>
+        <ui:VisualElement name="hand" picking-mode="Ignore" class="hand">
+            <ui:VisualElement name="hand-frame" picking-mode="Ignore" class="anim-frame"/>
+            <ui:VisualElement name="hand-slash" picking-mode="Ignore" class="anim-frame"/>
         </ui:VisualElement>
-
-        <!-- 인벤토리 창 (Tab) -->
         <ui:VisualElement name="inventory-window" class="window-backdrop">
-            <ui:VisualElement class="window-row" picking-mode="Ignore">
-                <ui:VisualElement class="panel" picking-mode="Ignore">
-                    <ui:Label text="인벤토리" class="panel-title" picking-mode="Ignore" />
-                    <ui:VisualElement name="inventory-grid" class="grid" picking-mode="Ignore">
-                        <ui:VisualElement name="slot-0" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-1" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-2" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-3" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-4" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-5" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-6" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-7" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-8" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-9" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-10" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-11" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-12" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-13" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-14" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                        <ui:VisualElement name="slot-15" class="slot art-slot"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement class="panel" picking-mode="Ignore">
-                    <ui:Label text="캐릭터" class="panel-title" picking-mode="Ignore" />
-                    <ui:VisualElement name="character-box" class="character-box" picking-mode="Ignore">
-                        <ui:VisualElement name="weapon-canvas" class="weapon-canvas" picking-mode="Ignore">
-                            <ui:VisualElement name="weapon-frame" class="anim-frame" picking-mode="Ignore" />
-                            <ui:VisualElement name="slash-frame" class="anim-frame" picking-mode="Ignore" />
+            <ui:VisualElement picking-mode="Ignore" class="window-row">
+                <ui:VisualElement picking-mode="Ignore" class="panel">
+                    <ui:Label text="인벤토리" picking-mode="Ignore" class="panel-title"/>
+                    <ui:VisualElement name="inventory-grid" picking-mode="Ignore" class="grid">
+                        <ui:VisualElement name="slot-0" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-1" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-2" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-3" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-4" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-5" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-6" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-7" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-8" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-9" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-10" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-11" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-12" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-13" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-14" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="slot-15" class="slot art-slot" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                            <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="panel" picking-mode="Ignore">
-                    <ui:Label text="장비" class="panel-title" picking-mode="Ignore" />
-                    <ui:VisualElement name="equip-weapon" class="slot art-slot-sword"><ui:VisualElement class="slot-icon" picking-mode="Ignore" /></ui:VisualElement>
-                    <ui:VisualElement name="equip-head" class="slot art-slot-head" />
+                <ui:VisualElement picking-mode="Ignore" class="panel"/>
+                <ui:VisualElement picking-mode="Ignore" class="panel">
+                    <ui:Label text="장비" picking-mode="Ignore" class="panel-title"/>
+                    <ui:VisualElement name="equip-weapon" class="slot art-slot-sword" style="background-image: url(&quot;project://database/Assets/Art/UI/inventory.aseprite?fileID=-8328923581568760697&amp;guid=88bb50314f3be4e8387c201aff20e1f9&amp;type=3#inventory&quot;); background-size: 200% 200%; background-position-x: left -8px; background-position-y: bottom -8px;">
+                        <ui:VisualElement picking-mode="Ignore" class="slot-icon"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-
-        <!-- 설정 창 (설정 버튼 / Esc) -->
         <ui:VisualElement name="settings-window" class="window-backdrop">
             <ui:VisualElement class="settings-box">
-                <ui:Label text="설정" class="panel-title" picking-mode="Ignore" />
-                <ui:Label text="준비 중이에요" class="settings-text" picking-mode="Ignore" />
-                <ui:Button name="settings-close" text="닫기" class="settings-close" />
+                <ui:Label text="설정" picking-mode="Ignore" class="panel-title"/>
+                <ui:Label text="준비 중이에요" picking-mode="Ignore" class="settings-text"/>
+                <ui:Button name="settings-close" text="닫기" class="settings-close"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
