@@ -22,8 +22,20 @@ public class WeaponEntry
     public bool loopIdle;
     [Tooltip("무기 단계. 나무 단계보다 낮으면 그 나무는 안 베어짐 (돌 때린 것처럼 튕김)")]
     [Min(1)] public int tier = 1;
+    [Tooltip("무기 그림이 왼쪽으로 내려찍게 그려졌으면 켜기 (오른쪽을 볼 때 휘두르는 동안 뒤집음)")]
+    public bool facesLeft;
+    [Tooltip("무기가 나무에 닿는 프레임 번호 (0부터). 이펙트와 몸 동작을 이 순간에 맞춤")]
+    [Min(0)] public int impactFrame;
+
+    [Header("이펙트")]
     [Tooltip("휘두를 때 이펙트. 비우면 기본 베기 이펙트(slash)")]
     public SpriteAnim effect;
+    [Tooltip("이펙트 그림이 왼쪽을 보고 그려졌으면 켜기")]
+    public bool effectFacesLeft;
+    [Tooltip("이펙트에서 '맞는 순간' 프레임 번호 (0부터). 무기가 닿는 순간과 겹치게 늦춰서 틀어 줌")]
+    [Min(0)] public int effectImpactFrame;
+    [Tooltip("이펙트 위치: 오른쪽을 볼 때 발밑에서 몇 칸 (그림 아래 가운데 기준)")]
+    public Vector2 effectOffset;
 }
 
 // 레거시 UI (Canvas + Image + Text + Button) 게임 화면.
@@ -108,6 +120,12 @@ public class GameUIController : MonoBehaviour
     // 지금 보여 줄 무기/이펙트 프레임 (게임 화면 속 캐릭터가 손에 들 때 씀)
     public Sprite CurrentWeaponSprite => equipped >= 0 ? weapons[equipped].anim.frames[weaponFrameIndex] : null;
     public Sprite CurrentSlashSprite => slashFrameIndex >= 0 && fx != null && fx.frames.Length > 0 ? fx.frames[slashFrameIndex] : null;
+    // 무기 그림을 왼쪽 기준으로 그렸고 지금 휘두르는 중인지 (오른쪽을 볼 때 뒤집기)
+    public bool WeaponFacesLeftNow => equipped >= 0 && swinging && weapons[equipped].facesLeft;
+    public bool EffectFacesLeft => equipped >= 0 && weapons[equipped].effectFacesLeft;
+    public Vector2 EffectOffset => equipped >= 0 ? weapons[equipped].effectOffset : Vector2.zero;
+    // 휘두르기 시작부터 무기가 닿을 때까지 걸리는 시간 (휘두르기 속도 스킬 반영)
+    public float ImpactTime => equipped >= 0 ? TimeUntil(weapons[equipped].anim, weapons[equipped].impactFrame) / SwingSpeed : 0f;
     public bool InventoryOpen => inventoryWindow != null && inventoryWindow.activeSelf;
     public bool SettingsOpen => settingsWindow != null && settingsWindow.activeSelf;
     public bool ShopOpen => shop != null && (shop.IsOpen || shop.ClosedFrame == Time.frameCount);
@@ -129,6 +147,7 @@ public class GameUIController : MonoBehaviour
     bool swinging;
     int slashFrameIndex = -1;
     SpriteAnim fx;   // 지금 나오는 이펙트 (무기마다 다름)
+    float fxWait;    // 이펙트가 나오기까지 남은 시간
     float slashTimer;
     bool bound;
 
@@ -246,8 +265,11 @@ public class GameUIController : MonoBehaviour
         // 이펙트: 무기에 따로 있으면 그걸, 없으면 기본 베기
         SpriteAnim own = weapons[equipped].effect;
         fx = own != null && own.frames != null && own.frames.Length > 0 ? own : slash;
-        slashFrameIndex = 0;
+        slashFrameIndex = -1;
         slashTimer = 0f;
+        // 무기가 닿는 순간에 이펙트의 '맞는' 프레임이 오도록 늦춤 (전기톱은 바로)
+        WeaponEntry we = weapons[equipped];
+        fxWait = we.loopIdle ? 0f : Mathf.Max(0f, ImpactTime - TimeUntil(fx, we.effectImpactFrame));
         if (weapons[equipped].loopIdle)   // 전기톱: 이미 돌고 있으니 바로 벤다
         {
             Land();
@@ -302,6 +324,7 @@ public class GameUIController : MonoBehaviour
         equipped = -1;
         swinging = false;
         slashFrameIndex = -1;
+        fx = null;
         for (int s = 0; s < slots.Length; s++) slots[s] = s < weapons.Count ? s : -1;
         Refresh();
     }
@@ -322,7 +345,7 @@ public class GameUIController : MonoBehaviour
             if ((swinging || w.loopIdle) && a.frames.Length > 0)
             {
                 // 휘두를 때만 스킬의 휘두르기 속도가 붙음
-                weaponTimer += swinging ? dt * SkillTree.Multiplier(SkillStat.SwingSpeed, equipped) : dt;
+                weaponTimer += swinging ? dt * SwingSpeed : dt;
                 while (weaponTimer >= a.durations[weaponFrameIndex])
                 {
                     weaponTimer -= a.durations[weaponFrameIndex];
@@ -344,6 +367,11 @@ public class GameUIController : MonoBehaviour
             DrawFrame(weaponFrame, a, weaponFrameIndex, characterScale);
         }
 
+        if (fx != null && slashFrameIndex < 0 && fxWait >= 0f)
+        {
+            fxWait -= dt;
+            if (fxWait < 0f) { slashFrameIndex = 0; slashTimer = 0f; }
+        }
         if (slashFrameIndex < 0 || fx == null || fx.frames.Length == 0)
         {
             Show(slashFrame, false);
@@ -355,11 +383,22 @@ public class GameUIController : MonoBehaviour
             {
                 slashTimer -= fx.durations[slashFrameIndex];
                 slashFrameIndex++;
-                if (slashFrameIndex >= fx.frames.Length) slashFrameIndex = -1;
+                if (slashFrameIndex >= fx.frames.Length) { slashFrameIndex = -1; fx = null; }
             }
             Show(slashFrame, slashFrameIndex >= 0);
             if (slashFrameIndex >= 0) DrawFrame(slashFrame, fx, slashFrameIndex, characterScale);
         }
+    }
+
+    float SwingSpeed => equipped >= 0 ? Mathf.Max(0.01f, SkillTree.Multiplier(SkillStat.SwingSpeed, equipped)) : 1f;
+
+    // 애니메이션 처음부터 frame 번째 프레임이 시작할 때까지 걸리는 시간
+    static float TimeUntil(SpriteAnim a, int frame)
+    {
+        if (a == null || a.durations == null) return 0f;
+        float t = 0f;
+        for (int i = 0; i < frame && i < a.durations.Length; i++) t += a.durations[i];
+        return t;
     }
 
     static void Show(Image img, bool on)

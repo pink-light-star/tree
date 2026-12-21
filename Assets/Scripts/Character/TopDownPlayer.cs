@@ -115,7 +115,8 @@ public class TopDownPlayer : MonoBehaviour
         {
             heldWeapon.sprite = w;
             heldWeapon.enabled = w != null;
-            heldWeapon.flipX = left;
+            // 왼쪽 기준으로 그린 무기는 휘두르는 동안 반대로 뒤집어야 앞으로 내려찍음
+            heldWeapon.flipX = ui.WeaponFacesLeftNow ? !left : left;
             heldWeapon.transform.localPosition = new Vector3(left ? -weaponOffset.x : weaponOffset.x, weaponOffset.y, 0f);
             // 뒤를 보면 무기가 몸 뒤로
             heldWeapon.sortingOrder = Facing.y > 0f ? -1 : 1;
@@ -125,9 +126,9 @@ public class TopDownPlayer : MonoBehaviour
         {
             heldSlash.sprite = s;
             heldSlash.enabled = s != null;
-            heldSlash.flipX = left;
-            Vector2 f = Facing * 0.6f;
-            heldSlash.transform.localPosition = new Vector3(f.x, f.y + 0.2f, 0f);
+            heldSlash.flipX = ui.EffectFacesLeft ? !left : left;
+            Vector2 o = ui.EffectOffset;   // 무기마다 정한 자리 (오른쪽을 볼 때 기준)
+            heldSlash.transform.localPosition = new Vector3(left ? -o.x : o.x, o.y, 0f);
             heldSlash.sortingOrder = 2;
         }
     }

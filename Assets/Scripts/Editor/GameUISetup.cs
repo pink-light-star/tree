@@ -50,12 +50,24 @@ public static class GameUISetup
         ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 999),
     };
 
-    // 이름, 파일, 계속 움직이는 무기인지, 무기 단계, 휘두를 때 이펙트 (null = 기본 베기)
-    static readonly (string name, string path, bool loop, int tier, string fx)[] Weapons =
+    // 무기 목록. 그림마다 바라보는 쪽과 '맞는 순간' 프레임이 달라서 같이 적어 둠
+    //   left: 무기 그림이 왼쪽으로 내려찍게 그려짐 · hit: 무기가 닿는 프레임
+    //   fx: 휘두를 때 이펙트 · fxLeft: 이펙트가 왼쪽을 봄 · fxHit: 이펙트의 맞는 프레임 · fxAt: 이펙트 자리(오른쪽을 볼 때, 발밑 기준 칸)
+    struct WeaponDef
     {
-        ("도끼", "Assets/Art/Weapons/axe.aseprite", false, 1, null),
-        ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", true, 2, "Assets/Art/Effects/chainsaw_grind_fx.aseprite"),
-        ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", false, 2, "Assets/Art/Effects/greataxe_slam_fx.aseprite"),
+        public string name, path, fx;
+        public bool loop, left, fxLeft;
+        public int tier, hit, fxHit;
+        public Vector2 fxAt;
+    }
+    static readonly WeaponDef[] Weapons =
+    {
+        new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", tier = 1, left = true, hit = 5,
+            fx = SlashPath, fxLeft = true, fxHit = 2, fxAt = new Vector2(0.24f, -0.34f) },
+        new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", loop = true, tier = 2,
+            fx = "Assets/Art/Effects/chainsaw_grind_fx.aseprite", fxAt = new Vector2(0.96f, 0.22f) },
+        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", tier = 2, hit = 8,
+            fx = "Assets/Art/Effects/greataxe_slam_fx.aseprite", fxHit = 3, fxAt = new Vector2(0.95f, -0.71f) },
     };
     const string SlashPath = "Assets/Art/Effects/slash.aseprite";
 
@@ -149,7 +161,9 @@ public static class GameUISetup
         var ctrl = go.AddComponent<GameUIController>();
         foreach (var w in Weapons)
             ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier,
-                effect = w.fx != null && File.Exists(w.fx) ? LoadAnim(w.fx) : null });
+                facesLeft = w.left, impactFrame = w.hit,
+                effect = w.fx != null && File.Exists(w.fx) ? LoadAnim(w.fx) : null,
+                effectFacesLeft = w.fxLeft, effectImpactFrame = w.fxHit, effectOffset = w.fxAt });
         ctrl.slash = LoadAnim(SlashPath);
         ctrl.slotSprite = FirstSprite(SlotArt);
         ctrl.emptyEquipSprite = FirstSprite(SlotSwordArt);

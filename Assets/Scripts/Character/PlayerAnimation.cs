@@ -28,6 +28,8 @@ public class PlayerAnimation : MonoBehaviour
     [Tooltip("Shift 로 달릴 때 달리기 그림을 이만큼 더 빨리")]
     [SerializeField] private float sprintSpeedUp = 1.4f;
     [SerializeField] private float attackFps = 24f;
+    [Tooltip("공격 그림에서 팔을 내려찍는 프레임 (0부터). 무기가 닿는 순간에 이 프레임이 오도록 속도를 맞춤")]
+    [SerializeField] private int attackImpactFrame = 9;
     [SerializeField] private float chainsawFps = 20f;
 
     [Header("손에 든 무기 위치 (오른쪽을 볼 때, 발밑 기준 칸)")]
@@ -76,7 +78,9 @@ public class PlayerAnimation : MonoBehaviour
         Vector2 hand;
         if (attacking)
         {
-            fps = attackFps;
+            // 무기마다 내려찍는 순간이 달라서 몸 동작 속도를 맞춤 (못 구하면 attackFps)
+            float impact = ui != null ? ui.ImpactTime : 0f;
+            fps = impact > 0.05f ? attackImpactFrame / impact : attackFps;
             hand = handAttack;
         }
         else if (player != null && player.IsMoving)
