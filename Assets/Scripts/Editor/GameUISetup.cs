@@ -50,13 +50,12 @@ public static class GameUISetup
         ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 999),
     };
 
-    // 이름, 파일, 계속 움직이는 무기인지
-    // 이름, 파일, 계속 움직이는 무기인지, 무기 단계
-    static readonly (string name, string path, bool loop, int tier)[] Weapons =
+    // 이름, 파일, 계속 움직이는 무기인지, 무기 단계, 휘두를 때 이펙트 (null = 기본 베기)
+    static readonly (string name, string path, bool loop, int tier, string fx)[] Weapons =
     {
-        ("도끼", "Assets/Art/Weapons/axe.aseprite", false, 1),
-        ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", true, 2),
-        ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", false, 2),
+        ("도끼", "Assets/Art/Weapons/axe.aseprite", false, 1, null),
+        ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", true, 2, "Assets/Art/Effects/chainsaw_grind_fx.aseprite"),
+        ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", false, 2, "Assets/Art/Effects/greataxe_slam_fx.aseprite"),
     };
     const string SlashPath = "Assets/Art/Effects/slash.aseprite";
 
@@ -149,7 +148,8 @@ public static class GameUISetup
 
         var ctrl = go.AddComponent<GameUIController>();
         foreach (var w in Weapons)
-            ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier });
+            ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier,
+                effect = w.fx != null && File.Exists(w.fx) ? LoadAnim(w.fx) : null });
         ctrl.slash = LoadAnim(SlashPath);
         ctrl.slotSprite = FirstSprite(SlotArt);
         ctrl.emptyEquipSprite = FirstSprite(SlotSwordArt);

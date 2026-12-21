@@ -22,6 +22,8 @@ public class WeaponEntry
     public bool loopIdle;
     [Tooltip("무기 단계. 나무 단계보다 낮으면 그 나무는 안 베어짐 (돌 때린 것처럼 튕김)")]
     [Min(1)] public int tier = 1;
+    [Tooltip("휘두를 때 이펙트. 비우면 기본 베기 이펙트(slash)")]
+    public SpriteAnim effect;
 }
 
 // 레거시 UI (Canvas + Image + Text + Button) 게임 화면.
@@ -34,6 +36,7 @@ public class WeaponEntry
 public class GameUIController : MonoBehaviour
 {
     public List<WeaponEntry> weapons = new List<WeaponEntry>();
+    [Tooltip("기본 베기 이펙트 (무기에 따로 넣은 이펙트가 없을 때)")]
     public SpriteAnim slash;
 
     [Header("크기 (픽셀아트가 안 뭉개지게 정수 배율)")]
@@ -104,7 +107,7 @@ public class GameUIController : MonoBehaviour
     }
     // 지금 보여 줄 무기/이펙트 프레임 (게임 화면 속 캐릭터가 손에 들 때 씀)
     public Sprite CurrentWeaponSprite => equipped >= 0 ? weapons[equipped].anim.frames[weaponFrameIndex] : null;
-    public Sprite CurrentSlashSprite => slashFrameIndex >= 0 && slash != null && slash.frames.Length > 0 ? slash.frames[slashFrameIndex] : null;
+    public Sprite CurrentSlashSprite => slashFrameIndex >= 0 && fx != null && fx.frames.Length > 0 ? fx.frames[slashFrameIndex] : null;
     public bool InventoryOpen => inventoryWindow != null && inventoryWindow.activeSelf;
     public bool SettingsOpen => settingsWindow != null && settingsWindow.activeSelf;
     public bool ShopOpen => shop != null && (shop.IsOpen || shop.ClosedFrame == Time.frameCount);
@@ -125,6 +128,7 @@ public class GameUIController : MonoBehaviour
     float weaponTimer;
     bool swinging;
     int slashFrameIndex = -1;
+    SpriteAnim fx;   // 지금 나오는 이펙트 (무기마다 다름)
     float slashTimer;
     bool bound;
 
@@ -239,7 +243,10 @@ public class GameUIController : MonoBehaviour
     public void Swing()
     {
         if (equipped < 0) return;
-        slashFrameIndex = 0;   // 베기 이펙트
+        // 이펙트: 무기에 따로 있으면 그걸, 없으면 기본 베기
+        SpriteAnim own = weapons[equipped].effect;
+        fx = own != null && own.frames != null && own.frames.Length > 0 ? own : slash;
+        slashFrameIndex = 0;
         slashTimer = 0f;
         if (weapons[equipped].loopIdle)   // 전기톱: 이미 돌고 있으니 바로 벤다
         {
@@ -337,21 +344,21 @@ public class GameUIController : MonoBehaviour
             DrawFrame(weaponFrame, a, weaponFrameIndex, characterScale);
         }
 
-        if (slashFrameIndex < 0 || slash == null || slash.frames.Length == 0)
+        if (slashFrameIndex < 0 || fx == null || fx.frames.Length == 0)
         {
             Show(slashFrame, false);
         }
         else
         {
             slashTimer += dt;
-            while (slashFrameIndex >= 0 && slashTimer >= slash.durations[slashFrameIndex])
+            while (slashFrameIndex >= 0 && slashTimer >= fx.durations[slashFrameIndex])
             {
-                slashTimer -= slash.durations[slashFrameIndex];
+                slashTimer -= fx.durations[slashFrameIndex];
                 slashFrameIndex++;
-                if (slashFrameIndex >= slash.frames.Length) slashFrameIndex = -1;
+                if (slashFrameIndex >= fx.frames.Length) slashFrameIndex = -1;
             }
             Show(slashFrame, slashFrameIndex >= 0);
-            if (slashFrameIndex >= 0) DrawFrame(slashFrame, slash, slashFrameIndex, characterScale);
+            if (slashFrameIndex >= 0) DrawFrame(slashFrame, fx, slashFrameIndex, characterScale);
         }
     }
 
