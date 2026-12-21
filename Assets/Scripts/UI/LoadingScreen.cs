@@ -37,7 +37,10 @@ public class LoadingScreen : MonoBehaviour
     CanvasGroup group;
     RectTransform tree;
     GameObject[] dots;
-    bool loading;
+    // 플레이 중에 스크립트가 다시 컴파일되면 코루틴이 끊겨서 로딩 화면이 안 걷힘.
+    // 이 두 값은 그때 false 로 돌아가니까, Update 에서 보고 화면을 스스로 걷음.
+    [System.NonSerialized] bool loading;
+    [System.NonSerialized] bool routineAlive;
     float animTime;
 
     const string ArtPath = "Loading/";
@@ -65,6 +68,12 @@ public class LoadingScreen : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+    }
+
+    // 스크립트를 다시 불러온 뒤에도 Instance 가 이 화면을 가리키게
+    void OnEnable()
+    {
+        if (Instance == null) Instance = this;
     }
 
     void OnDestroy()
@@ -136,6 +145,14 @@ public class LoadingScreen : MonoBehaviour
     // ---- 움직임 ----
     void Update()
     {
+        // 씬을 옮기는 중이 아닌데 화면이 떠 있으면 (코루틴이 끊긴 경우) 걷어 냄
+        if (!routineAlive)
+        {
+            if (group != null) group.alpha = 0f;
+            Finish();
+            return;
+        }
+
         animTime += Time.unscaledDeltaTime;
 
         // 점: 0개 → 1 → 2 → 3 → 0 ...
@@ -167,6 +184,7 @@ public class LoadingScreen : MonoBehaviour
     IEnumerator LoadRoutine(string sceneName)
     {
         loading = true;
+        routineAlive = true;
         animTime = 0f;
         gameObject.SetActive(true);
         Started?.Invoke(sceneName);
@@ -200,6 +218,7 @@ public class LoadingScreen : MonoBehaviour
     void Finish()
     {
         loading = false;
+        routineAlive = false;
         gameObject.SetActive(false);
     }
 

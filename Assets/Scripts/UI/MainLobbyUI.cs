@@ -16,7 +16,8 @@ public class MainLobbyUI : MonoBehaviour
     [Tooltip("시작 버튼이 숨 쉬듯 커졌다 작아지는 정도")]
     [SerializeField] private float breathe = 0.03f;
 
-    private bool started;
+    // 스크립트를 다시 불러오면 false 로 돌아가서 시작 버튼을 다시 누를 수 있음
+    [System.NonSerialized] private bool started;
 
     private void Awake()
     {
