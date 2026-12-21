@@ -19,6 +19,8 @@ public class PlayerAnimation : MonoBehaviour
     [SerializeField] private Sprite[] chainsaw;
     [Tooltip("달리기 그림이 왼쪽을 보고 그려져 있으면 켜기 (안 켜면 뒤로 걷는 것처럼 보임)")]
     [SerializeField] private bool runFacesLeft = true;
+    [Tooltip("공격 그림이 왼쪽을 보고 그려졌으면 켜기 (오른쪽을 볼 때 뒤집어서 앞쪽으로 휘두름)")]
+    [SerializeField] private bool attackFacesLeft = true;
 
     [Header("속도 (1초에 몇 장)")]
     [SerializeField] private float idleFps = 8f;
@@ -125,6 +127,7 @@ public class PlayerAnimation : MonoBehaviour
         if (body == null || player == null) return;
         bool left = player.Facing.x < 0f;
         if (current == run && runFacesLeft) body.flipX = !left && player.Facing.x != 0f;
+        else if (current == attack && attackFacesLeft) body.flipX = !left;
         else body.flipX = left;
     }
 
