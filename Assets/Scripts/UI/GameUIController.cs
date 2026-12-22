@@ -513,7 +513,7 @@ public class GameUIController : MonoBehaviour
         slashTimer = 0f;
         // 무기가 닿는 순간에 이펙트의 '맞는' 프레임이 오도록 늦춤 (전기톱은 바로)
         WeaponEntry we = weapons[equipped];
-        fxWait = we.loopIdle ? 0f : slashDelay > 0f ? slashDelay : Mathf.Max(0f, ImpactTime - TimeUntil(fx, we.effectImpactFrame));
+        fxWait = we.loopIdle ? 0f : slashDelay > 0f ? slashDelay : Mathf.Max(0f, ImpactTime - TimeUntil(fx, we.effectImpactFrame) / SwingSpeed);
         if (weapons[equipped].loopIdle)   // 전기톱: 이미 돌고 있으니 바로 벤다
         {
             Land();
@@ -648,7 +648,8 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
-            slashTimer += dt * SpeedFor(fx, slashDuration);   // 이펙트 재생 시간을 slashDuration 에 맞춤 (0 = 그대로)
+            float fxSpeed = equipped >= 0 && !weapons[equipped].loopIdle ? SwingSpeed : 1f;   // 공격 속도 스킬만큼 이펙트도 빨라져야 무기와 안 어긋남
+            slashTimer += dt * fxSpeed * SpeedFor(fx, slashDuration);   // 이펙트 재생 시간을 slashDuration 에 맞춤 (0 = 그대로)
             while (slashFrameIndex >= 0 && slashTimer >= fx.durations[slashFrameIndex])
             {
                 slashTimer -= fx.durations[slashFrameIndex];

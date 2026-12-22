@@ -77,9 +77,9 @@ public static class GameUISetup
             sideAt = new Vector2(0.25f, 0.03f), downAt = new Vector2(0.19f, -1f), upAt = new Vector2(0.19f, 0.38f) },
         new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, left = true, hit = 9, buy = true, carry = new Vector2(0.25f, -0.125f),
             hands = new[] { new Vector2(0.16f, -0.28f), new Vector2(0.34f, -0.06f) },
-            fx = "Assets/Art/Effects/greataxe_slam_fx.aseprite", fxSide = "Slam_Down", fxLeft = true, fxHit = 3,
-            // 도끼는 어느 쪽을 봐도 옆의 땅을 찍으니, 땅이 갈라지는 Slam_Down 을 도끼날이 닿는 자리에 (Slam_Left/Right/Up 은 궤적이 도끼와 반대라 안 씀)
-            sideAt = new Vector2(0.78f, -0.63f) },
+            fx = "Assets/Art/Effects/greataxe_hit_fx.aseprite", fxSide = "Slam_Down", fxLeft = true, fxHit = 4,
+            // 도끼 그림과 캔버스 가운데가 같게 그린 이펙트라 자리는 고정: 몸 가운데(25px) - 캔버스 절반(48px) = -23px. 타점은 Tools/greataxe_fx.lua 가 도끼날 끝에 맞춤
+            sideAt = new Vector2(0f, -23f / 32f) },
     };
     const string SlashPath = "Assets/Art/Effects/slash.aseprite";
 
