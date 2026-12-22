@@ -9,9 +9,12 @@ OUT=$SRC/Frames
 mkdir -p "$OUT"
 "$A" -b "$SRC/플레이어 idle.gif"        --save-as "$OUT/idle_{frame}.png"
 "$A" -b "$SRC/플레이어 run.aseprite"    --save-as "$OUT/run_{frame}.png"
-"$A" -b "$SRC/플레이어 attack.aseprite" --save-as "$OUT/attack_{frame}.png"
+# 공격 동작: 무기마다 따로 (무기 그림과 프레임 수·시간이 똑같음). punch 는 맨손
+for n in punch axe chainsaw greataxe; do
+  rm -f "$OUT/${n}_"*.png
+  "$A" -b "$SRC/플레이어_attack_$n.aseprite" --save-as "$OUT/${n}_{frame}.png"
+done
 "$A" -b "$SRC/플레이어 줍는 모션.gif"   --save-as "$OUT/pickup_{frame}.png"
-"$A" -b "$SRC/플레이어 attack_chainsaw.aseprite" --save-as "$OUT/chainsaw_{frame}.png"   # 전기톱 잡은 자세
 ls "$OUT" | grep -c png
 
 # ---- 나무 캐릭터 (성윤지): 1=갈색(참나무·소나무), 2=흰색(자작나무), 3=분홍빛(단풍나무) ----

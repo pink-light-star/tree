@@ -50,24 +50,29 @@ public static class GameUISetup
         ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 999),
     };
 
-    // 무기 목록. 그림마다 바라보는 쪽과 '맞는 순간' 프레임이 달라서 같이 적어 둠
-    //   left: 무기 그림이 왼쪽으로 내려찍게 그려짐 · hit: 무기가 닿는 프레임
-    //   fx: 휘두를 때 이펙트 · fxLeft: 이펙트가 왼쪽을 봄 · fxHit: 이펙트의 맞는 프레임 · fxAt: 이펙트 자리(오른쪽을 볼 때, 발밑 기준 칸)
+    // 무기 목록. 몸 그림(body)은 Assets/Art/Character/Frames/<body>_N.png 이고 무기 그림과 프레임이 1:1 로 짝
+    //   left: 무기 그림이 왼쪽으로 내려찍게 그려짐 · hit: 무기가 닿는 프레임 (이때 나무가 맞음)
+    //   fx: 이펙트 파일 · fxSide/fxDown/fxUp: 그 파일에서 옆/아래/위를 볼 때 쓸 태그 (비우면 첫 애니메이션을 모든 방향에)
+    //   fxLeft: 옆 이펙트가 왼쪽을 봄 · fxHit: 이펙트의 맞는 프레임
+    //   sideAt/downAt/upAt: 이펙트 자리 (발밑 기준 칸, sideAt 은 오른쪽을 볼 때)
     struct WeaponDef
     {
-        public string name, path, fx;
+        public string name, path, body, fx, fxSide, fxDown, fxUp;
         public bool loop, left, fxLeft;
         public int tier, hit, fxHit;
-        public Vector2 fxAt;
+        public Vector2 sideAt, downAt, upAt;
     }
     static readonly WeaponDef[] Weapons =
     {
-        new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", tier = 1, left = true, hit = 5,
-            fx = SlashPath, fxLeft = true, fxHit = 2, fxAt = new Vector2(0.24f, -0.34f) },
-        new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", loop = true, tier = 2,
-            fx = "Assets/Art/Effects/chainsaw_grind_fx.aseprite", fxAt = new Vector2(0.96f, 0.22f) },
-        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", tier = 2, hit = 8,
-            fx = "Assets/Art/Effects/greataxe_slam_fx.aseprite", fxHit = 3, fxAt = new Vector2(0.95f, -0.71f) },
+        new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, left = true, hit = 5,
+            fx = SlashPath, fxLeft = true, fxHit = 2, sideAt = new Vector2(0.25f, -0.34f) },
+        new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", body = "chainsaw", loop = true, tier = 2, left = true,
+            fx = "Assets/Art/Effects/chainsaw_grind_fx.aseprite", fxSide = "Grind_Left", fxDown = "Grind_Down", fxUp = "Grind_Up", fxLeft = true,
+            sideAt = new Vector2(0.25f, 0.03f), downAt = new Vector2(0.19f, -1f), upAt = new Vector2(0.19f, 0.38f) },
+        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, left = true, hit = 9,
+            fx = "Assets/Art/Effects/greataxe_slam_fx.aseprite", fxSide = "Slam_Down", fxLeft = true, fxHit = 3,
+            // 도끼는 어느 쪽을 봐도 옆의 땅을 찍으니, 땅이 갈라지는 Slam_Down 을 도끼날이 닿는 자리에 (Slam_Left/Right/Up 은 궤적이 도끼와 반대라 안 씀)
+            sideAt = new Vector2(0.78f, -0.63f) },
     };
     const string SlashPath = "Assets/Art/Effects/slash.aseprite";
 
@@ -161,9 +166,13 @@ public static class GameUISetup
         var ctrl = go.AddComponent<GameUIController>();
         foreach (var w in Weapons)
             ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier,
+                body = TeamArtSetup.LoadCharacterFrames(w.body),
                 facesLeft = w.left, impactFrame = w.hit,
-                effect = w.fx != null && File.Exists(w.fx) ? LoadAnim(w.fx) : null,
-                effectFacesLeft = w.fxLeft, effectImpactFrame = w.fxHit, effectOffset = w.fxAt });
+                effect = LoadAnim(w.fx, w.fxSide),
+                effectFacesLeft = w.fxLeft, effectImpactFrame = w.fxHit, effectOffset = w.sideAt,
+                effectDown = w.fxDown != null ? LoadAnim(w.fx, w.fxDown) : null, effectDownOffset = w.downAt,
+                effectUp = w.fxUp != null ? LoadAnim(w.fx, w.fxUp) : null, effectUpOffset = w.upAt });
+        ctrl.punchBody = TeamArtSetup.LoadCharacterFrames("punch");
         ctrl.slash = LoadAnim(SlashPath);
         ctrl.slotSprite = FirstSprite(SlotArt);
         ctrl.emptyEquipSprite = FirstSprite(SlotSwordArt);
@@ -556,11 +565,12 @@ public static class GameUISetup
         return s;
     }
 
-    // Aseprite Importer가 만든 애니메이션 클립에서 프레임 순서와 시간을 읽는다
-    static SpriteAnim LoadAnim(string path)
+    // Aseprite Importer가 만든 애니메이션 클립에서 프레임 순서와 시간을 읽는다 (tag = aseprite 태그 이름, 비우면 첫 클립)
+    static SpriteAnim LoadAnim(string path, string tag = null)
     {
         var all = AssetDatabase.LoadAllAssetsAtPath(path);
-        var clip = all.OfType<AnimationClip>().FirstOrDefault();
+        var clip = all.OfType<AnimationClip>().FirstOrDefault(c => string.IsNullOrEmpty(tag) || c.name.EndsWith(tag));
+        if (clip == null && !string.IsNullOrEmpty(tag)) Debug.LogError("태그를 찾을 수 없어요: " + path + " / " + tag);
         var anim = new SpriteAnim { canvasSize = CanvasSize(path) };
         if (clip == null)
         {

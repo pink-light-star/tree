@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 // 팀원이 그린 배경 · 플레이어 · 나무 그림을 Farm 씬에 적용.
 //   메뉴: Tree/Apply Team Art (배경·캐릭터)
 //   - 배경: Assets/Art/Backgrounds/배경.png. 맵(카메라 범위·벽)을 배경 크기에 맞추고 임시 잔디 타일은 숨김
-//   - 플레이어: Assets/Art/Character/Frames/ (대기·달리기·공격·전기톱 자세) → PlayerAnimation
+//   - 플레이어: Assets/Art/Character/Frames/ (대기·달리기) → PlayerAnimation, 공격 동작은 무기마다 → GameUISetup
 //   - 나무: Assets/Art/Trees/Frames/ (나무 캐릭터 3종의 대기·달리기·맞기·쓰러짐, 남는 통나무) → TreeAnimation
 //   프레임 png 는 bash Tools/character_frames.sh 로 aseprite/gif 에서 뽑음.
 // Tree/Build Farm Scene 으로 씬을 새로 만들어도 마지막에 이걸 불러서 같이 적용됨.
@@ -183,6 +183,7 @@ public static class TeamArtSetup
         if (idle.Length == 0) { Debug.LogWarning("캐릭터 프레임이 없어요. bash Tools/character_frames.sh 를 먼저 돌려 주세요."); return; }
 
         player.bobWhenWalking = false;
+        player.weaponOffset = Vector2.zero;   // 몸과 무기를 캔버스 가운데끼리 맞춤
         player.body.sprite = idle[0];
         player.body.transform.localPosition = Vector3.zero;
         EditorUtility.SetDirty(player);
@@ -195,13 +196,6 @@ public static class TeamArtSetup
         so.FindProperty("body").objectReferenceValue = player.body;
         SetArray(so.FindProperty("idle"), idle);
         SetArray(so.FindProperty("run"), LoadFrames(CharacterDir, "run"));
-        SetArray(so.FindProperty("attack"), LoadFrames(CharacterDir, "attack"));
-        SetArray(so.FindProperty("chainsaw"), LoadFrames(CharacterDir, "chainsaw"));
-        // 손 위치 (그림에서 잰 값. 무기 그림 기준점이 손잡이보다 1칸 아래라 y 에서 1 뺌)
-        so.FindProperty("handIdle").vector2Value = new Vector2(0.28f, -0.47f);
-        so.FindProperty("handRun").vector2Value = new Vector2(0.25f, -0.45f);
-        so.FindProperty("handAttack").vector2Value = new Vector2(0.3f, -0.4f);
-        so.FindProperty("handChainsaw").vector2Value = new Vector2(0.41f, -0.41f);
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
@@ -270,6 +264,12 @@ public static class TeamArtSetup
     }
 
     // ---------- 그림 불러오기 ----------
+    // 캐릭터 동작 한 벌 (예: "axe" → axe_0.png, axe_1.png ...). GameUISetup 이 무기마다 공격 그림을 넣을 때 씀
+    public static Sprite[] LoadCharacterFrames(string name)
+    {
+        return LoadFrames(CharacterDir, name);
+    }
+
     // name_0.png, name_1.png ... 순서대로 (없으면 멈춤)
     private static Sprite[] LoadFrames(string dir, string name)
     {

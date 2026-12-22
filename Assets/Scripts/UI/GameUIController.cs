@@ -22,9 +22,11 @@ public class WeaponEntry
     public bool loopIdle;
     [Tooltip("무기 단계. 나무 단계보다 낮으면 그 나무는 안 베어짐 (돌 때린 것처럼 튕김)")]
     [Min(1)] public int tier = 1;
-    [Tooltip("무기 그림이 왼쪽으로 내려찍게 그려졌으면 켜기 (오른쪽을 볼 때 휘두르는 동안 뒤집음)")]
+    [Tooltip("이 무기로 공격할 때 몸 그림. 무기 그림과 프레임을 1:1 로 같이 넘김 (비우면 평소 그림)")]
+    public Sprite[] body;
+    [Tooltip("무기 그림이 왼쪽으로 내려찍게 그려졌으면 켜기 (오른쪽을 볼 때 뒤집음)")]
     public bool facesLeft;
-    [Tooltip("무기가 나무에 닿는 프레임 번호 (0부터). 이펙트와 몸 동작을 이 순간에 맞춤")]
+    [Tooltip("무기가 나무에 닿는 프레임 번호 (0부터). 이때 나무가 맞고 이펙트가 터짐. 0 이면 애니메이션이 끝날 때")]
     [Min(0)] public int impactFrame;
 
     [Header("이펙트")]
@@ -36,6 +38,11 @@ public class WeaponEntry
     [Min(0)] public int effectImpactFrame;
     [Tooltip("이펙트 위치: 오른쪽을 볼 때 발밑에서 몇 칸 (그림 아래 가운데 기준)")]
     public Vector2 effectOffset;
+    [Tooltip("아래 / 위를 볼 때 이펙트. 비우면 옆 이펙트를 그대로 씀")]
+    public SpriteAnim effectDown;
+    public Vector2 effectDownOffset;
+    public SpriteAnim effectUp;
+    public Vector2 effectUpOffset;
     [Tooltip("체크하면 손에 들 때 무기 그림을 좌우반전 (무기 그림이 다른 무기와 반대 방향일 때). Animator 캐릭터(Main 씬)에서 씀")]
     public bool flipHorizontal;
 }
@@ -52,6 +59,13 @@ public class GameUIController : MonoBehaviour
     public List<WeaponEntry> weapons = new List<WeaponEntry>();
     [Tooltip("기본 베기 이펙트 (무기에 따로 넣은 이펙트가 없을 때)")]
     public SpriteAnim slash;
+
+    [Header("맨손 (무기가 없을 때 주먹질. 비우면 안 함)")]
+    public Sprite[] punchBody;
+    [Tooltip("한 프레임 시간(초)")]
+    [Min(0.01f)] public float punchFrameTime = 0.1f;
+    [Tooltip("주먹이 닿는 프레임 번호 (0부터)")]
+    [Min(0)] public int punchImpactFrame = 7;
 
     [Header("크기 (픽셀아트가 안 뭉개지게 정수 배율)")]
     public int iconScaleMax = 2;
@@ -119,7 +133,7 @@ public class GameUIController : MonoBehaviour
     public int Equipped => equipped;
     // 장착한 무기 단계 (없으면 0)
     public int EquippedTier => equipped >= 0 && equipped < weapons.Count ? Mathf.Max(1, weapons[equipped].tier) : 0;
-    public bool IsSwinging => swinging;
+    public bool IsSwinging => swinging || punching;
     // 지금 든 무기가 계속 도는 무기(전기톱)인지
     public bool EquippedLoops => equipped >= 0 && equipped < weapons.Count && weapons[equipped].loopIdle;
     // 전기톱처럼 켜고 끄는 무기: 지금 장착 중인지 / 켜져 있는지 (loopToggle 일 때만 켜짐)
@@ -188,10 +202,36 @@ public class GameUIController : MonoBehaviour
         }
     }
     public Sprite CurrentSlashSprite => slashFrameIndex >= 0 && fx != null && fx.frames.Length > 0 ? fx.frames[slashFrameIndex] : null;
-    // 무기 그림을 왼쪽 기준으로 그렸고 지금 휘두르는 중인지 (오른쪽을 볼 때 뒤집기)
-    public bool WeaponFacesLeftNow => equipped >= 0 && swinging && weapons[equipped].facesLeft;
+    // 무기 그림을 왼쪽 기준으로 그렸는지 (오른쪽을 볼 때 뒤집기)
+    public bool WeaponFacesLeft => equipped >= 0 && weapons[equipped].facesLeft;
+    // 무기 캔버스 크기 (몸과 무기를 캔버스 가운데끼리 맞출 때 씀)
+    public int WeaponCanvasSize => equipped >= 0 && weapons[equipped].anim != null ? weapons[equipped].anim.canvasSize : 64;
+    // 공격할 때 몸 그림: 지금 무기 프레임과 짝인 그림 (공격 중이 아니거나 그림이 없으면 null)
+    public Sprite CurrentAttackBody
+    {
+        get
+        {
+            if (punching) return punchBody[Mathf.Clamp(punchFrameIndex, 0, punchBody.Length - 1)];
+            if (equipped < 0 || (!swinging && !LoopRunning(weapons[equipped]))) return null;
+            Sprite[] b = weapons[equipped].body;
+            return b != null && b.Length > 0 ? b[Mathf.Clamp(weaponFrameIndex, 0, b.Length - 1)] : null;
+        }
+    }
+    // 바라보는 방향 (플레이어가 알려 줌). 위·아래를 볼 때 다른 이펙트를 고르는 데 씀
+    public Vector2 AimDirection { get; set; }
     public bool EffectFacesLeft => equipped >= 0 && weapons[equipped].effectFacesLeft;
-    public Vector2 EffectOffset => equipped >= 0 ? weapons[equipped].effectOffset : Vector2.zero;
+    // 지금 나오는 이펙트가 옆모습인지 (옆모습만 좌우로 뒤집음) / 위쪽인지 (몸 뒤에 그림) / 자리
+    public bool EffectIsSide => fxDirection == 0;
+    public bool EffectIsUp => fxDirection > 0;
+    public Vector2 EffectOffset
+    {
+        get
+        {
+            if (equipped < 0) return Vector2.zero;
+            WeaponEntry w = weapons[equipped];
+            return fxDirection > 0 ? w.effectUpOffset : fxDirection < 0 ? w.effectDownOffset : w.effectOffset;
+        }
+    }
     // 휘두르기 시작부터 무기가 닿을 때까지 걸리는 시간 (휘두르기 속도 스킬 반영)
     public float ImpactTime => equipped >= 0 ? TimeUntil(weapons[equipped].anim, weapons[equipped].impactFrame) / SwingSpeed : 0f;
     public bool InventoryOpen => inventoryWindow != null && inventoryWindow.activeSelf;
@@ -213,6 +253,11 @@ public class GameUIController : MonoBehaviour
     int weaponFrameIndex;
     float weaponTimer;
     bool swinging;
+    bool landed;            // 이번 휘두르기에서 이미 맞았는지
+    bool punching;          // 맨손 주먹질 중
+    int punchFrameIndex;
+    float punchTimer;
+    int fxDirection;        // 이펙트 방향: 0 옆, 1 위, -1 아래
     int slashFrameIndex = -1;
     SpriteAnim fx;   // 지금 나오는 이펙트 (무기마다 다름)
     float fxWait;    // 이펙트가 나오기까지 남은 시간
@@ -333,7 +378,16 @@ public class GameUIController : MonoBehaviour
     // ---- 휘두르기 ----
     public void Swing()
     {
-        if (equipped < 0) return;
+        if (equipped < 0)
+        {
+            if (punching || punchBody == null || punchBody.Length == 0) return;
+            punching = true;
+            landed = false;
+            punchFrameIndex = 0;
+            punchTimer = 0f;
+            if (SwingStarted != null) SwingStarted();
+            return;
+        }
         if (loopToggle && IsLoop(weapons[equipped]))   // 전기톱 (켜고 끄기): 누를 때마다 켜기/끄기 (이펙트 없음)
         {
             loopOn = !loopOn;
@@ -343,9 +397,14 @@ public class GameUIController : MonoBehaviour
             return;
         }
         if (!HasAnim(weapons[equipped].anim)) return;   // 그림이 없는 무기는 휘두를 수 없음
+        if (swinging) return;   // 휘두르는 중에 또 눌러도 나오던 이펙트가 끊기지 않게
         // 이펙트: 무기에 따로 있으면 그걸, 없으면 기본 베기
         SpriteAnim own = weapons[equipped].effect;
         fx = own != null && own.frames != null && own.frames.Length > 0 ? own : slash;
+        // 위·아래를 볼 때 따로 그린 이펙트가 있으면 그걸로
+        fxDirection = 0;
+        if (AimDirection.y > 0.5f && HasAnim(weapons[equipped].effectUp)) { fx = weapons[equipped].effectUp; fxDirection = 1; }
+        else if (AimDirection.y < -0.5f && HasAnim(weapons[equipped].effectDown)) { fx = weapons[equipped].effectDown; fxDirection = -1; }
         slashFrameIndex = -1;
         slashTimer = 0f;
         // 무기가 닿는 순간에 이펙트의 '맞는' 프레임이 오도록 늦춤 (전기톱은 바로)
@@ -356,8 +415,8 @@ public class GameUIController : MonoBehaviour
             Land();
             return;
         }
-        if (swinging) return;
         swinging = true;
+        landed = false;
         if (SwingStarted != null) SwingStarted();
         weaponFrameIndex = 0;
         weaponTimer = 0f;
@@ -426,6 +485,8 @@ public class GameUIController : MonoBehaviour
             }
         }
 
+        AnimatePunch(dt);
+
         if (equipped < 0)
         {
             Show(weaponFrame, false);
@@ -436,7 +497,7 @@ public class GameUIController : MonoBehaviour
             var a = w != null ? w.anim : null;
             bool hasAnim = HasAnim(a);
             if (!hasAnim) swinging = false;   // 그림이 없는 무기는 휘두르는 상태에 갇히지 않게
-            bool looping = w != null && (loopToggle ? IsLoop(w) && loopOn : w.loopIdle);
+            bool looping = LoopRunning(w);
             if (hasAnim && (swinging || looping))
             {
                 // 휘두를 때만 스킬의 휘두르기 속도(와 swingDuration 맞춤)가 붙음
@@ -445,6 +506,12 @@ public class GameUIController : MonoBehaviour
                 {
                     weaponTimer -= a.durations[weaponFrameIndex];
                     weaponFrameIndex++;
+                    // 무기가 닿는 프레임에 바로 때림
+                    if (swinging && !landed && w.impactFrame > 0 && weaponFrameIndex == w.impactFrame)
+                    {
+                        landed = true;
+                        Land();
+                    }
                     if (weaponFrameIndex >= a.frames.Length)
                     {
                         weaponFrameIndex = 0;
@@ -452,7 +519,7 @@ public class GameUIController : MonoBehaviour
                         {
                             swinging = false;
                             weaponTimer = 0f;
-                            Land();
+                            if (!landed) Land();
                             break;
                         }
                     }
@@ -489,6 +556,31 @@ public class GameUIController : MonoBehaviour
         }
     }
 
+    // 맨손 주먹질 넘기기 (무기를 들면 바로 멈춤)
+    void AnimatePunch(float dt)
+    {
+        if (!punching) return;
+        if (equipped >= 0) { punching = false; return; }
+        punchTimer += dt;
+        while (punchTimer >= punchFrameTime)
+        {
+            punchTimer -= punchFrameTime;
+            punchFrameIndex++;
+            if (punchFrameIndex >= punchBody.Length) { punching = false; return; }
+            if (!landed && punchFrameIndex >= punchImpactFrame)
+            {
+                landed = true;
+                if (SwingLanded != null) SwingLanded();
+            }
+        }
+    }
+
+    // 전기톱처럼 계속 도는 무기가 지금 돌고 있는지
+    bool LoopRunning(WeaponEntry w)
+    {
+        return w != null && (loopToggle ? IsLoop(w) && loopOn : w.loopIdle);
+    }
+
     float SwingSpeed => equipped >= 0 ? Mathf.Max(0.01f, SkillTree.Multiplier(SkillStat.SwingSpeed, equipped)) : 1f;
 
     // 애니메이션 처음부터 frame 번째 프레임이 시작할 때까지 걸리는 시간
@@ -505,7 +597,7 @@ public class GameUIController : MonoBehaviour
         if (img != null) img.enabled = on;
     }
 
-    // 잘린 프레임을 aseprite 캔버스 원래 위치에 그린다 (부모 = 캔버스 크기 상자, 왼쪽 위 기준).
+    // 잘린 프레임을 aseprite 캔버스 원래 위치에 그린다 (캔버스 크기가 달라도 부모 상자의 가운데에 맞춤).
     // Aseprite Importer 기본값: 피벗 = 캔버스 아래 가운데.
     static void DrawFrame(Image img, SpriteAnim a, int index, int scale)
     {
@@ -513,11 +605,11 @@ public class GameUIController : MonoBehaviour
         var s = a.frames[index];
         var r = s.rect;
         var rt = img.rectTransform;
-        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0f, 1f);
         img.sprite = s;
         rt.sizeDelta = new Vector2(r.width * scale, r.height * scale);
-        rt.anchoredPosition = new Vector2((a.canvasSize / 2f - s.pivot.x) * scale, -(a.canvasSize + s.pivot.y - r.height) * scale);
+        rt.anchoredPosition = new Vector2(-s.pivot.x * scale, (r.height - s.pivot.y - a.canvasSize / 2f) * scale);
     }
 
     // ---- 화면 갱신 ----

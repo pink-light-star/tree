@@ -31,8 +31,10 @@ public class TopDownPlayer : MonoBehaviour
     public Vector2 Facing { get; private set; } = Vector2.down;
     [Tooltip("걸을 때 몸을 통통 튀게 (Animator 가 없고 걷는 그림이 없을 때만 켜기)")]
     public bool bobWhenWalking = true;
-    [Tooltip("손에 든 무기 위치 (Animator 가 없을 때, 오른쪽을 볼 때 기준, 왼쪽을 보면 x 가 반대). PlayerAnimation 이 자세마다 바꿈")]
-    public Vector2 weaponOffset = new Vector2(0.35f, 0.15f);
+    [Tooltip("손에 든 무기 위치 미세 조정 (Animator 가 없을 때, 칸 단위, 오른쪽을 볼 때 기준). 0 = 몸과 무기를 그린 그대로 캔버스 가운데끼리 맞춤")]
+    public Vector2 weaponOffset = Vector2.zero;
+    // 공격 자세 그림을 보여 주는 중인지 (그동안 PlayerAnimation 은 쉼)
+    public bool ShowingAttack { get; private set; }
     public bool IsMoving { get; private set; }
     public bool IsRunning { get; private set; }
 
@@ -199,6 +201,8 @@ public class TopDownPlayer : MonoBehaviour
         }
         else { walkBob = 0f; stepCount = -1; }
 
+        if (ui != null) ui.AimDirection = Facing;   // 위·아래·옆 이펙트 고르기
+
         // 지난 프레임에 (Space 등으로) 시작된 휘두르기가 있으면 먼저 반영
         CheckSwingStart();
 
@@ -304,12 +308,20 @@ public class TopDownPlayer : MonoBehaviour
         }
     }
 
-    // Animator 가 없을 때 (Farm 씬): 무기는 늘 손에, 위치는 weaponOffset / 무기마다 정한 이펙트 자리
+    const float ArtPixelsPerUnit = 32f;   // 캐릭터·무기 그림: 32픽셀 = 1칸
+    const float BodyCanvasHeight = 50f;   // 캐릭터 그림 캔버스 높이
+
+    // Animator 가 없을 때 (Farm 씬): 무기는 늘 손에. 공격할 때는 몸도 무기와 같은 번호의 프레임을 보여 줌
     void UpdateVisualsSimple()
     {
         if (body != null)
         {
-            body.flipX = Facing.x < 0f;
+            // 공격 자세 (전기톱은 서 있을 때만, 걸을 때는 걷는 그림)
+            Sprite attackBody = ui != null && !IsMoving ? ui.CurrentAttackBody : null;
+            ShowingAttack = attackBody != null;
+            if (ShowingAttack) body.sprite = attackBody;
+            // 공격 그림은 왼쪽을 보고 그려져 있음
+            body.flipX = ShowingAttack ? Facing.x >= 0f : Facing.x < 0f;
             // 걸을 때 통통 튀는 느낌 (그림이 아직 없어서)
             if (bobWhenWalking) body.transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(walkBob)) * 0.08f, 0f);
         }
@@ -321,9 +333,10 @@ public class TopDownPlayer : MonoBehaviour
         {
             heldWeapon.sprite = w;
             heldWeapon.enabled = w != null;
-            // 왼쪽 기준으로 그린 무기는 휘두르는 동안 반대로 뒤집어야 앞으로 내려찍음
-            heldWeapon.flipX = ui.WeaponFacesLeftNow ? !left : left;
-            heldWeapon.transform.localPosition = new Vector3(left ? -weaponOffset.x : weaponOffset.x, weaponOffset.y, 0f);
+            heldWeapon.flipX = ui.WeaponFacesLeft ? !left : left;
+            // 몸과 무기는 캔버스 가운데끼리 겹치게 그려져 있음. 둘 다 기준점이 아래 가운데라서 높이 차이의 절반만큼 내림
+            float centerY = (BodyCanvasHeight - ui.WeaponCanvasSize) * 0.5f / ArtPixelsPerUnit;
+            heldWeapon.transform.localPosition = new Vector3(left ? -weaponOffset.x : weaponOffset.x, centerY + weaponOffset.y, 0f);
             // 뒤를 보면 무기가 몸 뒤로
             heldWeapon.sortingOrder = Facing.y > 0f ? -1 : 1;
         }
@@ -332,10 +345,12 @@ public class TopDownPlayer : MonoBehaviour
         {
             heldSlash.sprite = s;
             heldSlash.enabled = s != null;
-            heldSlash.flipX = ui.EffectFacesLeft ? !left : left;
+            // 옆 이펙트만 좌우로 뒤집음 (위·아래는 그린 그대로)
+            bool mirror = ui.EffectIsSide && left;
+            heldSlash.flipX = ui.EffectIsSide && (ui.EffectFacesLeft ? !left : left);
             Vector2 o = ui.EffectOffset;   // 무기마다 정한 자리 (오른쪽을 볼 때 기준)
-            heldSlash.transform.localPosition = new Vector3(left ? -o.x : o.x, o.y, 0f);
-            heldSlash.sortingOrder = 2;
+            heldSlash.transform.localPosition = new Vector3(mirror ? -o.x : o.x, o.y, 0f);
+            heldSlash.sortingOrder = ui.EffectIsUp ? -1 : 2;   // 위쪽 이펙트는 몸 뒤에서
         }
     }
 
