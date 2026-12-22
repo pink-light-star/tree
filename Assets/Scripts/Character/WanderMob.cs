@@ -65,6 +65,8 @@ public class WanderMob : MonoBehaviour
     {
         if (rb != null) rb.linearVelocity = Vector2.zero;
         walking = fleeing = false;
+        knockback = Vector2.zero;
+        stun = panic = hurt = 0f;   // 다시 켜졌을 때 예전에 맞은 일로 도망가지 않게
         if (visual != null) { visual.localPosition = Vector3.zero; visual.localScale = new Vector3(visualScale, visualScale, 1f); }
         if (look != null) look.color = Color.white;
     }

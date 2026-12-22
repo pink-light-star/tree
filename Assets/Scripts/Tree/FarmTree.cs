@@ -36,6 +36,7 @@ public class FarmTree : MonoBehaviour
     float shake;
     Vector3 crownPos;
     WanderMob mover;
+    Rigidbody2D rb;
 
     void Awake()
     {
@@ -43,6 +44,7 @@ public class FarmTree : MonoBehaviour
         crownPos = crown.transform.localPosition;
         stump.enabled = false;
         mover = GetComponent<WanderMob>();
+        rb = GetComponent<Rigidbody2D>();
     }
 
     // 한 번 휘두르기. power: 이번에 때리는 횟수 (공격력 스킬), weaponTier: 무기 단계.
@@ -92,8 +94,13 @@ public class FarmTree : MonoBehaviour
     {
         Felled = true;
         if (mover != null) mover.enabled = false;   // 그루터기는 못 움직임
+        // 제자리에 고정: 플레이어나 다른 나무가 부딪혀도 안 밀림 (다시 자라면 풀어 줌)
+        RigidbodyType2D bodyType = rb != null ? rb.bodyType : RigidbodyType2D.Static;
+        if (rb != null) rb.bodyType = RigidbodyType2D.Static;
         // 옆으로 기울며 사라짐
         var t0 = crown.transform;
+        t0.localPosition = crownPos;      // 흔들리던 중이면 제자리로
+        stump.flipX = crown.flipX;        // 보던 쪽 그대로 그루터기로 (안 그러면 옆으로 튐)
         for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.05f, fallSeconds))
         {
             if (tipOver) t0.localRotation = Quaternion.Euler(0f, 0f, -80f * t * t);
@@ -122,6 +129,7 @@ public class FarmTree : MonoBehaviour
         crown.color = Color.white;
         hits = 0;
         Felled = false;
+        if (rb != null) rb.bodyType = bodyType;
         if (mover != null) mover.enabled = true;
     }
 }
