@@ -80,6 +80,30 @@ public static class ShopNpcSetup
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // 상인 그림: 성윤지 님 NPC (Tools/character_frames.sh 가 뽑은 npc_N.png).
+        // 프리팹의 임시 그림은 끄고 자식 "Look" 에 보여 줌 (박채완 님 프리팹은 그대로)
+        Sprite[] npcFrames = TeamArtSetup.LoadCharacterFrames("npc");
+        if (npcFrames.Length > 0)
+        {
+            npc.GetComponent<SpriteRenderer>().enabled = false;
+            var look = new GameObject("Look");
+            look.transform.SetParent(npc.transform, false);
+            float inverse = 1f / npc.transform.localScale.x;   // 부모가 줄어 있어도 플레이어와 같은 크기로
+            look.transform.localScale = new Vector3(inverse, inverse, 1f);
+            var sr = look.AddComponent<SpriteRenderer>();
+            sr.sprite = npcFrames[0];
+            sr.sortingOrder = 0;   // 플레이어와 앞뒤가 자연스럽게 바뀌게
+            sr.spriteSortPoint = SpriteSortPoint.Pivot;
+            // "상점 [F]" 글씨를 머리 위로
+            var popup = npc.transform.Find("Popup") as RectTransform;
+            if (popup != null) popup.anchoredPosition = new Vector2(0f, 1.95f * inverse);
+            var loop = new SerializedObject(look.AddComponent<SpriteLoop>());
+            var list = loop.FindProperty("frames");
+            list.arraySize = npcFrames.Length;
+            for (int i = 0; i < npcFrames.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = npcFrames[i];
+            loop.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // 농장 쪽 입구 (밟으면 상점 방으로)
         var door = new GameObject("상점 입구");
         door.transform.position = EntrancePos;

@@ -14,6 +14,7 @@ for n in punch axe chainsaw greataxe; do
   rm -f "$OUT/${n}_"*.png
   "$A" -b "$SRC/플레이어_attack_$n.aseprite" --save-as "$OUT/${n}_{frame}.png"
 done
+"$A" -b "$SRC/NPC.aseprite"             --save-as "$OUT/npc_{frame}.png"   # 상점 상인
 "$A" -b "$SRC/플레이어 줍는 모션.gif"   --save-as "$OUT/pickup_{frame}.png"
 ls "$OUT" | grep -c png
 

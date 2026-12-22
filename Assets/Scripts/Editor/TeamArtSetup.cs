@@ -221,11 +221,11 @@ public static class TeamArtSetup
 
     private static void ApplyTrees()
     {
-        // 나무가 이제 안 도망가니 안내 문구도 바꿈
+        // 안내 문구
         GameUIController ui = Object.FindAnyObjectByType<GameUIController>(FindObjectsInactive.Include);
         if (ui != null && ui.hintText != null)
         {
-            ui.hintText = ui.hintText.Replace("나무가 도망가요! 쫓아가서 베기", "나무 앞에서 휘둘러 베기");
+            ui.hintText = ui.hintText.Replace("나무 앞에서 휘둘러 베기", "나무가 도망가요! 쫓아가서 베기");
             EditorUtility.SetDirty(ui);
         }
 
@@ -263,22 +263,36 @@ public static class TeamArtSetup
 
             // 그림자를 나무 크기에 맞게
             Transform shadow = tree.transform.Find("Shadow");
-            if (shadow != null) shadow.localScale = new Vector3(1.4f, 1.4f, 1f);
+            if (shadow != null)
+            {
+                shadow.localScale = new Vector3(1.4f, 1.4f, 1f);
+                shadow.localPosition = new Vector3(0f, 0.15f, 0f);   // 그림 아래 빈칸만큼 올려 뿌리에 붙임
+            }
 
-            // 뿌리 박힌 나무라 걷거나 도망가지 않고, 밀리지도 않음
-            WanderMob mob = tree.GetComponent<WanderMob>();
-            if (mob != null) Object.DestroyImmediate(mob);
+            // 돌아다니다가 플레이어를 보면 도망감. 걷는 그림이 없어서 통통 뛰는 모습으로
+            Transform visual = tree.crown.transform.parent;
+            visual.localScale = new Vector3(TreeScale, TreeScale, 1f);
             Rigidbody2D rb = tree.GetComponent<Rigidbody2D>();
-            if (rb != null) rb.bodyType = RigidbodyType2D.Static;
-            tree.crown.transform.parent.localScale = new Vector3(TreeScale, TreeScale, 1f);
+            if (rb != null) rb.bodyType = RigidbodyType2D.Dynamic;
+            WanderMob mob = tree.GetComponent<WanderMob>();
+            if (mob == null) mob = tree.gameObject.AddComponent<WanderMob>();
+            mob.mobName = species;
+            mob.visual = visual;
+            mob.look = tree.crown;
+            mob.visualScale = TreeScale;
+            mob.hopHeight = 0.1f;
+            TopDownPlayer player = Object.FindAnyObjectByType<TopDownPlayer>();
+            mob.threat = player != null ? player.transform : null;
+            EditorUtility.SetDirty(mob);
             CircleCollider2D trunk = tree.GetComponent<CircleCollider2D>();
-            if (trunk != null) { trunk.radius = 0.4f; trunk.offset = new Vector2(0f, 0.3f); }
+            // 밑동 앞쪽으로 넉넉히: 플레이어가 바짝 붙어 머리가 나뭇잎에 파묻히지 않게
+            if (trunk != null) { trunk.radius = 0.5f; trunk.offset = new Vector2(0f, -0.1f); }
 
             TreeAnimation anim = tree.GetComponent<TreeAnimation>();
             if (anim == null) anim = tree.gameObject.AddComponent<TreeAnimation>();
             SerializedObject so = new SerializedObject(anim);
             so.FindProperty("tree").objectReferenceValue = tree;
-            so.FindProperty("mob").objectReferenceValue = null;
+            so.FindProperty("mob").objectReferenceValue = mob;
             so.FindProperty("look").objectReferenceValue = tree.crown;
             SetArray(so.FindProperty("idle"), idle);
             SetArray(so.FindProperty("run"), new Sprite[0]);

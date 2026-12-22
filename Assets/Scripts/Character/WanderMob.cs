@@ -36,6 +36,8 @@ public class WanderMob : MonoBehaviour
 
     [Tooltip("통통 뛰는 높이 (칸)")]
     public float hopHeight = 0.1f;
+    [Tooltip("그림 묶음의 기본 크기 (통통 튈 때도 이 크기를 유지)")]
+    public float visualScale = 1f;
 
     public bool IsFleeing => fleeing;
     public bool IsWalking => walking;
@@ -63,7 +65,7 @@ public class WanderMob : MonoBehaviour
     {
         if (rb != null) rb.linearVelocity = Vector2.zero;
         walking = fleeing = false;
-        if (visual != null) { visual.localPosition = Vector3.zero; visual.localScale = Vector3.one; }
+        if (visual != null) { visual.localPosition = Vector3.zero; visual.localScale = new Vector3(visualScale, visualScale, 1f); }
         if (look != null) look.color = Color.white;
     }
 
@@ -134,7 +136,7 @@ public class WanderMob : MonoBehaviour
             if (tired > 0f) squash = 0.92f + Mathf.Sin(Time.time * 6f) * 0.025f;
             float shiver = stun > 0f ? Mathf.Sin(Time.time * 80f) * 0.04f : 0f;
             visual.localPosition = new Vector3(shiver, h, 0f);
-            visual.localScale = new Vector3(2f - squash, squash, 1f);
+            visual.localScale = new Vector3((2f - squash) * visualScale, squash * visualScale, 1f);
         }
         if (look != null)
         {

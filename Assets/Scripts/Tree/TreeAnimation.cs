@@ -80,7 +80,7 @@ public class TreeAnimation : MonoBehaviour
         {
             fps = dead ? deathFps : hitFps;
         }
-        else if (mob != null && mob.IsWalking)
+        else if (mob != null && mob.IsWalking && run != null && run.Length > 0)   // 걷는 그림이 없으면 대기 그림으로 (통통 튀는 건 WanderMob)
         {
             Loop(run);
             fps = mob.IsFleeing ? fleeFps : walkFps;
