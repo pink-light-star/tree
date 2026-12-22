@@ -45,7 +45,7 @@ public static class GameUISetup
     static readonly (string name, string icon, int price, int weapon)[] ShopItems =
     {
         ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 25, 3),
-        ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", 200, 2),
+        ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", 145, 2),
     };
 
     // 무기 목록. 몸 그림(body)은 Assets/Art/Character/Frames/<body>_N.png 이고 무기 그림과 프레임이 1:1 로 짝
@@ -62,14 +62,14 @@ public static class GameUISetup
         public Vector2 carry, sideAt, downAt, upAt;
         public Vector2[] hands;   // 들고만 있을 때 자루를 쥔 손 (carry 와 같은 기준)
         public bool buy;          // 상점에서 사야 하는 무기
-        public float slow;        // 들면 느려지는 정도 (0.25 = 25%)
+        public int uses;          // 내구도: 나무 몇 그루까지 (0 = 안 부서짐)
     }
     static readonly WeaponDef[] Weapons =
     {
         new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, left = true, hit = 5, carry = new Vector2(0.19f, -0.22f), bladeOut = true,
             hands = new[] { new Vector2(0.19f, -0.125f), new Vector2(0.34f, 0.03f) },
             fx = SlashPath, fxLeft = true, fxHit = 2, sideAt = new Vector2(0.25f, -0.34f) },
-        new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", body = "chainsaw", loop = true, tier = 3, left = true, buy = true, slow = 0.25f,
+        new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", body = "chainsaw", loop = true, tier = 3, left = true, buy = true, uses = 13,
             hands = new[] { new Vector2(-0.31f, -0.09f) },
             fx = "Assets/Art/Effects/chainsaw_grind_fx.aseprite", fxSide = "Grind_Left", fxDown = "Grind_Down", fxUp = "Grind_Up", fxLeft = true,
             sideAt = new Vector2(0.25f, 0.03f), downAt = new Vector2(0.19f, -1f), upAt = new Vector2(0.19f, 0.38f) },
@@ -172,7 +172,7 @@ public static class GameUISetup
 
         var ctrl = go.AddComponent<GameUIController>();
         foreach (var w in Weapons)
-            ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier, moveSpeed = 1f - w.slow,
+            ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier, durability = w.uses,
                 body = TeamArtSetup.LoadCharacterFrames(w.body),
                 facesLeft = w.left, carryOffset = w.carry, carryBladeOut = w.bladeOut, carryHands = w.hands, mustBuy = w.buy, impactFrame = w.hit,
                 effect = LoadAnim(w.fx, w.fxSide),

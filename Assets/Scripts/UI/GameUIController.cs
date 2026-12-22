@@ -24,6 +24,8 @@ public class WeaponEntry
     [Min(1)] public int tier = 1;
     [Tooltip("들고 있을 때 걷기·달리기 속도 배율. 1 = 그대로, 0.75 = 25% 느려짐 (무거운 무기)")]
     [Range(0.1f, 2f)] public float moveSpeed = 1f;
+    [Tooltip("내구도: 나무를 한 그루 쓰러뜨릴 때마다 1 줄고, 0 이 되면 부서져 없어짐. 0 으로 두면 안 부서지는 무기")]
+    [Min(0)] public int durability = 0;
     [Tooltip("이 무기로 공격할 때 몸 그림. 무기 그림과 프레임을 1:1 로 같이 넘김 (비우면 평소 그림)")]
     public Sprite[] body;
     [Tooltip("무기 그림이 왼쪽으로 내려찍게 그려졌으면 켜기 (오른쪽을 볼 때 뒤집음)")]
@@ -143,6 +145,8 @@ public class GameUIController : MonoBehaviour
     public event System.Action SwingLanded;
     // 무기를 휘두르기 시작할 때 (휙 소리용, 전기톱은 안 냄)
     public event System.Action SwingStarted;
+    // 무기 내구도가 다 떨어져 부서졌을 때 (무기 번호)
+    public event System.Action<int> WeaponBroke;
 
     public int TreeCount { get; private set; }
     public int Coins { get; private set; }
@@ -277,6 +281,7 @@ public class GameUIController : MonoBehaviour
 
     int[] slots;
     bool[] owned;           // 갖고 있는 무기
+    int[] durabilityLeft;   // 무기마다 남은 내구도
     int equipped = -1;
     int weaponFrameIndex;
     float weaponTimer;
@@ -415,6 +420,8 @@ public class GameUIController : MonoBehaviour
     void FillStartWeapons()
     {
         owned = new bool[weapons.Count];
+        durabilityLeft = new int[weapons.Count];
+        for (int w = 0; w < weapons.Count; w++) durabilityLeft[w] = weapons[w].durability;
         for (int s = 0; s < slots.Length; s++) slots[s] = -1;
         int next = 0;
         for (int w = 0; w < weapons.Count; w++)
@@ -435,9 +442,32 @@ public class GameUIController : MonoBehaviour
         int empty = System.Array.IndexOf(slots, -1);
         if (empty < 0) return false;
         owned[w] = true;
+        durabilityLeft[w] = weapons[w].durability;   // 새로 사면 다시 가득
         slots[empty] = w;
         Refresh();
         return true;
+    }
+
+    // 남은 내구도 (안 부서지는 무기는 0)
+    public int DurabilityLeft(int w) => durabilityLeft != null && w >= 0 && w < durabilityLeft.Length ? durabilityLeft[w] : 0;
+
+    // 든 무기의 내구도를 1 줄이기 (나무를 쓰러뜨렸을 때). 0 이 되면 부서져서 없어지고, 상점에서 다시 살 수 있음
+    public void WearWeapon()
+    {
+        if (!bound || equipped < 0 || weapons[equipped].durability <= 0) return;
+        int w = equipped;
+        durabilityLeft[w]--;
+        if (durabilityLeft[w] <= 0)
+        {
+            owned[w] = false;
+            equipped = -1;
+            swinging = false;
+            loopOn = false;
+            slashFrameIndex = -1;
+            fx = null;
+        }
+        Refresh();
+        if (equipped < 0 && WeaponBroke != null) WeaponBroke(w);
     }
 
     // ---- 휘두르기 ----
@@ -699,6 +729,7 @@ public class GameUIController : MonoBehaviour
     void SetIcon(Image icon, int w)
     {
         if (icon == null) return;
+        ShowDurability(icon, w);
         if (w < 0)
         {
             icon.enabled = false;
@@ -710,6 +741,40 @@ public class GameUIController : MonoBehaviour
         icon.enabled = true;
         icon.sprite = s;
         icon.rectTransform.sizeDelta = new Vector2(s.rect.width * scale, s.rect.height * scale);
+    }
+
+    // 칸 오른쪽 아래에 남은 내구도 숫자 (내구도가 있는 무기만)
+    void ShowDurability(Image icon, int w)
+    {
+        Transform slot = icon.transform.parent;
+        Transform found = slot.Find("Durability");
+        bool show = w >= 0 && weapons[w].durability > 0;
+        if (found == null)
+        {
+            if (!show) return;
+            GameObject go = new GameObject("Durability", typeof(RectTransform));
+            go.transform.SetParent(slot, false);
+            RectTransform rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+            rt.anchoredPosition = new Vector2(-7f, 4f);
+            rt.sizeDelta = new Vector2(50f, 26f);
+            Text made = go.AddComponent<Text>();
+            made.font = coinLabel.font;
+            made.fontSize = 20;
+            made.alignment = TextAnchor.LowerRight;
+            made.horizontalOverflow = HorizontalWrapMode.Overflow;   // 글꼴 줄 높이가 커도 잘리지 않게
+            made.verticalOverflow = VerticalWrapMode.Overflow;
+            made.raycastTarget = false;
+            Outline line = go.AddComponent<Outline>();
+            line.effectColor = new Color(0.25f, 0.12f, 0.05f);
+            line.effectDistance = new Vector2(2f, -2f);
+            found = go.transform;
+        }
+        found.gameObject.SetActive(show);
+        if (!show) return;
+        Text label = found.GetComponent<Text>();
+        label.text = durabilityLeft[w].ToString();
+        label.color = durabilityLeft[w] <= 3 ? new Color(1f, 0.45f, 0.35f) : Color.white;   // 곧 부서지면 빨갛게
     }
 
     // 글꼴이 비었거나 유니티 기본 글꼴(한글 없음)인 글자만 컴퓨터에 깔린 한글 글꼴로 바꾼다

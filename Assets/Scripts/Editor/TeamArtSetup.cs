@@ -283,7 +283,11 @@ public static class TeamArtSetup
             if (stump != null) tree.stump.sprite = stump;
             tree.stump.transform.localPosition = Vector3.zero;
             tree.tier = n;
-            if (tree.data != null) tree.hitsToFell = tree.data.hitsToFell;
+            if (tree.data != null)
+            {
+                tree.hitsToFell = tree.data.hitsToFell;
+                tree.coins = tree.data.coins;
+            }
             tree.tipOver = false;      // 쓰러지는 그림이 따로 있음
             tree.fallSeconds = 0.6f;
             EditorUtility.SetDirty(tree);

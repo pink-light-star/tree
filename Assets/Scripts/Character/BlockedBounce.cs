@@ -34,6 +34,12 @@ public class BlockedBounce : MonoBehaviour
         bang.enabled = false;
     }
 
+    private void Start() { if (player.ui != null) player.ui.WeaponBroke += OnBroke; }
+    private void OnDestroy() { if (player != null && player.ui != null) player.ui.WeaponBroke -= OnBroke; }
+
+    // 무기가 부서질 때도 손 앞에서 쾅
+    private void OnBroke(int weapon) { Bang((Vector2)player.transform.position + player.Facing * 0.5f); }
+
     private void OnEnable() { FarmTree.AnyStrike += OnStrike; }
     private void OnDisable() { FarmTree.AnyStrike -= OnStrike; }
 
@@ -43,7 +49,11 @@ public class BlockedBounce : MonoBehaviour
         if (player.ui != null) player.ui.StopLoop();   // 전기톱은 튕기면 꺼짐
         player.Knock(-player.Facing, distance, seconds);
 
-        Vector2 spot = Vector2.Lerp(player.transform.position, tree.transform.position, between);
+        Bang(Vector2.Lerp(player.transform.position, tree.transform.position, between));
+    }
+
+    private void Bang(Vector2 spot)
+    {
         bang.transform.position = spot + new Vector2(0f, height);
         timer = 0f;
         ShowFrame();

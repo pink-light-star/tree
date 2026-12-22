@@ -113,6 +113,7 @@ public class GameSounds : MonoBehaviour
         if (ui != null)
         {
             ui.SwingStarted -= OnSwing;
+            ui.WeaponBroke -= OnWeaponBroke;
             if (ui.shop != null) ui.shop.Bought -= OnBought;
         }
         Application.wantsToQuit -= OnWantsToQuit;
@@ -125,6 +126,7 @@ public class GameSounds : MonoBehaviour
         if (ui != null)
         {
             ui.SwingStarted += OnSwing;
+            ui.WeaponBroke += OnWeaponBroke;
             if (ui.shop != null) ui.shop.Bought += OnBought;
         }
         if (bgm != null)
@@ -203,6 +205,9 @@ public class GameSounds : MonoBehaviour
         lastInventory = inv; lastSettings = set; lastShop = shop; lastSkills = skills;
         lastEquipped = eq; lastTrees = trees;
     }
+
+    // 무기가 부서질 때: 돌 때린 소리를 낮게
+    void OnWeaponBroke(int weapon) { Play(treeHitBlock, 1f, 0.6f); }
 
     void OnTreeStrike(FarmTree tree, FarmTree.StrikeResult result, bool oneShot)
     {

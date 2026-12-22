@@ -578,6 +578,7 @@ public class TopDownPlayer : MonoBehaviour
             {
                 ui.AddTrees(1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.TreeGain))));
                 ui.EarnCoins(tree.coins);   // 코인 획득 스킬이 붙음
+                ui.WearWeapon();            // 내구도가 있는 무기(전기톱)는 1 줄어듦
             }
         }
         else if (target is WanderMob mob)
