@@ -32,6 +32,8 @@ public class SkillData : ScriptableObject
     public int cost = 30;
     [Tooltip("레벨이 오를 때마다 값에 곱함 (1.6 = 60% 비싸짐)")]
     public float costGrowth = 1.6f;
+    [Tooltip("레벨마다 값을 직접 적기 (예: 50, 100, 150). 비워 두면 위의 Cost 와 Cost Growth 로 계산")]
+    public int[] costPerLevel;
 
     [Header("먼저 배워야 하는 스킬 (없으면 비워 두기)")]
     public SkillData needSkill;
@@ -47,6 +49,7 @@ public class SkillData : ScriptableObject
     // 지금 레벨에서 다음 레벨로 올리는 값
     public int GetCost(int level)
     {
+        if (costPerLevel != null && costPerLevel.Length > 0) return costPerLevel[Mathf.Clamp(level, 0, costPerLevel.Length - 1)];
         return Mathf.RoundToInt(cost * Mathf.Pow(costGrowth, level));
     }
 

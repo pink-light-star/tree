@@ -18,6 +18,7 @@
   - `Icons`: 0번 = 안 배움, 1번 = 1레벨 ... 그림
   - `Need Skill` / `Need Level`: 먼저 배워야 하는 스킬 (없으면 비워 두기)
   - `Stat` / `Value Per Level`: 무엇을 얼마나 올리는지
+  - `Cost Per Level`: 레벨마다 값을 직접 적기 (비우면 `Cost`에 `Cost Growth`를 곱해 가요)
   - `Weapon Index`: 이 무기를 들었을 때만 (-1 = 모든 무기)
 
 ## 칸 옮기기, 새 스킬 넣기

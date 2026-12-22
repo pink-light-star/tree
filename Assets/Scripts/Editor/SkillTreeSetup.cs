@@ -22,6 +22,7 @@ public static class SkillTreeSetup
         public float value, growth;
         public int maxLevel, cost, weapon, needLevel;
         public bool trees;
+        public int[] costs;   // 레벨마다 값을 직접 적을 때
         public Vector2 pos;
     }
 
@@ -32,7 +33,7 @@ public static class SkillTreeSetup
         new Default { file = "무기_손목힘", name = "손목 힘", desc = "무기를 15% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 15, maxLevel = 3, cost = 15, growth = 2f, weapon = -1, icon = "muscle", need = "무기_날갈기", needLevel = 1, pos = new Vector2(-620, 200) },
         new Default { file = "무기_넓게베기", name = "넓게 베기", desc = "공격 범위가 20% 넓어져요.", stat = SkillStat.HitRange, value = 20, maxLevel = 2, cost = 25, growth = 2f, weapon = -1, icon = "range", need = "무기_손목힘", needLevel = 1, pos = new Vector2(-670, 340) },
         new Default { file = "무기_큰도끼숙련", name = "큰 도끼 숙련", desc = "큰 도끼를 10% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 10, maxLevel = 3, cost = 15, growth = 2f, weapon = 2, icon = "greataxe", need = "무기_날갈기", needLevel = 1, pos = new Vector2(-430, 265) },
-        new Default { file = "무기_효율적운영", name = "효율적 운영", desc = "전기톱을 아껴 써서 나무 3그루를 더 벨 수 있어요.", stat = SkillStat.Durability, value = 3, maxLevel = 3, cost = 20, growth = 2f, weapon = 1, icon = "chainsaw", need = "무기_큰도끼숙련", needLevel = 1, pos = new Vector2(-370, 400) },
+        new Default { file = "무기_효율적운영", name = "효율적 운영", desc = "전기톱을 아껴 써서 나무 3그루를 더 벨 수 있어요.", stat = SkillStat.Durability, value = 3, maxLevel = 3, cost = 50, growth = 2f, costs = new[] { 50, 100, 150 }, weapon = 1, icon = "chainsaw", need = "무기_큰도끼숙련", needLevel = 1, pos = new Vector2(-370, 400) },
         // 능력치
         new Default { file = "능력치_튼튼한다리", name = "튼튼한 다리", desc = "걷기 속도가 10% 빨라져요.", stat = SkillStat.WalkSpeed, value = 10, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "leg", pos = new Vector2(0, 150) },
         new Default { file = "능력치_달리기연습", name = "달리기 연습", desc = "달리기 속도가 10% 빨라져요.", stat = SkillStat.RunSpeed, value = 10, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "run", need = "능력치_튼튼한다리", needLevel = 1, pos = new Vector2(-100, 300) },
@@ -66,6 +67,7 @@ public static class SkillTreeSetup
             s.maxLevel = d.maxLevel;
             s.cost = d.cost;
             s.costGrowth = d.growth;
+            s.costPerLevel = d.costs;
             s.payWithTrees = d.trees;
             s.weaponIndex = d.weapon;
             s.icons = LoadIcons(d.icon);
