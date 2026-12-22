@@ -128,8 +128,7 @@ public class SkillTreeUI : MonoBehaviour
         foreach (SkillBranch branch in branches)
         {
             SkillSlot target = branch.To != null ? branch.To.GetComponent<SkillSlot>() : null;
-            if (target != null && !tree.IsUnlocked(target.Skill)) branch.SetColor(lockedColor);
-            else branch.SetColor(Color.white);
+            branch.Locked = target != null && !tree.IsUnlocked(target.Skill);
         }
 
         RefreshInfo();

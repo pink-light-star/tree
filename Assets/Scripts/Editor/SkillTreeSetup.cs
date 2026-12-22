@@ -29,24 +29,24 @@ public static class SkillTreeSetup
     static readonly List<Default> Defaults = new List<Default>
     {
         // 무기
-        new Default { file = "무기_날갈기", name = "날 갈기", desc = "나무가 1방 덜 맞고도 쓰러져요.", stat = SkillStat.AttackPower, value = 1, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "axe", pos = new Vector2(-470, 90) },
-        new Default { file = "무기_손목힘", name = "손목 힘", desc = "무기를 15% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 15, maxLevel = 3, cost = 15, growth = 2f, weapon = -1, icon = "muscle", need = "무기_날갈기", needLevel = 1, pos = new Vector2(-620, 200) },
-        new Default { file = "무기_넓게베기", name = "넓게 베기", desc = "공격 범위가 20% 넓어져요.", stat = SkillStat.HitRange, value = 20, maxLevel = 2, cost = 25, growth = 2f, weapon = -1, icon = "range", need = "무기_손목힘", needLevel = 1, pos = new Vector2(-670, 340) },
-        new Default { file = "무기_큰도끼숙련", name = "큰 도끼 숙련", desc = "큰 도끼를 10% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 10, maxLevel = 3, cost = 15, growth = 2f, weapon = 2, icon = "greataxe", need = "무기_날갈기", needLevel = 1, pos = new Vector2(-430, 265) },
-        new Default { file = "무기_효율적운영", name = "효율적 운영", desc = "전기톱을 아껴 써서 나무 3그루를 더 벨 수 있어요.", stat = SkillStat.Durability, value = 3, maxLevel = 3, cost = 50, growth = 2f, costs = new[] { 50, 100, 150 }, weapon = 1, icon = "chainsaw", need = "무기_큰도끼숙련", needLevel = 1, pos = new Vector2(-370, 400) },
+        new Default { file = "무기_날갈기", name = "날 갈기", desc = "나무가 1방 덜 맞고도 쓰러져요.", stat = SkillStat.AttackPower, value = 1, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "axe", pos = new Vector2(-440, 95) },
+        new Default { file = "무기_손목힘", name = "손목 힘", desc = "무기를 15% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 15, maxLevel = 3, cost = 15, growth = 2f, weapon = -1, icon = "muscle", need = "무기_날갈기", needLevel = 1, pos = new Vector2(-595, 180) },
+        new Default { file = "무기_넓게베기", name = "넓게 베기", desc = "공격 범위가 20% 넓어져요.", stat = SkillStat.HitRange, value = 20, maxLevel = 2, cost = 25, growth = 2f, weapon = -1, icon = "range", need = "무기_손목힘", needLevel = 1, pos = new Vector2(-680, 315) },
+        new Default { file = "무기_큰도끼숙련", name = "큰 도끼 숙련", desc = "큰 도끼를 10% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 10, maxLevel = 3, cost = 15, growth = 2f, weapon = 2, icon = "greataxe", need = "무기_날갈기", needLevel = 1, pos = new Vector2(-375, 245) },
+        new Default { file = "무기_효율적운영", name = "효율적 운영", desc = "전기톱을 아껴 써서 나무 3그루를 더 벨 수 있어요.", stat = SkillStat.Durability, value = 3, maxLevel = 3, cost = 50, growth = 2f, costs = new[] { 50, 100, 150 }, weapon = 1, icon = "chainsaw", need = "무기_큰도끼숙련", needLevel = 1, pos = new Vector2(-270, 375) },
         // 능력치
-        new Default { file = "능력치_튼튼한다리", name = "튼튼한 다리", desc = "걷기 속도가 10% 빨라져요.", stat = SkillStat.WalkSpeed, value = 10, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "leg", pos = new Vector2(0, 150) },
-        new Default { file = "능력치_달리기연습", name = "달리기 연습", desc = "달리기 속도가 10% 빨라져요.", stat = SkillStat.RunSpeed, value = 10, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "run", need = "능력치_튼튼한다리", needLevel = 1, pos = new Vector2(-100, 300) },
-        new Default { file = "능력치_나무꾼체력", name = "나무꾼 체력", desc = "무기를 10% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 10, maxLevel = 2, cost = 15, growth = 2f, trees = true, weapon = -1, icon = "muscle", need = "능력치_튼튼한다리", needLevel = 2, pos = new Vector2(100, 300) },
+        new Default { file = "능력치_튼튼한다리", name = "튼튼한 다리", desc = "걷기 속도가 10% 빨라져요.", stat = SkillStat.WalkSpeed, value = 10, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "leg", pos = new Vector2(-8, 150) },
+        new Default { file = "능력치_달리기연습", name = "달리기 연습", desc = "달리기 속도가 10% 빨라져요.", stat = SkillStat.RunSpeed, value = 10, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "run", need = "능력치_튼튼한다리", needLevel = 1, pos = new Vector2(-125, 295) },
+        new Default { file = "능력치_나무꾼체력", name = "나무꾼 체력", desc = "무기를 10% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 10, maxLevel = 2, cost = 15, growth = 2f, trees = true, weapon = -1, icon = "muscle", need = "능력치_튼튼한다리", needLevel = 2, pos = new Vector2(120, 310) },
         // 재화
-        new Default { file = "재화_나무꾼요령", name = "나무꾼 요령", desc = "나무를 쓰러뜨리면 1그루 더 얻어요.", stat = SkillStat.TreeGain, value = 1, maxLevel = 3, cost = 10, growth = 2f, trees = true, weapon = -1, icon = "logs", pos = new Vector2(375, 125) },
-        new Default { file = "재화_장사수완", name = "장사 수완", desc = "코인을 20% 더 벌어요.", stat = SkillStat.CoinGain, value = 20, maxLevel = 3, cost = 15, growth = 2f, weapon = -1, icon = "coin", pos = new Vector2(565, 55) },
-        new Default { file = "재화_단골손님", name = "단골 손님", desc = "상점 물건이 5% 싸져요.", stat = SkillStat.ShopDiscount, value = 5, maxLevel = 4, cost = 5, growth = 2f, weapon = -1, icon = "tag", need = "재화_장사수완", needLevel = 1, pos = new Vector2(615, 200) },
+        new Default { file = "재화_나무꾼요령", name = "나무꾼 요령", desc = "나무를 쓰러뜨리면 1그루 더 얻어요.", stat = SkillStat.TreeGain, value = 1, maxLevel = 3, cost = 10, growth = 2f, trees = true, weapon = -1, icon = "logs", pos = new Vector2(330, 165) },
+        new Default { file = "재화_장사수완", name = "장사 수완", desc = "코인을 20% 더 벌어요.", stat = SkillStat.CoinGain, value = 20, maxLevel = 3, cost = 15, growth = 2f, weapon = -1, icon = "coin", pos = new Vector2(500, 75) },
+        new Default { file = "재화_단골손님", name = "단골 손님", desc = "상점 물건이 5% 싸져요.", stat = SkillStat.ShopDiscount, value = 5, maxLevel = 4, cost = 5, growth = 2f, weapon = -1, icon = "tag", need = "재화_장사수완", needLevel = 1, pos = new Vector2(620, 210) },
     };
 
     // 갈래: 아이콘, 위치, 그 갈래에서 바로 뻗는 기술
     static readonly string[] GroupIcons = { "axe_0", "muscle_0", "coin_0" };
-    static readonly Vector2[] GroupPos = { new Vector2(-420, -50), new Vector2(0, 0), new Vector2(420, -50) };
+    static readonly Vector2[] GroupPos = { new Vector2(-300, -20), new Vector2(12, 10), new Vector2(310, -5) };
     static readonly string[] GroupPrefix = { "무기_", "능력치_", "재화_" };
 
     [MenuItem("Tree/Create Default Skills (기본 기술 만들기)")]
@@ -119,8 +119,6 @@ public static class SkillTreeSetup
         Font font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/CookieRun-Regular.otf");
         Font bold = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/CookieRun-Bold.otf");
         Sprite box = AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skill_box.png");
-        Sprite branch = AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skill_branch.png");
-        Sprite trunk = AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skill_trunk.png");
 
         SkillTree tree = ctrl.gameObject.AddComponent<SkillTree>();
         SkillTreeUI ui = ctrl.gameObject.AddComponent<SkillTreeUI>();
@@ -145,10 +143,17 @@ public static class SkillTreeSetup
         // 나무: 이 안에서 칸과 가지가 같은 기준 (가운데 0,0)
         RectTransform treeArea = Box(panel, "Tree", Vector2.zero, new Vector2(1560, 980));
 
-        // 가지 먼저 (칸 밑에 깔리게)
-        RectTransform fork = Box(treeArea, "Fork", new Vector2(0, -130), Vector2.zero);
+        // 나무 그림 먼저 (칸 밑에 깔리게). 도트 3배라 크기는 3의 배수
+        RectTransform drawing = Box(treeArea, "Drawing", Vector2.zero, new Vector2(1560, 981));
+        drawing.gameObject.AddComponent<RawImage>().raycastTarget = false;
+        RectTransform fork = Box(treeArea, "Fork", new Vector2(0, -165), Vector2.zero);
+        RectTransform trunk = Box(treeArea, "Trunk", new Vector2(-4, -230), Vector2.zero);
+        SerializedObject d1 = new SerializedObject(drawing.gameObject.AddComponent<TechTreeDrawing>());
+        d1.FindProperty("fork").objectReferenceValue = fork;
+        d1.FindProperty("trunk").objectReferenceValue = trunk;
+        d1.ApplyModifiedPropertiesWithoutUndo();
+
         Dictionary<string, RectTransform> spots = new Dictionary<string, RectTransform>();
-        List<SkillBranch> branchList = new List<SkillBranch>();
         RectTransform[] groups = new RectTransform[GroupIcons.Length];
         for (int g = 0; g < GroupIcons.Length; g++)
             groups[g] = Box(treeArea, "Group_" + GroupPrefix[g].TrimEnd('_'), GroupPos[g], new Vector2(80, 80));
@@ -156,18 +161,12 @@ public static class SkillTreeSetup
             spots[d.file] = Box(treeArea, "Skill_" + d.file, d.pos, new Vector2(96, 96));
 
         for (int g = 0; g < groups.Length; g++)
-            AddBranch(treeArea, branch, fork, groups[g], 3);
+            AddBranch(treeArea, fork, groups[g]);
         foreach (Default d in Defaults)
         {
             RectTransform from = !string.IsNullOrEmpty(d.need) ? spots[d.need] : groups[GroupIndex(d.file)];
-            AddBranch(treeArea, branch, from, spots[d.file], 2);
+            AddBranch(treeArea, from, spots[d.file]);
         }
-
-        // 밑동
-        RectTransform trunkRect = Box(treeArea, "Trunk", new Vector2(0, -190), new Vector2(60, 120));
-        Image trunkImage = trunkRect.gameObject.AddComponent<Image>();
-        trunkImage.sprite = trunk;
-        trunkImage.raycastTarget = false;
 
         // 갈래 아이콘 (가지 위에 그리게 맨 뒤로)
         for (int g = 0; g < groups.Length; g++)
@@ -271,25 +270,15 @@ public static class SkillTreeSetup
         return 0;
     }
 
-    static void AddBranch(RectTransform parent, Sprite sprite, RectTransform from, RectTransform to, int scale)
+    // 가지 하나 (그림은 TechTreeDrawing 이 그림)
+    static void AddBranch(RectTransform parent, RectTransform from, RectTransform to)
     {
-        RectTransform rt = Box(parent, "Branch_" + to.name, from.anchoredPosition, new Vector2(10, 27 * scale));
-        rt.pivot = new Vector2(0f, 1f - 12.5f / 27f);   // 그림의 굵은 줄기(위에서 11~14px)가 선 위에
-        Image img = rt.gameObject.AddComponent<Image>();
-        img.sprite = sprite;
-        img.raycastTarget = false;
+        RectTransform rt = Box(parent, "Branch_" + to.name, Vector2.zero, Vector2.zero);
         SkillBranch b = rt.gameObject.AddComponent<SkillBranch>();
         SerializedObject so = new SerializedObject(b);
         so.FindProperty("from").objectReferenceValue = from;
         so.FindProperty("to").objectReferenceValue = to;
         so.ApplyModifiedPropertiesWithoutUndo();
-
-        // 편집기 Update 를 기다리지 않고 지금 모양 잡기
-        Vector2 dir = to.anchoredPosition - from.anchoredPosition;
-        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-        rt.sizeDelta = new Vector2(dir.magnitude, rt.sizeDelta.y);
-        rt.localEulerAngles = new Vector3(0, 0, angle);
-        if (angle > 90f || angle < -90f) rt.localScale = new Vector3(1, -1, 1);
     }
 
     // ---- 부품 ----
