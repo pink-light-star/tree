@@ -32,7 +32,7 @@
 
 ## 처음 만들기 (한 번만)
 
-- 메뉴 Tree > Create Default Skills: 기본 스킬 10개를 만들어요(이미 있으면 그대로 둬요).
+- 메뉴 Tree > Create Default Skills: 기본 스킬 11개를 만들어요(이미 있으면 그대로 둬요).
 - 메뉴 Tree > Build Legacy UI: GameUI를 다시 만들면서 스킬 트리 창도 같이 만들어요.
   - **주의**: 다시 누르면 씬에서 옮긴 칸 위치가 처음대로 돌아가요.
 

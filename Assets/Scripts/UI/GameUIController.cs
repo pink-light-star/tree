@@ -281,7 +281,7 @@ public class GameUIController : MonoBehaviour
 
     int[] slots;
     bool[] owned;           // 갖고 있는 무기
-    int[] durabilityLeft;   // 무기마다 남은 내구도
+    int[] wear;             // 무기마다 닳은 정도 (남은 내구도 = 최대 - 닳은 정도)
     int equipped = -1;
     int weaponFrameIndex;
     float weaponTimer;
@@ -420,8 +420,7 @@ public class GameUIController : MonoBehaviour
     void FillStartWeapons()
     {
         owned = new bool[weapons.Count];
-        durabilityLeft = new int[weapons.Count];
-        for (int w = 0; w < weapons.Count; w++) durabilityLeft[w] = weapons[w].durability;
+        wear = new int[weapons.Count];
         for (int s = 0; s < slots.Length; s++) slots[s] = -1;
         int next = 0;
         for (int w = 0; w < weapons.Count; w++)
@@ -442,22 +441,32 @@ public class GameUIController : MonoBehaviour
         int empty = System.Array.IndexOf(slots, -1);
         if (empty < 0) return false;
         owned[w] = true;
-        durabilityLeft[w] = weapons[w].durability;   // 새로 사면 다시 가득
+        wear[w] = 0;   // 새로 사면 다시 가득
         slots[empty] = w;
         Refresh();
         return true;
     }
 
     // 남은 내구도 (안 부서지는 무기는 0)
-    public int DurabilityLeft(int w) => durabilityLeft != null && w >= 0 && w < durabilityLeft.Length ? durabilityLeft[w] : 0;
+    public int DurabilityLeft(int w) => wear != null && w >= 0 && w < wear.Length ? Mathf.Max(0, MaxDurability(w) - wear[w]) : 0;
+
+    // 최대 내구도: 무기에 적힌 값 + 내구도 스킬. 들고 있는 중에 스킬을 배워도 바로 늘어남
+    public int MaxDurability(int w)
+    {
+        if (w < 0 || w >= weapons.Count || weapons[w].durability <= 0) return 0;
+        return weapons[w].durability + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.Durability, w)));
+    }
+
+    // 칸의 무기 그림과 내구도 숫자 다시 그리기 (스킬을 배웠을 때)
+    public void RefreshWeapons() { if (bound) Refresh(); }
 
     // 든 무기의 내구도를 1 줄이기 (나무를 쓰러뜨렸을 때). 0 이 되면 부서져서 없어지고, 상점에서 다시 살 수 있음
     public void WearWeapon()
     {
         if (!bound || equipped < 0 || weapons[equipped].durability <= 0) return;
         int w = equipped;
-        durabilityLeft[w]--;
-        if (durabilityLeft[w] <= 0)
+        wear[w]++;
+        if (DurabilityLeft(w) <= 0)
         {
             owned[w] = false;
             equipped = -1;
@@ -776,8 +785,9 @@ public class GameUIController : MonoBehaviour
         found.gameObject.SetActive(show);
         if (!show) return;
         Text label = found.GetComponent<Text>();
-        label.text = durabilityLeft[w].ToString();
-        label.color = durabilityLeft[w] <= 3 ? new Color(1f, 0.45f, 0.35f) : Color.white;   // 곧 부서지면 빨갛게
+        int left = DurabilityLeft(w);
+        label.text = left.ToString();
+        label.color = left <= 3 ? new Color(1f, 0.45f, 0.35f) : Color.white;   // 곧 부서지면 빨갛게
     }
 
     // 글꼴이 비었거나 유니티 기본 글꼴(한글 없음)인 글자만 컴퓨터에 깔린 한글 글꼴로 바꾼다

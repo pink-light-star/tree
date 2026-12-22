@@ -174,13 +174,14 @@ public class SkillTreeUI : MonoBehaviour
             case SkillStat.TreeGain: return "나무 추가 획득";
             case SkillStat.CoinGain: return "코인 획득";
             case SkillStat.ShopDiscount: return "상점 할인";
+            case SkillStat.Durability: return "내구도";
         }
         return "";
     }
 
     private string Unit(SkillStat stat)
     {
-        if (stat == SkillStat.AttackPower || stat == SkillStat.TreeGain) return "";
+        if (stat == SkillStat.AttackPower || stat == SkillStat.TreeGain || stat == SkillStat.Durability) return "";
         return "%";
     }
 }

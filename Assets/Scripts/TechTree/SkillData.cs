@@ -11,6 +11,7 @@ public enum SkillStat
     [InspectorName("나무 추가 획득 (그루당)")] TreeGain,
     [InspectorName("코인 획득 %")] CoinGain,
     [InspectorName("상점 할인 %")] ShopDiscount,
+    [InspectorName("무기 내구도 (나무 몇 그루 더)")] Durability,   // 새 효과는 항상 맨 뒤에 (순서가 바뀌면 만든 스킬이 꼬임)
 }
 
 // 스킬 하나. Project 창에서 우클릭 > Create > 통나무즈 > 스킬 로 만들고 Inspector 에서 고친다.
