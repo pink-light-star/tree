@@ -548,8 +548,8 @@ public class TopDownPlayer : MonoBehaviour
         }
         if (target is FarmTree tree)
         {
-            // 공격력 스킬: 한 번 휘두를 때 여러 번 맞음. 무기 단계가 나무 단계보다 낮으면 튕김
-            int power = 1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, ui.Equipped)));
+            // 공격력 스킬: 1 마다 1방씩 덜 때려도 쓰러짐. 무기 단계가 나무 단계보다 낮으면 튕김
+            int power = Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, ui.Equipped)));
             bool felled = tree.Strike(Facing, power, ui.EquippedTier) == FarmTree.StrikeResult.Felled;
             // 나무 추가 획득 스킬
             if (felled)

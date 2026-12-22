@@ -7,7 +7,7 @@
 | 파일 | 하는 일 |
 |---|---|
 | `SkillData.cs` | 스킬 하나 (이름, 설명, 아이콘, 값, 효과). Create > 통나무즈 > 스킬 로 만들어요. |
-| `SkillTree.cs` | 스킬 레벨 저장, 배우기, 효과 합계. 다른 코드는 `SkillTree.Bonus(...)` / `SkillTree.Multiplier(...)`로 읽어요. |
+| `SkillTree.cs` | 스킬 레벨(시작할 때마다 0부터, `keepLevels`를 켜면 저장), 배우기, 효과 합계. 다른 코드는 `SkillTree.Bonus(...)` / `SkillTree.Multiplier(...)`로 읽어요. |
 | `SkillTreeUI.cs` | 창 열고 닫기(K, Esc, X), 칸 고르기, 아래 설명 상자, [배우기] 버튼. |
 | `SkillSlot.cs` | 창의 칸 하나. 레벨에 맞는 아이콘과 색(잠김 = 어둡게, 최고 레벨 = 노랗게)을 보여 줘요. |
 | `SkillBranch.cs` | 두 칸을 잇는 나뭇가지. 칸을 옮기면 가지가 따라와요(편집 중에도). |

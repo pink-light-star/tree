@@ -16,8 +16,8 @@ public class TreeData : ScriptableObject
     [Header("베기")]
     [Tooltip("나무 단계. 이보다 낮은 단계 무기로는 데미지가 안 들어감")]
     [Min(1)] public int tier = 1;
-    [Tooltip("이만큼 맞으면 쓰러짐")]
-    [Min(1)] public int hitsToFell = 3;
+    [Tooltip("같은 단계 무기로 몇 방에 쓰러지는지. 무기가 한 단계 높을 때마다 1방씩 줄어듦")]
+    [Min(1)] public int hitsToFell = 4;
     [Tooltip("쓰러진 뒤 다시 자라기까지 걸리는 시간(초)")]
     [Min(0f)] public float regrowSeconds = 20f;
 
