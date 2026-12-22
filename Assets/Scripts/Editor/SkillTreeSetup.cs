@@ -3,9 +3,9 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 스킬 트리 처음 만들기 (한 번만 쓰면 됨)
+// 테크 트리 처음 만들기 (한 번만 쓰면 됨)
 //   1. 메뉴 Tree > Create Default Skills : Assets/Data/Skills 에 기본 스킬 10개를 만든다 (이미 있으면 그대로 둠).
-//   2. 메뉴 Tree > Build Legacy UI 를 누르면 GameUI 안에 스킬 트리 창(SkillTreeWindow)이 같이 만들어진다.
+//   2. 메뉴 Tree > Build Legacy UI 를 누르면 GameUI 안에 테크 트리 창(SkillTreeWindow)이 같이 만들어진다.
 // 그다음부터는 스킬 파일은 Inspector 에서, 칸 위치는 씬에서 고친다.
 // (Build Legacy UI 를 다시 누르면 씬에서 옮긴 칸 위치는 처음대로 돌아가요)
 public static class SkillTreeSetup
@@ -134,7 +134,7 @@ public static class SkillTreeSetup
         RectTransform panel = Box(window, "Panel", Vector2.zero, new Vector2(1560, 980));
         Sliced(panel, box, 3);
 
-        Text title = Label(panel, "Title", "스킬 트리", bold, 44, TextAnchor.UpperLeft, new Vector2(-530, 420), new Vector2(400, 60));
+        Text title = Label(panel, "Title", "테크 트리", bold, 44, TextAnchor.UpperLeft, new Vector2(-530, 420), new Vector2(400, 60));
         Text money = Label(panel, "Money", "", font, 30, TextAnchor.UpperRight, new Vector2(330, 420), new Vector2(600, 50));
 
         RectTransform close = Box(panel, "CloseButton", new Vector2(702, 425), new Vector2(56, 56));
@@ -235,7 +235,7 @@ public static class SkillTreeSetup
         window.gameObject.SetActive(false);   // 씬 편집할 때 가리지 않게 (Hierarchy 에서 체크하면 보임)
     }
 
-    // 오른쪽 위 HUD 의 설정 버튼 왼쪽에 스킬 트리 버튼 (아래에 작게 K)
+    // 오른쪽 위 HUD 의 설정 버튼 왼쪽에 테크 트리 버튼 (아래에 작게 K)
     static Button BuildHudButton(Transform root, Font font)
     {
         Transform hud = root.Find("HUD");

@@ -141,8 +141,8 @@ public static class GameUISetup
         {
             ui.spaceToSwing = old.spaceToSwing;
             ui.hintText = old.hintText;
-            if (!string.IsNullOrEmpty(ui.hintText) && !ui.hintText.Contains("스킬트리"))
-                ui.hintText = ui.hintText.Replace("Tab 인벤토리", "Tab 인벤토리   ·   K 스킬트리");
+            if (!string.IsNullOrEmpty(ui.hintText) && !ui.hintText.Contains("테크트리"))
+                ui.hintText = ui.hintText.Replace("Tab 인벤토리", "Tab 인벤토리   ·   K 테크트리");
             ui.startEquipped = old.startEquipped;
             ui.showHint = old.showHint;
             ui.showSettingsAtStart = true;   // 게임 씬에서만 (실험 씬은 안 띄움)
@@ -194,7 +194,7 @@ public static class GameUISetup
         BuildInventory(root, ctrl);
         BuildSettings(root, ctrl);
         BuildShop(root, ctrl);
-        SkillTreeSetup.Build(root, ctrl);   // 스킬 트리 창 (K)
+        SkillTreeSetup.Build(root, ctrl);   // 테크 트리 창 (K)
         BuildConfirm(root, ctrl);
         // 창은 숨긴 채로 둠 (씬 편집할 때 화면을 가리지 않게). Hierarchy 에서 체크하면 보임.
         ctrl.inventoryWindow.SetActive(false);
@@ -226,7 +226,7 @@ public static class GameUISetup
     static void BuildHint(Transform root, GameUIController ctrl)
     {
         var hint = Box(root, "Hint", Vector2.zero, Vector2.zero, new Vector2(24, 112), new Vector2(1500, 30));
-        ctrl.hintLabel = AddText(hint, "WASD 이동   ·   1~8 무기 고르기   ·   Space 휘두르기   ·   Tab 인벤토리   ·   K 스킬트리   ·   Esc 설정", 18, TextAnchor.MiddleLeft);
+        ctrl.hintLabel = AddText(hint, "WASD 이동   ·   1~8 무기 고르기   ·   Space 휘두르기   ·   Tab 인벤토리   ·   K 테크트리   ·   Esc 설정", 18, TextAnchor.MiddleLeft);
         ctrl.hintLabel.color = new Color(1, 1, 1, 0.85f);
         ctrl.hintLabel.gameObject.SetActive(false);   // Show Hint 를 켜면 보임
     }
@@ -356,7 +356,7 @@ public static class GameUISetup
         ("클릭 / Space", "무기 휘두르기"),
         ("1 ~ 8", "무기 바꾸기"),
         ("Tab / I", "인벤토리"),
-        ("K", "스킬트리"),
+        ("K", "테크트리"),
         ("F", "상점 (상점 상인 앞에서)"),
         ("Esc", "설정 열기 · 창 닫기"),
     };

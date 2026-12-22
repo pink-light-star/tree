@@ -2,7 +2,7 @@ using UnityEngine;
 
 // UI 실험 씬(UITest.unity)용 시험 버튼.
 // 게임 없이 HUD·퀵슬롯·인벤토리·설정 창이 어떻게 보이는지 바로 눌러 볼 수 있다.
-// 화면 왼쪽 위 상자 (F1 로 숨기기/보이기), 오른쪽에 스킬 트리 상자 (F2). 실제 게임 씬에는 넣지 않는다.
+// 화면 왼쪽 위 상자 (F1 로 숨기기/보이기), 오른쪽에 테크 트리 상자 (F2). 실제 게임 씬에는 넣지 않는다.
 [RequireComponent(typeof(GameUIController))]
 public class UITester : MonoBehaviour
 {
@@ -90,7 +90,7 @@ public class UITester : MonoBehaviour
         float w = 260f;
         GUILayout.BeginArea(new Rect(Screen.width / boxScale - w - 16f, 80f, w, 1000f));
         GUILayout.BeginVertical("box");
-        GUILayout.Label("스킬 트리  (F2 숨기기, 창은 K)");
+        GUILayout.Label("테크 트리  (F2 숨기기, 창은 K)");
         if (tree == null || tree.Skills.Count == 0)
         {
             GUILayout.Label("SkillTree 가 없어요.\n메뉴 Tree > Build Legacy UI");

@@ -266,7 +266,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "\uC2A4\uD0AC\uD2B8\uB9AC"
+  m_Text: "\uD14C\uD06C\uD2B8\uB9AC"
 --- !u!222 &5920086
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2265,7 +2265,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "WASD \uC774\uB3D9   \xB7   1~8 \uBB34\uAE30 \uACE0\uB974\uAE30   \xB7   Space \uD718\uB450\uB974\uAE30   \xB7   Tab \uC778\uBCA4\uD1A0\uB9AC   \xB7   K \uC2A4\uD0AC\uD2B8\uB9AC   \xB7   Esc \uC124\uC815"
+  m_Text: "WASD \uC774\uB3D9   \xB7   1~8 \uBB34\uAE30 \uACE0\uB974\uAE30   \xB7   Space \uD718\uB450\uB974\uAE30   \xB7   Tab \uC778\uBCA4\uD1A0\uB9AC   \xB7   K \uD14C\uD06C\uD2B8\uB9AC   \xB7   Esc \uC124\uC815"
 --- !u!222 &137068800
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2445,7 +2445,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "\uC2A4\uD0AC \uD2B8\uB9AC"
+  m_Text: "\uD14C\uD06C \uD2B8\uB9AC"
 --- !u!222 &151695394
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -12,7 +12,7 @@
 #   Assets/Audio/SFX/Resources/Sfx/tree_step_1~3.wav    나무가 달리는 소리
 #   Assets/Audio/SFX/Resources/Sfx/tree_get.wav         나무 획득음
 #   Assets/Audio/SFX/Resources/Sfx/equip.wav            장비 장착
-#   Assets/Audio/SFX/Resources/Sfx/ui_open.wav, ui_close.wav   팝업 열기/닫기 (스킬 트리 창도 같이 씀)
+#   Assets/Audio/SFX/Resources/Sfx/ui_open.wav, ui_close.wav   팝업 열기/닫기 (테크 트리 창도 같이 씀)
 #   Assets/Audio/SFX/Resources/Sfx/skill_learn.wav      스킬 배우기
 #   Assets/Audio/SFX/Resources/Sfx/shop_buy.wav         상점에서 사기 (동전)
 #   Assets/Audio/SFX/Resources/Sfx/swing.wav            무기 휘두르기

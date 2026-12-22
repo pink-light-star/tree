@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// 스킬 트리 창. K 키로 열고 닫는다 (Esc, X 버튼으로도 닫힘).
+// 테크 트리 창. K 키로 열고 닫는다 (Esc, X 버튼으로도 닫힘).
 // 칸을 누르면 아래에 설명이 나오고, 고른 칸을 한 번 더 누르거나 [배우기]를 누르면 레벨이 오른다.
 // 창 부품(칸, 가지, 글자)은 씬의 SkillTreeWindow 에 있다. 칸 위치는 씬에서 끌어서 바꾸면 된다.
 public class SkillTreeUI : MonoBehaviour
@@ -20,7 +20,7 @@ public class SkillTreeUI : MonoBehaviour
     [SerializeField] private Button upgradeButton;
     [SerializeField] private Text upgradeText;
     [SerializeField] private Button closeButton;
-    [Tooltip("화면 오른쪽 위의 스킬 트리 버튼 (누르면 창이 열리고 닫힘)")]
+    [Tooltip("화면 오른쪽 위의 테크 트리 버튼 (누르면 창이 열리고 닫힘)")]
     [SerializeField] private Button openButton;
 
     [Header("색")]

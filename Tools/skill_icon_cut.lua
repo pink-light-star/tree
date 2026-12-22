@@ -1,4 +1,4 @@
--- 스킬 아이콘 aseprite 를 전부 스킬 트리 창용 PNG로 자릅니다.
+-- 스킬 아이콘 aseprite 를 전부 테크 트리 창용 PNG로 자릅니다.
 -- 사용법 (프로젝트 폴더에서):
 --   /Applications/Aseprite.app/Contents/MacOS/aseprite -b --script Tools/skill_icon_cut.lua
 --

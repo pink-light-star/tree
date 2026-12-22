@@ -1,4 +1,4 @@
--- 스킬트리 그림을 스킬트리 창 조각 PNG로 자릅니다.
+-- 테크트리 그림을 테크트리 창 조각 PNG로 자릅니다.
 -- 사용법 (프로젝트 폴더에서):
 --   A=/Applications/Aseprite.app/Contents/MacOS/aseprite
 --   $A -b Assets/Art/UI/skilltree.aseprite        --script-param out=Assets/Art/UI/SkillTree/Resources/SkillTree --script-param name=skill_box    --script Tools/skilltree_cut.lua

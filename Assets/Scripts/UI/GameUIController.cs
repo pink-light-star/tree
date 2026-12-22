@@ -270,7 +270,7 @@ public class GameUIController : MonoBehaviour
     public bool InventoryOpen => inventoryWindow != null && inventoryWindow.activeSelf;
     public bool SettingsOpen => settingsWindow != null && settingsWindow.activeSelf;
     public bool ShopOpen => shop != null && (shop.IsOpen || shop.ClosedFrame == Time.frameCount);
-    // 스킬 트리 창 (K) 이 열려 있거나 이번 프레임에 닫혔는지
+    // 테크 트리 창 (K) 이 열려 있거나 이번 프레임에 닫혔는지
     public bool SkillsOpen => SkillTreeUI.Instance != null && (SkillTreeUI.Instance.IsOpen || SkillTreeUI.Instance.ClosedFrame == Time.frameCount);
     public bool AnyWindowOpen => InventoryOpen || SettingsOpen || ShopOpen || SkillsOpen || ConfirmOpen;
     public bool ConfirmOpen => confirm != null && confirm.IsOpen;

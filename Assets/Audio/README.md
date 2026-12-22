@@ -22,9 +22,9 @@
 | `Sfx/tree_step_1~3.wav` | 나무가 뛰어다닐 때 (뿌리 "툭" + 잎 "사락", 가까운 나무만, 도망칠 땐 더 크게) |
 | `Sfx/tree_get.wav` | 나무를 다 베서 나무 수가 오를 때 |
 | `Sfx/equip.wav` | 무기 장착 (해제는 같은 소리를 낮게) |
-| `Sfx/ui_open.wav`, `ui_close.wav` | 인벤토리·설정·상점·스킬 트리 창 열기/닫기 |
+| `Sfx/ui_open.wav`, `ui_close.wav` | 인벤토리·설정·상점·테크 트리 창 열기/닫기 |
 | `Sfx/swing.wav` | 무기 휘두르기 "휙" (전기톱은 안 냄) |
 | `Sfx/chainsaw_attack.wav` | 전기톱 공격 "위잉" (녹음을 `Tools/chainsaw_cut.py`로 자름) |
-| `Sfx/skill_learn.wav` | 스킬 트리에서 스킬을 배울 때 |
+| `Sfx/skill_learn.wav` | 테크 트리에서 스킬을 배울 때 |
 | `Sfx/shop_buy.wav` | 상점에서 물건을 살 때 (동전 짤랑) |
 | `Sfx/loading.wav` | 로딩 화면이 나올 때 (LoadingScreen 이 직접 냄) |
