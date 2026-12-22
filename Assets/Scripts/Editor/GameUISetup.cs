@@ -286,34 +286,64 @@ public static class GameUISetup
     }
 
     // 설정 창 (설정 버튼 / Esc)
+    // 설정 창에 보여 주는 조작 키 (키를 바꾸면 여기도 같이)
+    static readonly (string key, string what)[] KeyGuide =
+    {
+        ("WASD / 방향키", "움직이기"),
+        ("Shift", "누르고 있으면 달리기"),
+        ("클릭 / Space", "무기 휘두르기"),
+        ("1 ~ 8", "무기 바꾸기"),
+        ("Tab / I", "인벤토리"),
+        ("K", "스킬트리"),
+        ("F", "상점 열기 (상인 앞에서)"),
+        ("Esc", "설정 열기 · 창 닫기"),
+    };
+
     static void BuildSettings(Transform root, GameUIController ctrl)
     {
         var window = FullScreen(root, "SettingsWindow");
         ctrl.settingsWindow = window.gameObject;
 
-        var box = Box(window, "Box", Center, Center, Vector2.zero, Vector2.zero);
-        AddImage(box, null, new Color32(40, 40, 46, 255), raycast: true);
-        var v = box.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.padding = new RectOffset(24, 24, 24, 24);
-        v.spacing = 16;
-        v.childAlignment = TextAnchor.MiddleCenter;
-        v.childControlWidth = v.childControlHeight = true;
-        v.childForceExpandWidth = v.childForceExpandHeight = false;
-        Fit(v);
-        box.gameObject.AddComponent<LayoutElement>().minWidth = 320;
+        // 상점과 같은 나무색 판
+        var wood = new Color32(142, 81, 49, 255);
+        var woodLight = new Color32(171, 109, 57, 255);
+        var paper = new Color32(254, 215, 135, 255);
+        const float rowH = 58f, top = 124f, width = 700f;
+        float height = top + KeyGuide.Length * rowH + 108f;
+        var topCenter = new Vector2(0.5f, 1f);
 
-        Label(box, "Title", "설정", 28, TextAnchor.MiddleCenter, 0);
-        var text = Label(box, "Text", "준비 중이에요", 22, TextAnchor.MiddleCenter, 0);
-        text.color = new Color32(220, 220, 220, 255);
+        var box = Box(window, "Box", Center, Center, Vector2.zero, new Vector2(width, height));
+        AddImage(box, null, wood, raycast: true);
+        var edge = Box(box, "Edge", Center, Center, Vector2.zero, new Vector2(width - 16, height - 16));
+        AddImage(edge, null, woodLight, raycast: false);
+        var page = Box(box, "Page", Center, Center, Vector2.zero, new Vector2(width - 32, height - 32));
+        AddImage(page, null, paper, raycast: false);
 
-        var close = Box(box, "CloseButton", Center, Center, Vector2.zero, new Vector2(120, 44));
-        var img = AddImage(close, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"), White, raycast: true);
-        img.type = Image.Type.Sliced;
+        var title = Box(box, "Title", topCenter, topCenter, new Vector2(0, -32), new Vector2(width - 80, 48));
+        var titleText = AddText(title, "설정", 38, TextAnchor.MiddleCenter);
+        titleText.font = UIBoldFont;
+        titleText.color = wood;
+        var sub = Box(box, "KeysTitle", topCenter, topCenter, new Vector2(0, -80), new Vector2(width - 80, 32));
+        AddText(sub, "조작 키", 24, TextAnchor.MiddleCenter).color = woodLight;
+
+        for (int i = 0; i < KeyGuide.Length; i++)
+        {
+            float y = -(top + i * rowH);
+            var chip = Box(box, "Key" + i, topCenter, new Vector2(1f, 1f), new Vector2(-50, y), new Vector2(230, 46));
+            AddImage(chip, null, wood, raycast: false);
+            var keyText = AddText(Stretch(chip, "Text"), KeyGuide[i].key, 24, TextAnchor.MiddleCenter);
+            keyText.font = UIBoldFont;
+            keyText.color = paper;
+            var what = Box(box, "What" + i, topCenter, new Vector2(0f, 1f), new Vector2(-24, y), new Vector2(330, 46));
+            AddText(what, KeyGuide[i].what, 26, TextAnchor.MiddleLeft).color = new Color32(92, 50, 30, 255);
+        }
+
+        var close = Box(box, "CloseButton", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(180, 54));
+        var img = AddImage(close, null, wood, raycast: true);
         ctrl.settingsClose = AddButton(close, img);
-        var label = Stretch(close, "Text");
-        var t = AddText(label, "닫기", 22, TextAnchor.MiddleCenter);
-        t.color = new Color32(50, 50, 50, 255);
-        Fixed(close, 120, 44);
+        var t = AddText(Stretch(close, "Text"), "닫기", 26, TextAnchor.MiddleCenter);
+        t.font = UIBoldFont;
+        t.color = paper;
     }
 
     // 상점 창 (B 키 / ShopUI.Open): 위 shop.aseprite 판, 아래 상인 대사 창
