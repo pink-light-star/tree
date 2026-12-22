@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 게임 소리: 배경음 + 효과음 (나무 타격·막힘·쓰러짐, 나무 달리는 소리, 나무 획득, 장비 장착, 팝업 열기/닫기).
 // 소리 파일은 Tools/make_sounds.py 로 만든 것:
@@ -61,6 +62,16 @@ public class GameSounds : MonoBehaviour
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoCreate()
+    {
+        // 로비처럼 농장이 아닌 씬에서 시작해도, 농장 씬이 열릴 때 생기게
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        CreateIfNeeded();
+    }
+
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode) { CreateIfNeeded(); }
+
+    static void CreateIfNeeded()
     {
         if (Instance != null || FindAnyObjectByType<GameSounds>() != null) return;
         if (FindAnyObjectByType<GameUIController>() == null) return;
@@ -160,7 +171,7 @@ public class GameSounds : MonoBehaviour
         // 씬을 불러오는 첫 프레임처럼 한 프레임이 길면 페이드가 확 건너뛰니, 한 프레임에 최대 0.05초만 진행
         musicFade = Mathf.Clamp01(musicFade + musicFadeSpeed * Mathf.Min(Time.unscaledDeltaTime, 0.05f));
         // 귀는 음량을 로그로 느껴서, 직선 대신 곡선으로 (처음엔 천천히 커지고 끝에서 자연스럽게 사라짐)
-        music.volume = musicVolume * musicFade * musicFade;
+        music.volume = musicVolume * SoundSettings.Bgm * musicFade * musicFade;
         if (musicFadeSpeed < 0f && musicFade <= 0f)
         {
             music.Stop();
@@ -242,7 +253,7 @@ public class GameSounds : MonoBehaviour
         LastPlayed = clip.name;
         if (Mathf.Approximately(pitch, 1f))
         {
-            sfx.PlayOneShot(clip, volume * sfxVolume);
+            sfx.PlayOneShot(clip, volume * sfxVolume * SoundSettings.Sfx);
             return;
         }
         // 음 높이를 바꾸면 다른 소리에 영향이 가지 않게 잠깐 쓰는 소스로
@@ -250,7 +261,7 @@ public class GameSounds : MonoBehaviour
         src.playOnAwake = false;
         src.spatialBlend = 0f;
         src.pitch = pitch;
-        src.PlayOneShot(clip, volume * sfxVolume);
+        src.PlayOneShot(clip, volume * sfxVolume * SoundSettings.Sfx);
         Destroy(src, clip.length / Mathf.Max(0.1f, pitch) + 0.1f);
     }
 }

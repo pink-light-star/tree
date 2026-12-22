@@ -22,7 +22,7 @@
 | `Hotbar` | 아래 가운데: 장착 칸 + 퀵슬롯 8칸 |
 | `InventoryWindow` | Tab: 인벤토리 4×4 · 캐릭터 · 장비 |
 | `SettingsWindow` | Esc / 설정 버튼 |
-| `Shop/ShopWindow` | B 키 또는 `ShopUI.Open()`: 상점 판 + 상인 대사 창 |
+| `Shop/ShopWindow` | 상인 앞에서 F 또는 `ShopUI.Open()`: 상점 판 + 상인 대사 창 |
 
 버튼 클릭은 코드(`GameUIController.Bind`)에서 연결해요. Button 의 On Click 칸은 비워 둬도 돼요.
 

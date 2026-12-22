@@ -177,7 +177,7 @@ public class LoadingScreen : MonoBehaviour
             src.playOnAwake = false;
             src.spatialBlend = 0f;
         }
-        src.PlayOneShot(sound, soundVolume);
+        src.PlayOneShot(sound, soundVolume * SoundSettings.Sfx);
     }
 
     // ---- 씬 옮기기 ----

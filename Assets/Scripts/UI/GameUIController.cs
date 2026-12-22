@@ -82,6 +82,10 @@ public class GameUIController : MonoBehaviour
     [Header("설정")]
     [Tooltip("Space 로 휘두르기")]
     public bool spaceToSwing = true;
+    [Tooltip("게임을 켜고 처음 들어왔을 때 설정 창(조작 키)을 먼저 보여 줌")]
+    public bool showSettingsAtStart;
+    [Tooltip("화면 아래에 흰 글씨 안내 문구 보이기 (조작 키는 설정 창에 있음)")]
+    public bool showHint;
     [Tooltip("비어 있지 않으면 아래 안내 문구를 이걸로 바꿈")]
     public string hintText = "";
     [Tooltip("시작할 때 장착할 무기 번호 (-1 = 없음)")]
@@ -281,6 +285,12 @@ public class GameUIController : MonoBehaviour
     float loopHitTimer;
     bool bound;
 
+    // 이번에 게임을 켠 뒤 설정 창을 이미 보여 줬는지 (로비에 갔다 와도 또 뜨지 않게)
+    static bool settingsShown;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetOnPlay() { settingsShown = false; }
+
     void Start() { Bind(); }
 
     public void Bind()
@@ -296,6 +306,7 @@ public class GameUIController : MonoBehaviour
 
         ApplyKoreanFont();
         if (!string.IsNullOrEmpty(hintText) && hintLabel != null) hintLabel.text = hintText;
+        if (hintLabel != null) hintLabel.gameObject.SetActive(showHint);
 
         for (int i = 0; i < inventorySlots.Length; i++)
         {
@@ -322,7 +333,8 @@ public class GameUIController : MonoBehaviour
         if (startEquipped >= 0 && startEquipped < weapons.Count) ClickSlot(System.Array.IndexOf(slots, startEquipped));
 
         inventoryWindow.SetActive(false);
-        SetSettingsOpen(false);
+        SetSettingsOpen(showSettingsAtStart && !settingsShown);
+        if (showSettingsAtStart) settingsShown = true;
         Refresh();
     }
 
@@ -348,7 +360,7 @@ public class GameUIController : MonoBehaviour
             bool shopOpen = ShopOpen || SkillsOpen;   // 상점·스킬 창이 열려 있으면 Esc 는 그 창이 닫음
             if (!shopOpen && (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame)) ToggleInventory();
             if (!shopOpen && kb.escapeKey.wasPressedThisFrame) SetSettingsOpen(!SettingsOpen);
-            if (!shopOpen && spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
+            if (!shopOpen && !SettingsOpen && spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
             if (!AnyWindowOpen)
                 for (int k = 0; k < hotbarIcons.Count && k < HotbarKeys.Length; k++)
                     if (kb[HotbarKeys[k]].wasPressedThisFrame) ClickSlot(k);

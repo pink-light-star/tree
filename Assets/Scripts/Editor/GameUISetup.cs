@@ -140,6 +140,8 @@ public static class GameUISetup
             if (!string.IsNullOrEmpty(ui.hintText) && !ui.hintText.Contains("스킬트리"))
                 ui.hintText = ui.hintText.Replace("Tab 인벤토리", "Tab 인벤토리   ·   K 스킬트리");
             ui.startEquipped = old.startEquipped;
+            ui.showHint = old.showHint;
+            ui.showSettingsAtStart = true;   // 게임 씬에서만 (실험 씬은 안 띄움)
             foreach (var p in Object.FindObjectsByType<TopDownPlayer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (p.ui == old || p.ui == null) { p.ui = ui; EditorUtility.SetDirty(p); }
             Object.DestroyImmediate(old.gameObject);
@@ -219,8 +221,9 @@ public static class GameUISetup
     static void BuildHint(Transform root, GameUIController ctrl)
     {
         var hint = Box(root, "Hint", Vector2.zero, Vector2.zero, new Vector2(24, 112), new Vector2(1500, 30));
-        ctrl.hintLabel = AddText(hint, "WASD 이동   ·   1~8 무기 고르기   ·   Space 휘두르기   ·   Tab 인벤토리   ·   K 스킬트리   ·   B 상점   ·   Esc 설정", 18, TextAnchor.MiddleLeft);
+        ctrl.hintLabel = AddText(hint, "WASD 이동   ·   1~8 무기 고르기   ·   Space 휘두르기   ·   Tab 인벤토리   ·   K 스킬트리   ·   Esc 설정", 18, TextAnchor.MiddleLeft);
         ctrl.hintLabel.color = new Color(1, 1, 1, 0.85f);
+        ctrl.hintLabel.gameObject.SetActive(false);   // Show Hint 를 켜면 보임
     }
 
     // 아래 가운데: 장착 칸 + 퀵슬롯 8칸
@@ -295,9 +298,55 @@ public static class GameUISetup
         ("1 ~ 8", "무기 바꾸기"),
         ("Tab / I", "인벤토리"),
         ("K", "스킬트리"),
-        ("F", "상점 열기 (상인 앞에서)"),
+        ("F", "상점 (오른쪽 끝 상인 앞)"),
         ("Esc", "설정 열기 · 창 닫기"),
     };
+
+    // 소리 크기 한 줄: 이름 · 막대 · %
+    static void VolumeRow(Transform box, string name, bool bgm, float y, Color32 wood, Color32 woodLight, Color32 paper)
+    {
+        var top = new Vector2(0.5f, 1f);
+        var label = Box(box, name + "Label", top, new Vector2(0f, 1f), new Vector2(-280, y), new Vector2(120, 46));
+        var labelText = AddText(label, name, 26, TextAnchor.MiddleLeft);
+        labelText.font = UIBoldFont;
+        labelText.color = wood;
+        var percent = Box(box, name + "Percent", top, new Vector2(1f, 1f), new Vector2(290, y), new Vector2(90, 46));
+        var percentText = AddText(percent, "100%", 24, TextAnchor.MiddleRight);
+        percentText.color = wood;
+
+        var bar = Box(box, name + "Slider", top, new Vector2(0f, 1f), new Vector2(-150, y), new Vector2(340, 46));
+        AddImage(bar, null, new Color(0, 0, 0, 0), raycast: true);   // 막대보다 넓게 눌리게
+        var line = Stretch(bar, "Line");
+        line.offsetMin = new Vector2(0, 15);
+        line.offsetMax = new Vector2(0, -15);
+        AddImage(line, null, wood, raycast: false);
+        var fillArea = Stretch(bar, "FillArea");
+        fillArea.offsetMin = new Vector2(4, 19);
+        fillArea.offsetMax = new Vector2(-4, -19);
+        var fill = Stretch(fillArea, "Fill");
+        AddImage(fill, null, new Color32(255, 214, 40, 255), raycast: false);
+        var handleArea = Stretch(bar, "HandleArea");
+        handleArea.offsetMin = new Vector2(10, 5);
+        handleArea.offsetMax = new Vector2(-10, -5);
+        var handle = Stretch(handleArea, "Handle");
+        handle.sizeDelta = new Vector2(20, 0);
+        var handleImage = AddImage(handle, null, woodLight, raycast: true);
+
+        var slider = bar.gameObject.AddComponent<Slider>();
+        slider.fillRect = fill;
+        slider.handleRect = handle;
+        slider.targetGraphic = handleImage;
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.value = 1f;
+        var nav = slider.navigation;
+        nav.mode = Navigation.Mode.None;   // 방향키로 움직이다 소리가 바뀌지 않게
+        slider.navigation = nav;
+        var so = new SerializedObject(bar.gameObject.AddComponent<VolumeSlider>());
+        so.FindProperty("isBgm").boolValue = bgm;
+        so.FindProperty("percentLabel").objectReferenceValue = percentText;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
 
     static void BuildSettings(Transform root, GameUIController ctrl)
     {
@@ -308,7 +357,7 @@ public static class GameUISetup
         var wood = new Color32(142, 81, 49, 255);
         var woodLight = new Color32(171, 109, 57, 255);
         var paper = new Color32(254, 215, 135, 255);
-        const float rowH = 58f, top = 124f, width = 700f;
+        const float rowH = 58f, top = 176f, width = 700f;
         float height = top + KeyGuide.Length * rowH + 108f;
         var topCenter = new Vector2(0.5f, 1f);
 
@@ -323,18 +372,41 @@ public static class GameUISetup
         var titleText = AddText(title, "설정", 38, TextAnchor.MiddleCenter);
         titleText.font = UIBoldFont;
         titleText.color = wood;
-        var sub = Box(box, "KeysTitle", topCenter, topCenter, new Vector2(0, -80), new Vector2(width - 80, 32));
-        AddText(sub, "조작 키", 24, TextAnchor.MiddleCenter).color = woodLight;
+        // 탭 버튼과 페이지 (같은 순서)
+        string[] tabNames = { "조작 키", "소리" };
+        var tabs = new Button[tabNames.Length];
+        var pages = new RectTransform[tabNames.Length];
+        for (int i = 0; i < tabNames.Length; i++)
+        {
+            var tab = Box(box, "Tab" + i, topCenter, topCenter, new Vector2(-155 + 310 * i, -94), new Vector2(290, 56));
+            tabs[i] = AddButton(tab, AddImage(tab, null, wood, raycast: true));
+            AddText(Stretch(tab, "Text"), tabNames[i], 28, TextAnchor.MiddleCenter).font = UIBoldFont;
+            pages[i] = Stretch(box, "TabPage" + i);
+            pages[i].gameObject.SetActive(i == 0);
+        }
+        var tabsSo = new SerializedObject(window.gameObject.AddComponent<SettingsTabs>());
+        var tabList = tabsSo.FindProperty("tabs");
+        var pageList = tabsSo.FindProperty("pages");
+        tabList.arraySize = pageList.arraySize = tabNames.Length;
+        for (int i = 0; i < tabNames.Length; i++)
+        {
+            tabList.GetArrayElementAtIndex(i).objectReferenceValue = tabs[i];
+            pageList.GetArrayElementAtIndex(i).objectReferenceValue = pages[i].gameObject;
+        }
+        tabsSo.ApplyModifiedPropertiesWithoutUndo();
+
+        VolumeRow(pages[1], "BGM", true, -(top + 40f), wood, woodLight, paper);
+        VolumeRow(pages[1], "효과음", false, -(top + 130f), wood, woodLight, paper);
 
         for (int i = 0; i < KeyGuide.Length; i++)
         {
             float y = -(top + i * rowH);
-            var chip = Box(box, "Key" + i, topCenter, new Vector2(1f, 1f), new Vector2(-50, y), new Vector2(230, 46));
+            var chip = Box(pages[0], "Key" + i, topCenter, new Vector2(1f, 1f), new Vector2(-50, y), new Vector2(230, 46));
             AddImage(chip, null, wood, raycast: false);
             var keyText = AddText(Stretch(chip, "Text"), KeyGuide[i].key, 24, TextAnchor.MiddleCenter);
             keyText.font = UIBoldFont;
             keyText.color = paper;
-            var what = Box(box, "What" + i, topCenter, new Vector2(0f, 1f), new Vector2(-24, y), new Vector2(330, 46));
+            var what = Box(pages[0], "What" + i, topCenter, new Vector2(0f, 1f), new Vector2(-24, y), new Vector2(330, 46));
             AddText(what, KeyGuide[i].what, 26, TextAnchor.MiddleLeft).color = new Color32(92, 50, 30, 255);
         }
 
@@ -346,10 +418,10 @@ public static class GameUISetup
         t.color = paper;
     }
 
-    // 상점 창 (B 키 / ShopUI.Open): 위 shop.aseprite 판, 아래 상인 대사 창
+    // 상점 창 (상인 앞에서 F / ShopUI.Open): 위 shop.aseprite 판, 아래 상인 대사 창
     static void BuildShop(Transform root, GameUIController ctrl)
     {
-        var holder = Stretch(root, "Shop");   // 늘 켜져 있음 (B 키 받음)
+        var holder = Stretch(root, "Shop");   // 늘 켜져 있음 (창만 껐다 켬)
         var shop = holder.gameObject.AddComponent<ShopUI>();
         shop.game = ctrl;
         ctrl.shop = shop;

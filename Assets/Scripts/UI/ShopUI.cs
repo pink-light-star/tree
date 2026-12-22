@@ -19,7 +19,7 @@ public class ShopItem
 
 // 상점 창 (레거시 UI) + 상인 대사 창.
 // 화면 부품은 메뉴 Tree > Build Legacy UI 가 만들고 아래 칸들을 채운다.
-// 여는 법: B 키(시험용) 또는 다른 스크립트에서 Open(). 닫기: X 버튼 / Esc.
+// 여는 법: 상인 앞에서 F (ShopNpc) 또는 다른 스크립트에서 Open(). 닫기: X 버튼 / Esc.
 // 칸을 누르면 고르고(노란 테두리), 고른 칸을 한 번 더 누르면 산다.
 // 상인 대사는 한 글자씩 나온다. 대사 창을 누르면 바로 끝까지 보인다.
 public class ShopUI : MonoBehaviour
@@ -47,9 +47,6 @@ public class ShopUI : MonoBehaviour
     [TextArea] public string goodbyeLine = "또 와!";
     [Tooltip("1초에 나오는 글자 수")]
     public float charsPerSecond = 28f;
-
-    [Header("열기 키 (시험용, None 이면 안 씀)")]
-    public Key openKey = Key.B;
 
     [Header("화면 부품 (Tree > Build Legacy UI 메뉴가 채움)")]
     public GameObject window;
@@ -111,11 +108,6 @@ public class ShopUI : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null || !bound) return;
-        if (openKey != Key.None && kb[openKey].wasPressedThisFrame)
-        {
-            if (IsOpen) Close();
-            else if (game == null || !(game.InventoryOpen || game.SettingsOpen)) Open();
-        }
         if (IsOpen && kb.escapeKey.wasPressedThisFrame) Close();
     }
 

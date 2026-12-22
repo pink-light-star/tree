@@ -37,6 +37,6 @@ public class PlayerFootsteps : MonoBehaviour
         if (clips.Length > 1 && i == last) i = (i + 1) % clips.Length;
         last = i;
         source.pitch = (running ? runPitch : 1f) + Random.Range(-pitchJitter, pitchJitter);
-        source.PlayOneShot(clips[i], volume * Random.Range(0.85f, 1f));
+        source.PlayOneShot(clips[i], volume * SoundSettings.Sfx * Random.Range(0.85f, 1f));
     }
 }
