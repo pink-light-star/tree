@@ -23,6 +23,7 @@ public static class GameUISetup
 
     // 자작나무 칸 (Tools/birch_slots.lua 가 만듦). 원래 갈색 칸으로 되돌리려면 이름에서 _birch 를 빼기
     const string SlotArt = "Assets/Art/UI/inventory_birch.aseprite";
+    const string HotbarSlotArt = "Assets/Art/UI/inventory.aseprite";   // 퀵슬롯 1~8 은 원래 갈색 나무
     const string SlotSwordArt = "Assets/Art/UI/inventory_sword_birch.aseprite";
     const string SlotHeadArt = "Assets/Art/UI/inventory_head_birch.aseprite";
     const string TreeCountArt = "Assets/Art/UI/tree_count.aseprite";
@@ -247,7 +248,7 @@ public static class GameUISetup
         ctrl.hotbarSlots = new Image[HotbarSlots];
         for (int i = 0; i < HotbarSlots; i++)
         {
-            var s = SlotBox(slots, "Slot" + (i + 1), FirstSprite(SlotArt));
+            var s = SlotBox(slots, "Slot" + (i + 1), FirstSprite(HotbarSlotArt));
             var key = Box(s.transform, "Key", new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, -1), new Vector2(20, 18));
             var t = AddText(key, (i + 1).ToString(), 14, TextAnchor.UpperLeft);
             var keyLine = t.gameObject.AddComponent<Outline>();   // 하얀 껍질 위에서도 보이게

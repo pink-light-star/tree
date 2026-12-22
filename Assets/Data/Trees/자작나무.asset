@@ -18,7 +18,7 @@ MonoBehaviour:
   tier: 2
   hitsToFell: 4
   regrowSeconds: 20
-  coins: 10
+  coins: 15
   wanderSpeed: 1.2
   wanderRadius: 5
   fleeRadius: 3.5
