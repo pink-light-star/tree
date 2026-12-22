@@ -32,7 +32,7 @@
   `/Applications/Aseprite.app/Contents/MacOS/aseprite -b Assets/Art/UI/shop.aseprite --script-param out=Assets/Art/UI/Shop --script Tools/shop_cut.lua`
   (가격 숫자는 그림에서 지우고 글자로 써요)
 - 칸을 누르면 고르고(노란 테두리), 같은 칸을 한 번 더 누르면 사요. 코인이 모자라면 상인이 알려 줘요.
-- 파는 물건·가격·상인 대사는 Inspector 의 `ShopUI` 에서 바꿔요. `weapon` 에 번호(1부터)를 넣으면 산 무기가 인벤토리에 들어가고, `notReady` 를 켜면 아직 안 팔아요.
+- 파는 물건·가격·상인 대사는 Inspector 의 `ShopUI` 에서 바꿔요. `weapon` 에 번호(1부터)를 넣으면 산 무기가 인벤토리에 들어가요. 물건이 없는 칸은 잠긴 칸(`shop_x.aseprite` → `Shop/shop_locked.png`)으로 보여요.
 - 처음 가격: 나무 1그루 5코인(`Assets/Data/Trees` 의 `coins`), 도끼 무료, 전기톱 25, 큰 도끼 50.
 - 대사 창을 누르면 나오던 대사가 바로 끝까지 보여요.
 

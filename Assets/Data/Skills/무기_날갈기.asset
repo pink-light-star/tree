@@ -21,8 +21,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7438ace918d8a4e3dbd032ba66537c04, type: 3}
   maxLevel: 3
   payWithTrees: 0
-  cost: 30
-  costGrowth: 1.8
+  cost: 10
+  costGrowth: 2
   needSkill: {fileID: 0}
   needLevel: 1
   stat: 0

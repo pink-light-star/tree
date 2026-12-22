@@ -15,8 +15,6 @@ public class ShopItem
     [TextArea] public string merchantLine = "";
     [Tooltip("사면 생기는 무기: GameUIController > Weapons 에서 몇 번째인지 (1부터). 0 = 무기가 아님")]
     [Min(0)] public int weapon;
-    [Tooltip("켜면 아직 안 팜 (코인을 받지 않음)")]
-    public bool notReady;
 }
 
 // 상점 창 (레거시 UI) + 상인 대사 창.
@@ -29,7 +27,7 @@ public class ShopUI : MonoBehaviour
     [Header("연결")]
     public GameUIController game;
 
-    [Header("파는 물건 (칸 수만큼, 남는 칸은 비어 보임)")]
+    [Header("파는 물건 (칸 수만큼, 남는 칸은 잠긴 그림)")]
     public ShopItem[] items = new ShopItem[0];
 
     [Header("상인 대사")]
@@ -43,8 +41,8 @@ public class ShopUI : MonoBehaviour
     [TextArea] public string poorLine = "음… 코인이 {0}개 모자라.";
     [Tooltip("{0} = 물건 이름")]
     [TextArea] public string ownedLine = "{0}? 그건 벌써 갖고 있잖아.";
-    [Tooltip("{0} = 물건 이름")]
-    [TextArea] public string notReadyLine = "{0}? 그건 아직 준비 중이야.";
+    [Tooltip("물건이 없는 잠긴 칸을 눌렀을 때")]
+    [TextArea] public string lockedLine = "거긴 아직 잠겨 있어.";
     [TextArea] public string bagFullLine = "가방에 빈 칸이 없어!";
     [TextArea] public string goodbyeLine = "또 와!";
     [Tooltip("1초에 나오는 글자 수")]
@@ -58,6 +56,9 @@ public class ShopUI : MonoBehaviour
     public Button closeButton;
     [Tooltip("물건 칸 (Button, 자식 Icon 이 물건 그림)")]
     public Image[] slots;
+    [Tooltip("물건이 있는 칸 그림 / 물건이 없는 잠긴 칸 그림")]
+    public Sprite openSlot;
+    public Sprite lockedSlot;
     public Text[] priceLabels;
     public RectTransform selection;
     public Text speakerLabel;
@@ -142,14 +143,19 @@ public class ShopUI : MonoBehaviour
     // ---- 고르고 사기 ----
     public void ClickSlot(int i)
     {
-        if (!bound || i < 0 || i >= slots.Length || i >= items.Length || items[i] == null) return;
+        if (!bound || i < 0 || i >= slots.Length) return;
+        if (i >= items.Length || items[i] == null)
+        {
+            Select(-1);
+            Say(lockedLine);
+            return;
+        }
         if (selected == i) Buy(i);
         else
         {
             Select(i);
             var it = items[i];
             if (IsOwned(it)) Say(string.Format(ownedLine, it.displayName));
-            else if (it.notReady) Say(string.Format(notReadyLine, it.displayName));
             else Say(string.IsNullOrEmpty(it.merchantLine) ? string.Format(selectLine, it.displayName, PriceOf(it)) : it.merchantLine);
         }
     }
@@ -172,7 +178,6 @@ public class ShopUI : MonoBehaviour
         if (!bound || i < 0 || i >= items.Length || items[i] == null) return false;
         var it = items[i];
         if (IsOwned(it)) { Say(string.Format(ownedLine, it.displayName)); return false; }
-        if (it.notReady) { Say(string.Format(notReadyLine, it.displayName)); return false; }
         int price = PriceOf(it);
         int coins = game != null ? game.Coins : 0;
         if (coins < price)
@@ -212,8 +217,13 @@ public class ShopUI : MonoBehaviour
                     icon.preserveAspect = true;
                 }
             }
+            Sprite back = it != null ? openSlot : lockedSlot;
+            if (slots[i] != null && back != null) slots[i].sprite = back;
+            // 잠긴 칸은 가격표를 숨김 (글자의 부모가 가격표)
             if (priceLabels != null && i < priceLabels.Length && priceLabels[i] != null)
-                priceLabels[i].text = it == null ? "" : IsOwned(it) ? "보유" : it.notReady ? "준비" : PriceOf(it).ToString();
+                priceLabels[i].transform.parent.gameObject.SetActive(it != null);
+            if (priceLabels != null && i < priceLabels.Length && priceLabels[i] != null)
+                priceLabels[i].text = it == null ? "" : IsOwned(it) ? "보유" : PriceOf(it).ToString();
         }
     }
 

@@ -40,15 +40,12 @@ public static class GameUISetup
     static Font UIBoldFont => boldFont != null ? boldFont : boldFont = LoadFont(BoldFontPath);
 
     // 상점에서 파는 물건. 씬을 만든 뒤 Inspector 에서 바꿔도 됨.
-    //   weapon: 사면 생기는 무기 (아래 Weapons 에서 몇 번째인지, 1부터) · 0 이면 아직 준비 중이라 안 팜
+    //   weapon: 사면 생기는 무기 (아래 Weapons 에서 몇 번째인지, 1부터)
+    //   남는 칸은 잠긴 칸(shop_x.aseprite)으로 보임
     static readonly (string name, string icon, int price, int weapon)[] ShopItems =
     {
         ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", 25, 2),
         ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 50, 3),
-        ("소나무 묘목", "Assets/Art/Placeholder/tree_pine.png", 45, 0),
-        ("참나무 묘목", "Assets/Art/Placeholder/tree_oak.png", 80, 0),
-        ("자작나무 묘목", "Assets/Art/Placeholder/tree_birch.png", 120, 0),
-        ("단풍나무 묘목", "Assets/Art/Placeholder/tree_maple.png", 250, 0),
     };
 
     // 무기 목록. 몸 그림(body)은 Assets/Art/Character/Frames/<body>_N.png 이고 무기 그림과 프레임이 1:1 로 짝
@@ -326,7 +323,7 @@ public static class GameUISetup
         var shop = holder.gameObject.AddComponent<ShopUI>();
         shop.game = ctrl;
         ctrl.shop = shop;
-        shop.items = ShopItems.Select(i => new ShopItem { displayName = i.name, icon = FirstSprite(i.icon), price = i.price, weapon = i.weapon, notReady = i.weapon == 0 }).ToArray();
+        shop.items = ShopItems.Select(i => new ShopItem { displayName = i.name, icon = FirstSprite(i.icon), price = i.price, weapon = i.weapon }).ToArray();
 
         var window = FullScreen(holder, "ShopWindow");
         shop.window = window.gameObject;
@@ -339,13 +336,15 @@ public static class GameUISetup
         AddImage(panel, ShopSprite("shop_panel"), White, raycast: true);
 
         const int cols = 3, rows = 2;
+        shop.openSlot = ShopSprite("shop_slot");
+        shop.lockedSlot = ShopSprite("shop_locked");
         shop.slots = new Image[cols * rows];
         shop.priceLabels = new Text[cols * rows];
         for (int i = 0; i < cols * rows; i++)
         {
             int c = i % cols, r = i / cols;
             var slot = ArtBox(panel, "Slot" + i, 16 + 36 * c, 28 + 50 * r, 32, 32);
-            var img = AddImage(slot, ShopSprite("shop_slot"), White, raycast: true);
+            var img = AddImage(slot, i < ShopItems.Length ? shop.openSlot : shop.lockedSlot, White, raycast: true);
             AddButton(slot, img);
             var icon = Box(slot, "Icon", Center, Center, Vector2.zero, new Vector2(22, 22) * Px);
             AddImage(icon, null, White, raycast: false).enabled = false;
@@ -361,6 +360,7 @@ public static class GameUISetup
             t.color = new Color32(0xfe, 0xd7, 0x87, 255);
             t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
             shop.priceLabels[i] = t;
+            tag.gameObject.SetActive(i < ShopItems.Length);
         }
 
         var sel = ArtBox(panel, "Selection", 14, 26, 36, 36);
