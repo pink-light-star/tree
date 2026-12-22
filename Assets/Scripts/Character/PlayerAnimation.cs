@@ -59,7 +59,8 @@ public class PlayerAnimation : MonoBehaviour
         }
         body.sprite = current[frame];
 
-        bool left = player.Facing.x < 0f;
+        // 왼쪽 위·아래 대각선에서도 그쪽을 보도록, Facing.x 대신 TopDownPlayer 가 정한 좌우 방향을 씀
+        bool left = !player.FacingRight;
         body.flipX = moving && runFacesLeft ? !left : left;
 
         int[] sink = moving ? runSink : idleSink;
