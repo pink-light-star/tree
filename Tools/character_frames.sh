@@ -30,6 +30,8 @@ for src in "나무" "나무 2" "나무 3"; do
   "$A" -b "$T/$src death.aseprite" --save-as "$TO/tree${i}_death_{frame}.png"
   i=$((i+1))
 done
+# 로딩 화면의 나무 = 초록 나무
+for f in 0 1 2 3 4 5; do cp "$TO/tree1_idle_$f.png" "Assets/Art/UI/Loading/Resources/Loading/loading_tree_$f.png"; done
 # 쓰러진 뒤 남는 통나무 조각 (여백 잘라냄)
 for n in 1 2 3; do "$A" -b "$T/Drops/나무${n}이 죽었을 때 떨어지는 거.aseprite" --trim --save-as "$TO/tree${n}_drop.png"; done
 ls "$TO" | grep -c png

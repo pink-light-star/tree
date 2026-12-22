@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // 씬을 옮길 때 나오는 로딩 화면 (loading.aseprite 그림).
 // 쓰는 법: LoadingScreen.Load("Farm");   ← SceneManager.LoadScene 대신
 // 씬에 미리 둘 필요 없음. 처음 부를 때 스스로 만들고, 씬이 바뀌어도 남아 있음.
-// 나무는 통통 뛰고, LOADING 뒤 점은 하나씩 찍힘. 그림 조각은 Resources/Loading 에서 읽음 (Tools/loading_cut.lua 가 자름).
+// 나무는 통통 뛰고, LOADING 뒤 점은 하나씩 찍힘. 그림 조각은 Resources/Loading 에서 읽음 (글자는 Tools/loading_cut.lua, 나무는 Tools/character_frames.sh 가 만듦).
 // 씬은 File > Build Profiles 의 씬 목록에 들어 있어야 옮길 수 있다.
 public class LoadingScreen : MonoBehaviour
 {
@@ -23,6 +23,8 @@ public class LoadingScreen : MonoBehaviour
     public float hopSeconds = 0.45f;
     [Tooltip("나무가 뛰는 높이 (그림 픽셀)")]
     public int hopPixels = 3;
+    [Tooltip("나무 그림을 1초에 몇 장 넘길지")]
+    public float treeFps = 10f;
     [Tooltip("그림 확대 배율 (정수)")]
     public int scale = 4;
     public Color background = new Color32(24, 30, 22, 255);
@@ -36,6 +38,11 @@ public class LoadingScreen : MonoBehaviour
 
     CanvasGroup group;
     RectTransform tree;
+    Image treeImage;
+    Sprite[] treeFrames;
+    // 나무 그림(50x50)을 놓는 자리: 뿌리가 풀밭에 닿고 글자와 안 겹치게
+    static readonly Vector2Int TreePos = new Vector2Int(-9, 1);
+    const int TreeFrameCount = 6;
     GameObject[] dots;
     // 플레이 중에 스크립트가 다시 컴파일되면 코루틴이 끊겨서 로딩 화면이 안 걷힘.
     // 이 두 값은 그때 false 로 돌아가니까, Update 에서 보고 화면을 스스로 걷음.
@@ -107,7 +114,10 @@ public class LoadingScreen : MonoBehaviour
         art.sizeDelta = new Vector2(185, 55) * scale;
 
         Piece(art, "loading_ground", 0, 48, 185, 7);
-        tree = Piece(art, "loading_tree", 0, 0, 34, 48);
+        tree = Piece(art, "loading_tree_0", TreePos.x, TreePos.y, 50, 50);
+        treeImage = tree.GetComponent<Image>();
+        treeFrames = new Sprite[TreeFrameCount];
+        for (int i = 0; i < TreeFrameCount; i++) treeFrames[i] = Resources.Load<Sprite>(ArtPath + "loading_tree_" + i);
         Piece(art, "loading_text", 34, 0, 101, 48);
         dots = new[]
         {
@@ -162,7 +172,9 @@ public class LoadingScreen : MonoBehaviour
         // 나무: 통통 (픽셀 단위로 끊어서 뭉개지지 않게)
         float phase = (animTime % hopSeconds) / hopSeconds;
         int up = Mathf.RoundToInt(Mathf.Sin(phase * Mathf.PI) * hopPixels);
-        tree.anchoredPosition = new Vector2(0f, up * scale);
+        tree.anchoredPosition = new Vector2(TreePos.x * scale, (up - TreePos.y) * scale);
+        Sprite look = treeFrames[Mathf.FloorToInt(animTime * treeFps) % treeFrames.Length];
+        if (look != null) treeImage.sprite = look;
     }
 
     // 로딩 소리 (이 오브젝트는 씬이 바뀌어도 남아서, 소리가 끊기지 않음)

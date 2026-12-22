@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e5d77533efcba453c8008fb7dc7a0fa1
+guid: bf09571adbff4525bd36650c36b96cb4
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: -6401249681099540374
-    second: loading_tree_0
+    second: loading_tree_2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: loading_tree_0
+      name: loading_tree_2_0
       rect:
         serializedVersion: 2
         x: 4
