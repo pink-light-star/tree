@@ -29,6 +29,8 @@ public class TopDownPlayer : MonoBehaviour
     [Tooltip("휘두를 때 앞쪽 판정 거리 / 크기 (칸)")]
     public float hitDistance = 1.2f;
     public float hitRadius = 1.2f;
+    [Tooltip("캐릭터가 보이는 옆쪽 타점을 몇 배로 크게 할지 (위·아래 타점은 Hit Radius 그대로)")]
+    public float sideHitScale = 1.4f;
 
     public Vector2 Facing { get; private set; } = Vector2.down;
     // 마지막으로 바라본 좌우 방향 (대각선·위·아래로 갈 때도 입력의 좌우를 따름). PlayerAnimation 이 걷는 그림을 뒤집을 때 씀
@@ -552,27 +554,52 @@ public class TopDownPlayer : MonoBehaviour
         return true;
     }
 
-    // 무기가 내려찍는 순간: 바라보는 방향 앞에 있는 나무나 몹을 때린다
+    // 캐릭터가 보이는 쪽 (왼쪽 또는 오른쪽)
+    Vector2 SideDir => faceRight ? Vector2.right : Vector2.left;
+    float SideRadius => hitRadius * sideHitScale * SkillTree.Multiplier(SkillStat.HitRange);
+    float FrontRadius => hitRadius * SkillTree.Multiplier(SkillStat.HitRange);
+    Vector2 HitCenter(Vector2 dir) => (Vector2)transform.position + dir * hitDistance + new Vector2(0f, 0.3f);
+
+    // 무기가 내려찍는 순간 (모든 무기 · 맨손):
+    //   캐릭터가 보이는 옆쪽은 항상 크게 때리고, 위·아래를 보고 있으면 그쪽도 하나 더 때린다.
+    //   타점마다 가장 가까운 것 하나씩. 같은 나무를 한 번에 두 번 때리지는 않음
     void OnSwingLanded()
     {
-        Vector2 center = (Vector2)transform.position + Facing * hitDistance + new Vector2(0f, 0.3f);
-        var hits = Physics2D.OverlapCircleAll(center, hitRadius * SkillTree.Multiplier(SkillStat.HitRange));
+        // 첫 타점에서 무기가 부서져도 두 번째 타점까지는 그 무기로 때림
+        int power = Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, ui.Equipped)));
+        int tier = ui.EquippedTier;
+        bool vertical = Mathf.Abs(Facing.y) > 0.5f;
+        Vector2 side = SideDir, front = Facing;
+
+        Component frontTarget = vertical ? FindTarget(HitCenter(front), FrontRadius, null) : null;
+        Component sideTarget = FindTarget(HitCenter(side), SideRadius, frontTarget);
+        if (frontTarget != null) HitTarget(frontTarget, front, power, tier);
+        if (sideTarget != null) HitTarget(sideTarget, side, power, tier);
+    }
+
+    // 타점 안에서 가장 가까운 나무나 몹 (skip 은 빼고)
+    Component FindTarget(Vector2 center, float radius, Component skip)
+    {
         float best = float.MaxValue;
         Component target = null;
-        foreach (var h in hits)
+        foreach (var h in Physics2D.OverlapCircleAll(center, radius))
         {
             Component c = h.GetComponentInParent<FarmTree>();
             if (c == null) c = h.GetComponentInParent<WanderMob>();
             if (c is FarmTree ft && ft.Felled) continue;   // 그루터기는 건너뜀
-            if (c == null) continue;
+            if (c == null || c == skip) continue;
             float d = ((Vector2)c.transform.position - center).sqrMagnitude;
             if (d < best) { best = d; target = c; }
         }
+        return target;
+    }
+
+    void HitTarget(Component target, Vector2 dir, int power, int tier)
+    {
         if (target is FarmTree tree)
         {
             // 공격력 스킬: 1 마다 1방씩 덜 때려도 쓰러짐. 무기 단계가 나무 단계보다 낮으면 튕김
-            int power = Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, ui.Equipped)));
-            bool felled = tree.Strike(Facing, power, ui.EquippedTier) == FarmTree.StrikeResult.Felled;
+            bool felled = tree.Strike(dir, power, tier) == FarmTree.StrikeResult.Felled;
             // 나무 추가 획득 스킬
             if (felled)
             {
@@ -583,7 +610,7 @@ public class TopDownPlayer : MonoBehaviour
         }
         else if (target is WanderMob mob)
         {
-            mob.Hit(Facing);
+            mob.Hit(dir);
         }
     }
 
@@ -600,6 +627,7 @@ public class TopDownPlayer : MonoBehaviour
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere((Vector2)transform.position + Facing * hitDistance + new Vector2(0f, 0.3f), hitRadius * SkillTree.Multiplier(SkillStat.HitRange));
+        Gizmos.DrawWireSphere(HitCenter(SideDir), SideRadius);
+        if (Mathf.Abs(Facing.y) > 0.5f) Gizmos.DrawWireSphere(HitCenter(Facing), FrontRadius);
     }
 }

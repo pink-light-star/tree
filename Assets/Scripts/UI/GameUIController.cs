@@ -145,6 +145,9 @@ public class GameUIController : MonoBehaviour
     public event System.Action SwingLanded;
     // 무기를 휘두르기 시작할 때 (휙 소리용, 전기톱은 안 냄)
     public event System.Action SwingStarted;
+    // 전기톱으로 벨 때마다 (전기톱 소리가 이걸 들음)
+    public event System.Action ChainsawAttacked;
+    public bool HoldingChainsaw => equipped >= 0 && weapons[equipped].loopIdle;
     // 무기 내구도가 다 떨어져 부서졌을 때 (무기 번호)
     public event System.Action<int> WeaponBroke;
 
@@ -516,6 +519,7 @@ public class GameUIController : MonoBehaviour
         fxWait = we.loopIdle ? 0f : slashDelay > 0f ? slashDelay : Mathf.Max(0f, ImpactTime - TimeUntil(fx, we.effectImpactFrame) / SwingSpeed);
         if (weapons[equipped].loopIdle)   // 전기톱: 이미 돌고 있으니 바로 벤다
         {
+            if (ChainsawAttacked != null) ChainsawAttacked();
             Land();
             return;
         }
@@ -585,6 +589,7 @@ public class GameUIController : MonoBehaviour
             if (loopHitTimer >= loopHitInterval)
             {
                 loopHitTimer -= loopHitInterval;
+                if (ChainsawAttacked != null) ChainsawAttacked();
                 Land();
             }
         }

@@ -75,7 +75,9 @@ public class GameSounds : MonoBehaviour
     {
         if (Instance != null || FindAnyObjectByType<GameSounds>() != null) return;
         if (FindAnyObjectByType<GameUIController>() == null) return;
-        new GameObject("GameSounds").AddComponent<GameSounds>();
+        GameObject go = new GameObject("GameSounds");
+        go.AddComponent<GameSounds>();
+        go.AddComponent<ChainsawSound>();   // 전기톱 공격 소리
     }
 
     void Awake()

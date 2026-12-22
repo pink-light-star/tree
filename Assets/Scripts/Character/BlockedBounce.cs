@@ -47,7 +47,11 @@ public class BlockedBounce : MonoBehaviour
     {
         if (result != FarmTree.StrikeResult.Blocked) return;
         if (player.ui != null) player.ui.StopLoop();   // 전기톱은 튕기면 꺼짐
-        player.Knock(-player.Facing, distance, seconds);
+        // 튕긴 나무의 반대쪽으로 (옆 · 위 · 아래 중 하나)
+        Vector2 away = player.transform.position - tree.transform.position;
+        if (Mathf.Abs(away.x) > Mathf.Abs(away.y)) away = new Vector2(Mathf.Sign(away.x), 0f);
+        else away = new Vector2(0f, Mathf.Sign(away.y));
+        player.Knock(away, distance, seconds);
 
         Bang(Vector2.Lerp(player.transform.position, tree.transform.position, between));
     }

@@ -7,7 +7,7 @@ using UnityEngine;
 public class PlayerFootsteps : MonoBehaviour
 {
     public AudioClip[] clips;
-    [Range(0f, 1f)] public float volume = 1f;
+    [Range(0f, 1f)] public float volume = 0.45f;
     [Tooltip("걸을 때마다 음 높이를 이만큼 랜덤으로 (반복되는 느낌 줄이기)")]
     public float pitchJitter = 0.08f;
     [Tooltip("달릴 때 음 높이를 조금 올림")]
