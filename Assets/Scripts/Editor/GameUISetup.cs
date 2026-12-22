@@ -274,12 +274,24 @@ public static class GameUISetup
         ctrl.inventorySlots = new Image[InventorySlots];
         for (int i = 0; i < InventorySlots; i++) ctrl.inventorySlots[i] = SlotBox(grid, "Slot" + i, FirstSprite(SlotArt));
 
-        // 캐릭터 (장착한 무기를 크게)
+        // 캐릭터 (농장에 있는 모습 그대로: CharacterPreview)
         var chr = Column(row, "Character", "캐릭터");
-        var box = Box(chr, "CharacterBox", Center, Center, Vector2.zero, new Vector2(256, 272));
+        var box = Box(chr, "CharacterBox", Center, Center, Vector2.zero, new Vector2(320, 272));
         AddImage(box, null, new Color32(140, 140, 148, 255), raycast: false);
-        Fixed(box, 256, 272);
+        Fixed(box, 320, 272);
+        var preview = box.gameObject.AddComponent<CharacterPreview>();
+        var previewSo = new SerializedObject(preview);
+        previewSo.FindProperty("body").objectReferenceValue = AddImage(Box(box, "Body", Center, Center, Vector2.zero, new Vector2(120, 200)), null, White, raycast: false);
+        previewSo.FindProperty("weapon").objectReferenceValue = AddImage(Box(box, "HeldWeapon", Center, Center, Vector2.zero, new Vector2(64, 64)), null, White, raycast: false);
+        var previewHands = previewSo.FindProperty("hands");
+        previewHands.arraySize = 2;
+        for (int i = 0; i < 2; i++)
+            previewHands.GetArrayElementAtIndex(i).objectReferenceValue = AddImage(Box(box, "Hand" + (i + 1), Center, Center, Vector2.zero, new Vector2(28, 28)), null, White, raycast: false);
+        var standing = TeamArtSetup.LoadCharacterFrames("idle");
+        if (standing.Length > 0) previewSo.FindProperty("standing").objectReferenceValue = standing[0];
         var canvas = Box(box, "WeaponCanvas", Center, Center, Vector2.zero, new Vector2(192, 192));
+        previewSo.FindProperty("weaponOnly").objectReferenceValue = canvas.gameObject;
+        previewSo.ApplyModifiedPropertiesWithoutUndo();
         ctrl.weaponFrame = AddImage(Box(canvas, "WeaponFrame", new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(64, 64)), null, White, raycast: false);
         ctrl.slashFrame = AddImage(Box(canvas, "SlashFrame", new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(64, 64)), null, White, raycast: false);
 
