@@ -316,7 +316,8 @@ public static class TeamArtSetup
             so.FindProperty("look").objectReferenceValue = tree.crown;
             SetArray(so.FindProperty("idle"), idle);
             SetArray(so.FindProperty("run"), new Sprite[0]);
-            SetArray(so.FindProperty("hit"), new Sprite[0]);   // 맞으면 FarmTree 가 흔들어 줌
+            SetArray(so.FindProperty("hit"), LoadFrames(TreeDir, "tree" + n + "_hit"));   // 빨갛게 (흔들리는 건 FarmTree)
+            so.FindProperty("hitFps").floatValue = 10f;
             so.FindProperty("deathFps").floatValue = 10f;
             SetArray(so.FindProperty("death"), LoadFrames(TreeDir, "tree" + n + "_death"));
             so.ApplyModifiedPropertiesWithoutUndo();

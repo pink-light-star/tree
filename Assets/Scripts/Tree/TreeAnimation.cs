@@ -20,7 +20,7 @@ public class TreeAnimation : MonoBehaviour
     [SerializeField] private float idleFps = 8f;
     [SerializeField] private float walkFps = 9f;
     [SerializeField] private float fleeFps = 16f;
-    [SerializeField] private float hitFps = 14f;
+    [SerializeField] private float hitFps = 10f;
     [SerializeField] private float deathFps = 10f;
 
     private Sprite[] current;
@@ -51,7 +51,7 @@ public class TreeAnimation : MonoBehaviour
     {
         if (who != tree) return;
         if (result == FarmTree.StrikeResult.Felled) PlayOnce(death, true);
-        else PlayOnce(hit, false);
+        else if (result == FarmTree.StrikeResult.Damaged) PlayOnce(hit, false);   // 무기 단계가 낮아 막히면(데미지 0) 안 나옴
     }
 
     private void PlayOnce(Sprite[] sprites, bool isDeath)

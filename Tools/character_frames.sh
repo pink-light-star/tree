@@ -20,7 +20,7 @@ done
 ls "$OUT" | grep -c png
 
 # ---- 나무 (성윤지): 1=초록(참나무·소나무), 2=노랑(자작나무), 3=검정(단풍나무) ----
-# 서 있기(idle)와 쓰러지기(death, 마지막 장이 그루터기)만 있음. 예전 통나무 캐릭터는 원본 파일만 남아 있음
+# 서 있기(idle), 맞기(hit), 쓰러지기(death, 마지막 장이 그루터기)가 있음. 예전 통나무 캐릭터는 원본 파일만 남아 있음
 T=Assets/Art/Trees
 TO=Assets/Art/Trees/Frames
 mkdir -p "$TO"
@@ -28,6 +28,8 @@ i=1
 for src in "나무" "나무 2" "나무 3"; do
   "$A" -b "$T/$src idle.aseprite"  --save-as "$TO/tree${i}_idle_{frame}.png"
   "$A" -b "$T/$src death.aseprite" --save-as "$TO/tree${i}_death_{frame}.png"
+  # 맞기: 첫 장은 평소 그림이라 빼고 빨간 장만 (맞자마자 빨개지게)
+  "$A" -b "$T/나무 $i hit.aseprite" --frame-range 1,2 --save-as "$TO/tree${i}_hit_{frame}.png"
   i=$((i+1))
 done
 # 로딩 화면의 나무 = 초록 나무
