@@ -193,6 +193,24 @@ public static class TeamArtSetup
         EditorUtility.SetDirty(player);
         EditorUtility.SetDirty(player.body);
 
+        // 무기 자루를 쥔 손 2개
+        Sprite handSprite = LoadSingle(CharacterDir + "hand_0.png");
+        player.heldHands = new SpriteRenderer[2];
+        for (int i = 0; i < player.heldHands.Length; i++)
+        {
+            Transform hand = player.transform.Find("Hand" + (i + 1));
+            if (hand == null)
+            {
+                hand = new GameObject("Hand" + (i + 1)).transform;
+                hand.SetParent(player.transform, false);
+                hand.gameObject.AddComponent<SpriteRenderer>();
+            }
+            player.heldHands[i] = hand.GetComponent<SpriteRenderer>();
+            player.heldHands[i].sprite = handSprite;
+            player.heldHands[i].enabled = false;
+            player.heldHands[i].sortingOrder = 2;
+        }
+
         PlayerAnimation anim = player.GetComponent<PlayerAnimation>();
         if (anim == null) anim = player.gameObject.AddComponent<PlayerAnimation>();
         SerializedObject so = new SerializedObject(anim);

@@ -21,6 +21,10 @@ public class PlayerAnimation : MonoBehaviour
     [Tooltip("Shift 로 달릴 때 달리기 그림을 이만큼 더 빨리")]
     [SerializeField] private float sprintSpeedUp = 1.4f;
 
+    [Header("그림마다 상체가 내려간 정도 (픽셀) — 무기와 손이 같이 움직임")]
+    [SerializeField] private int[] idleSink = { 0, 0, 1, 1, 2, 2 };
+    [SerializeField] private int[] runSink = { 0, 0, 2, 2, 0, 0, 2, 2 };
+
     private Sprite[] current;
     private float timer;
     private int frame;
@@ -57,6 +61,9 @@ public class PlayerAnimation : MonoBehaviour
 
         bool left = player.Facing.x < 0f;
         body.flipX = moving && runFacesLeft ? !left : left;
+
+        int[] sink = moving ? runSink : idleSink;
+        if (sink != null && frame < sink.Length) player.LowerHeld(sink[frame]);
     }
 
     // 다른 동작으로 바뀔 때만 처음부터

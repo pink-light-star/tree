@@ -39,15 +39,16 @@ public static class GameUISetup
     static Font UIFont => font != null ? font : font = LoadFont(FontPath);
     static Font UIBoldFont => boldFont != null ? boldFont : boldFont = LoadFont(BoldFontPath);
 
-    // 상점에서 파는 물건 (임시: 묘목 4개 + 무기 2개). 씬을 만든 뒤 Inspector 에서 바꿔도 됨.
-    static readonly (string name, string icon, int price)[] ShopItems =
+    // 상점에서 파는 물건. 씬을 만든 뒤 Inspector 에서 바꿔도 됨.
+    //   weapon: 사면 생기는 무기 (아래 Weapons 에서 몇 번째인지, 1부터) · 0 이면 아직 준비 중이라 안 팜
+    static readonly (string name, string icon, int price, int weapon)[] ShopItems =
     {
-        ("소나무 묘목", "Assets/Art/Placeholder/tree_pine.png", 45),
-        ("참나무 묘목", "Assets/Art/Placeholder/tree_oak.png", 80),
-        ("자작나무 묘목", "Assets/Art/Placeholder/tree_birch.png", 120),
-        ("단풍나무 묘목", "Assets/Art/Placeholder/tree_maple.png", 250),
-        ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", 300),
-        ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 999),
+        ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", 25, 2),
+        ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 50, 3),
+        ("소나무 묘목", "Assets/Art/Placeholder/tree_pine.png", 45, 0),
+        ("참나무 묘목", "Assets/Art/Placeholder/tree_oak.png", 80, 0),
+        ("자작나무 묘목", "Assets/Art/Placeholder/tree_birch.png", 120, 0),
+        ("단풍나무 묘목", "Assets/Art/Placeholder/tree_maple.png", 250, 0),
     };
 
     // 무기 목록. 몸 그림(body)은 Assets/Art/Character/Frames/<body>_N.png 이고 무기 그림과 프레임이 1:1 로 짝
@@ -62,15 +63,20 @@ public static class GameUISetup
         public bool loop, left, bladeOut, fxLeft;
         public int tier, hit, fxHit;
         public Vector2 carry, sideAt, downAt, upAt;
+        public Vector2[] hands;   // 들고만 있을 때 자루를 쥔 손 (carry 와 같은 기준)
+        public bool buy;          // 상점에서 사야 하는 무기
     }
     static readonly WeaponDef[] Weapons =
     {
-        new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, left = true, hit = 5, carry = new Vector2(0.31f, -0.22f), bladeOut = true,
+        new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, left = true, hit = 5, carry = new Vector2(0.19f, -0.22f), bladeOut = true,
+            hands = new[] { new Vector2(0.19f, -0.125f), new Vector2(0.34f, 0.03f) },
             fx = SlashPath, fxLeft = true, fxHit = 2, sideAt = new Vector2(0.25f, -0.34f) },
-        new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", body = "chainsaw", loop = true, tier = 2, left = true,
+        new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", body = "chainsaw", loop = true, tier = 2, left = true, buy = true,
+            hands = new[] { new Vector2(-0.31f, -0.09f) },
             fx = "Assets/Art/Effects/chainsaw_grind_fx.aseprite", fxSide = "Grind_Left", fxDown = "Grind_Down", fxUp = "Grind_Up", fxLeft = true,
             sideAt = new Vector2(0.25f, 0.03f), downAt = new Vector2(0.19f, -1f), upAt = new Vector2(0.19f, 0.38f) },
-        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, left = true, hit = 9, carry = new Vector2(0.34f, -0.09f),
+        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, left = true, hit = 9, buy = true, carry = new Vector2(0.25f, -0.125f),
+            hands = new[] { new Vector2(0.16f, -0.28f), new Vector2(0.34f, -0.06f) },
             fx = "Assets/Art/Effects/greataxe_slam_fx.aseprite", fxSide = "Slam_Down", fxLeft = true, fxHit = 3,
             // 도끼는 어느 쪽을 봐도 옆의 땅을 찍으니, 땅이 갈라지는 Slam_Down 을 도끼날이 닿는 자리에 (Slam_Left/Right/Up 은 궤적이 도끼와 반대라 안 씀)
             sideAt = new Vector2(0.78f, -0.63f) },
@@ -168,7 +174,7 @@ public static class GameUISetup
         foreach (var w in Weapons)
             ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier,
                 body = TeamArtSetup.LoadCharacterFrames(w.body),
-                facesLeft = w.left, carryOffset = w.carry, carryBladeOut = w.bladeOut, impactFrame = w.hit,
+                facesLeft = w.left, carryOffset = w.carry, carryBladeOut = w.bladeOut, carryHands = w.hands, mustBuy = w.buy, impactFrame = w.hit,
                 effect = LoadAnim(w.fx, w.fxSide),
                 effectFacesLeft = w.fxLeft, effectImpactFrame = w.fxHit, effectOffset = w.sideAt,
                 effectDown = w.fxDown != null ? LoadAnim(w.fx, w.fxDown) : null, effectDownOffset = w.downAt,
@@ -320,7 +326,7 @@ public static class GameUISetup
         var shop = holder.gameObject.AddComponent<ShopUI>();
         shop.game = ctrl;
         ctrl.shop = shop;
-        shop.items = ShopItems.Select(i => new ShopItem { displayName = i.name, icon = FirstSprite(i.icon), price = i.price }).ToArray();
+        shop.items = ShopItems.Select(i => new ShopItem { displayName = i.name, icon = FirstSprite(i.icon), price = i.price, weapon = i.weapon, notReady = i.weapon == 0 }).ToArray();
 
         var window = FullScreen(holder, "ShopWindow");
         shop.window = window.gameObject;

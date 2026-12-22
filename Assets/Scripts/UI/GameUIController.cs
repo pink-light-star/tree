@@ -30,6 +30,10 @@ public class WeaponEntry
     public Vector2 carryOffset;
     [Tooltip("들고만 있을 때 날이 몸 쪽을 보는 무기면 켜기 (날이 바깥을 보게 돌려서 듦)")]
     public bool carryBladeOut;
+    [Tooltip("휘두르지 않을 때 자루를 쥔 손 자리들: 오른쪽을 볼 때 몸 가운데에서 몇 칸 (손은 2개까지)")]
+    public Vector2[] carryHands;
+    [Tooltip("켜면 처음에는 없고 상점에서 사야 생김")]
+    public bool mustBuy;
     [Tooltip("무기가 나무에 닿는 프레임 번호 (0부터). 이때 나무가 맞고 이펙트가 터짐. 0 이면 애니메이션이 끝날 때")]
     [Min(0)] public int impactFrame;
 
@@ -212,6 +216,8 @@ public class GameUIController : MonoBehaviour
     public bool IsCarrying => equipped >= 0 && !swinging && !weapons[equipped].loopIdle;
     public Vector2 CarryOffset => equipped >= 0 ? weapons[equipped].carryOffset : Vector2.zero;
     public bool CarryBladeOut => equipped >= 0 && weapons[equipped].carryBladeOut;
+    // 자루를 쥔 손 자리 (휘두르는 중이거나 무기가 없으면 null: 공격 그림에는 손이 그려져 있음)
+    public Vector2[] CarryHands => equipped >= 0 && !swinging ? weapons[equipped].carryHands : null;
     // 무기 캔버스 크기 (몸과 무기를 캔버스 가운데끼리 맞출 때 씀)
     public int WeaponCanvasSize => equipped >= 0 && weapons[equipped].anim != null ? weapons[equipped].anim.canvasSize : 64;
     // 공격할 때 몸 그림: 지금 무기 프레임과 짝인 그림 (공격 중이 아니거나 그림이 없으면 null)
@@ -257,6 +263,7 @@ public class GameUIController : MonoBehaviour
     Image equipIcon, hotbarEquipIcon;
 
     int[] slots;
+    bool[] owned;           // 갖고 있는 무기
     int equipped = -1;
     int weaponFrameIndex;
     float weaponTimer;
@@ -311,8 +318,8 @@ public class GameUIController : MonoBehaviour
         if (settingsClose != null) settingsClose.onClick.AddListener(() => SetSettingsOpen(false));
 
         slots = new int[slotIcons.Count];
-        for (int s = 0; s < slots.Length; s++) slots[s] = s < weapons.Count ? s : -1;
-        if (startEquipped >= 0 && startEquipped < weapons.Count) ClickSlot(startEquipped);
+        FillStartWeapons();
+        if (startEquipped >= 0 && startEquipped < weapons.Count) ClickSlot(System.Array.IndexOf(slots, startEquipped));
 
         inventoryWindow.SetActive(false);
         SetSettingsOpen(false);
@@ -381,6 +388,35 @@ public class GameUIController : MonoBehaviour
         swinging = false;
         loopOn = false;
         Refresh();
+    }
+
+    // 처음 갖고 있는 무기만 앞 칸부터 (Must Buy 인 무기는 상점에서 사야 함)
+    void FillStartWeapons()
+    {
+        owned = new bool[weapons.Count];
+        for (int s = 0; s < slots.Length; s++) slots[s] = -1;
+        int next = 0;
+        for (int w = 0; w < weapons.Count; w++)
+        {
+            if (weapons[w].mustBuy || next >= slots.Length) continue;
+            owned[w] = true;
+            slots[next] = w;
+            next++;
+        }
+    }
+
+    public bool HasWeapon(int w) => owned != null && w >= 0 && w < owned.Length && owned[w];
+
+    // 새 무기를 인벤토리 첫 빈 칸에 넣기. 이미 있거나 칸이 없으면 false
+    public bool GiveWeapon(int w)
+    {
+        if (!bound || w < 0 || w >= weapons.Count || HasWeapon(w)) return false;
+        int empty = System.Array.IndexOf(slots, -1);
+        if (empty < 0) return false;
+        owned[w] = true;
+        slots[empty] = w;
+        Refresh();
+        return true;
     }
 
     // ---- 휘두르기 ----
@@ -473,7 +509,7 @@ public class GameUIController : MonoBehaviour
         swinging = false;
         slashFrameIndex = -1;
         fx = null;
-        for (int s = 0; s < slots.Length; s++) slots[s] = s < weapons.Count ? s : -1;
+        FillStartWeapons();
         Refresh();
     }
 

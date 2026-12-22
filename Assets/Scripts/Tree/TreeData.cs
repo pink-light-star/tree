@@ -21,6 +21,9 @@ public class TreeData : ScriptableObject
     [Tooltip("쓰러진 뒤 다시 자라기까지 걸리는 시간(초)")]
     [Min(0f)] public float regrowSeconds = 20f;
 
+    [Tooltip("베면 받는 코인")]
+    [Min(0)] public int coins = 5;
+
     [Header("움직임")]
     [Tooltip("평소 어슬렁거리는 속도")]
     public float wanderSpeed = 1.2f;
@@ -43,6 +46,7 @@ public class TreeData : ScriptableObject
             tree.hitsToFell = hitsToFell;
             tree.tier = tier;
             tree.regrowSeconds = regrowSeconds;
+            tree.coins = coins;
             if (crownSprite != null && tree.crown != null) tree.crown.sprite = crownSprite;
             if (stumpSprite != null && tree.stump != null) tree.stump.sprite = stumpSprite;
         }

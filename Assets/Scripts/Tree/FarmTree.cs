@@ -13,6 +13,8 @@ public class FarmTree : MonoBehaviour
     [Tooltip("나무 단계. 이보다 낮은 단계 무기로는 데미지가 안 들어감")]
     [Min(1)] public int tier = 1;
     public float regrowSeconds = 20f;
+    [Tooltip("베면 받는 코인")]
+    [Min(0)] public int coins = 5;
     [Tooltip("나무 그림 (줄기+잎). 쓰러지면 숨김")]
     public SpriteRenderer crown;
     [Tooltip("그루터기 그림. 쓰러지면 보임")]

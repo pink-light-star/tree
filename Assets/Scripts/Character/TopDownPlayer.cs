@@ -12,6 +12,8 @@ public class TopDownPlayer : MonoBehaviour
     [Tooltip("손에 든 무기 (UI 와 같은 aseprite 애니메이션 프레임을 보여 줌)")]
     public SpriteRenderer heldWeapon;
     public SpriteRenderer heldSlash;
+    [Tooltip("무기를 들고만 있을 때 자루 위에 얹는 손 (Animator 가 없을 때)")]
+    public SpriteRenderer[] heldHands;
 
     // 두 가지 방식이 같이 들어 있음 (통합본):
     //  - Animator 가 있으면 (박채완 님 Main 씬: Player.controller) → Animator 로 걷기·공격 모션, 공격 모션의 손에 무기를 붙임
@@ -347,6 +349,7 @@ public class TopDownPlayer : MonoBehaviour
             heldWeapon.transform.localPosition = new Vector3(left ? -hold.x : hold.x, bodyCenter + hold.y, 0f) - toCenter;
             heldWeapon.sortingOrder = 1;   // 뒷모습 그림이 없어서 위를 볼 때도 항상 몸 앞에
         }
+        PlaceHands(left);
         var s = ui.CurrentSlashSprite;
         if (heldSlash != null)
         {
@@ -359,6 +362,33 @@ public class TopDownPlayer : MonoBehaviour
             heldSlash.transform.localPosition = new Vector3(mirror ? -o.x : o.x, o.y, 0f);
             heldSlash.sortingOrder = ui.EffectIsUp ? -1 : 2;   // 위쪽 이펙트는 몸 뒤에서
         }
+    }
+
+    // 서기·걷기 그림에는 손이 없어서, 무기 자루 위에 손을 얹어 쥔 것처럼 보이게
+    void PlaceHands(bool left)
+    {
+        if (heldHands == null) return;
+        Vector2[] at = ui.CarryHands;
+        for (int i = 0; i < heldHands.Length; i++)
+        {
+            SpriteRenderer hand = heldHands[i];
+            if (hand == null) continue;
+            hand.enabled = at != null && i < at.Length && hand.sprite != null;
+            if (!hand.enabled) continue;
+            Vector3 center = new Vector3(left ? -at[i].x : at[i].x, BodyCanvasHeight * 0.5f / ArtPixelsPerUnit + at[i].y, 0f);
+            hand.transform.localPosition = center - hand.sprite.bounds.center;
+            hand.sortingOrder = 2;
+        }
+    }
+
+    // 몸이 숨 쉬거나 걸으며 내려간 만큼 무기와 손도 내림 (PlayerAnimation 이 그림을 고른 뒤 부름)
+    public void LowerHeld(float pixels)
+    {
+        Vector3 down = new Vector3(0f, pixels / ArtPixelsPerUnit, 0f);
+        if (heldWeapon != null) heldWeapon.transform.localPosition -= down;
+        if (heldHands == null) return;
+        foreach (SpriteRenderer hand in heldHands)
+            if (hand != null && hand.enabled) hand.transform.localPosition -= down;
     }
 
     // 공격 모션을 멈추고 서 있는 모션으로 즉시 돌아감.
@@ -517,7 +547,11 @@ public class TopDownPlayer : MonoBehaviour
             int power = 1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, ui.Equipped)));
             bool felled = tree.Strike(Facing, power, ui.EquippedTier) == FarmTree.StrikeResult.Felled;
             // 나무 추가 획득 스킬
-            if (felled) ui.AddTrees(1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.TreeGain))));
+            if (felled)
+            {
+                ui.AddTrees(1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.TreeGain))));
+                ui.EarnCoins(tree.coins);   // 코인 획득 스킬이 붙음
+            }
         }
         else if (target is WanderMob mob)
         {

@@ -13,6 +13,10 @@ public class ShopItem
     [Min(0)] public int price = 10;
     [Tooltip("물건을 고르면 상인이 하는 말 (비우면 기본 말)")]
     [TextArea] public string merchantLine = "";
+    [Tooltip("사면 생기는 무기: GameUIController > Weapons 에서 몇 번째인지 (1부터). 0 = 무기가 아님")]
+    [Min(0)] public int weapon;
+    [Tooltip("켜면 아직 안 팜 (코인을 받지 않음)")]
+    public bool notReady;
 }
 
 // 상점 창 (레거시 UI) + 상인 대사 창.
@@ -37,6 +41,11 @@ public class ShopUI : MonoBehaviour
     [TextArea] public string boughtLine = "고마워! {0}, 잘 써.";
     [Tooltip("{0} = 모자란 코인")]
     [TextArea] public string poorLine = "음… 코인이 {0}개 모자라.";
+    [Tooltip("{0} = 물건 이름")]
+    [TextArea] public string ownedLine = "{0}? 그건 벌써 갖고 있잖아.";
+    [Tooltip("{0} = 물건 이름")]
+    [TextArea] public string notReadyLine = "{0}? 그건 아직 준비 중이야.";
+    [TextArea] public string bagFullLine = "가방에 빈 칸이 없어!";
     [TextArea] public string goodbyeLine = "또 와!";
     [Tooltip("1초에 나오는 글자 수")]
     public float charsPerSecond = 28f;
@@ -139,7 +148,9 @@ public class ShopUI : MonoBehaviour
         {
             Select(i);
             var it = items[i];
-            Say(string.IsNullOrEmpty(it.merchantLine) ? string.Format(selectLine, it.displayName, PriceOf(it)) : it.merchantLine);
+            if (IsOwned(it)) Say(string.Format(ownedLine, it.displayName));
+            else if (it.notReady) Say(string.Format(notReadyLine, it.displayName));
+            else Say(string.IsNullOrEmpty(it.merchantLine) ? string.Format(selectLine, it.displayName, PriceOf(it)) : it.merchantLine);
         }
     }
 
@@ -150,10 +161,18 @@ public class ShopUI : MonoBehaviour
         return Mathf.RoundToInt(it.price * (1f - off / 100f));
     }
 
+    // 이미 갖고 있는 무기인지
+    bool IsOwned(ShopItem it)
+    {
+        return it.weapon > 0 && game != null && game.HasWeapon(it.weapon - 1);
+    }
+
     public bool Buy(int i)
     {
         if (!bound || i < 0 || i >= items.Length || items[i] == null) return false;
         var it = items[i];
+        if (IsOwned(it)) { Say(string.Format(ownedLine, it.displayName)); return false; }
+        if (it.notReady) { Say(string.Format(notReadyLine, it.displayName)); return false; }
         int price = PriceOf(it);
         int coins = game != null ? game.Coins : 0;
         if (coins < price)
@@ -161,7 +180,9 @@ public class ShopUI : MonoBehaviour
             Say(string.Format(poorLine, price - coins));
             return false;
         }
+        if (it.weapon > 0 && game != null && !game.GiveWeapon(it.weapon - 1)) { Say(bagFullLine); return false; }
         if (game != null) game.AddCoins(-price);
+        RefreshSlots();
         Say(string.Format(boughtLine, it.displayName));
         Bought?.Invoke(it);
         return true;
@@ -192,7 +213,7 @@ public class ShopUI : MonoBehaviour
                 }
             }
             if (priceLabels != null && i < priceLabels.Length && priceLabels[i] != null)
-                priceLabels[i].text = it != null ? PriceOf(it).ToString() : "";
+                priceLabels[i].text = it == null ? "" : IsOwned(it) ? "보유" : it.notReady ? "준비" : PriceOf(it).ToString();
         }
     }
 
