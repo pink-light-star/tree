@@ -116,11 +116,24 @@ public class TopDownPlayer : MonoBehaviour
     Rigidbody2D rb;
     Vector2 move;
     float walkBob;
+    Vector2 knockDir;          // 튕겨 나가는 방향
+    float knockDistance, knockSeconds, knockTime;   // knockTime < knockSeconds 인 동안 튕겨 나가는 중
     int stepCount = -1;   // 지금까지 디딘 걸음 (-1 = 서 있음)
     bool faceRight;   // 마지막으로 바라본 좌우 방향 (위/아래로 갈 때도 유지)
 
     // 바라보는 방향 바꾸기 (컷신·테스트용)
     public void Face(Vector2 dir) { if (dir.sqrMagnitude > 0f) Facing = dir.normalized; }
+
+    public bool IsKnocked => knockTime < knockSeconds;
+
+    // 뒤로 튕겨 나가기: distance 칸을 seconds 초 동안 (처음에 빠르고 점점 느리게). 그동안은 걷지 못함
+    public void Knock(Vector2 dir, float distance, float seconds)
+    {
+        knockDir = dir.normalized;
+        knockDistance = distance;
+        knockSeconds = Mathf.Max(0.02f, seconds);
+        knockTime = 0f;
+    }
 
     void Awake()
     {
@@ -187,7 +200,9 @@ public class TopDownPlayer : MonoBehaviour
         // 휘두르는 동안은 제자리 (농장 게임 느낌)
         // 전기톱이 켜져 있는 동안도 제자리 (움직이지 못함)
         if (ui != null && (ui.IsSwinging || ui.IsLoopOn)) move = Vector2.zero;
+        if (IsKnocked) move = Vector2.zero;
         move *= run ? runSpeed * SkillTree.Multiplier(SkillStat.RunSpeed) : walkSpeed * SkillTree.Multiplier(SkillStat.WalkSpeed);
+        if (ui != null) move *= ui.EquippedMoveSpeed;   // 전기톱처럼 무거운 무기를 들면 느려짐
 
         bool moving = move.sqrMagnitude > 0.01f;
         IsMoving = moving;
@@ -230,6 +245,13 @@ public class TopDownPlayer : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (IsKnocked)
+        {
+            float middle = Mathf.Min(1f, (knockTime + Time.fixedDeltaTime * 0.5f) / knockSeconds);
+            rb.linearVelocity = knockDir * (2f * knockDistance / knockSeconds * (1f - middle));
+            knockTime += Time.fixedDeltaTime;
+            return;
+        }
         rb.linearVelocity = move;
     }
 

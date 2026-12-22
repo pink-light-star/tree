@@ -22,6 +22,8 @@ public class WeaponEntry
     public bool loopIdle;
     [Tooltip("무기 단계. 나무 단계보다 낮으면 그 나무는 안 베어짐 (돌 때린 것처럼 튕김)")]
     [Min(1)] public int tier = 1;
+    [Tooltip("들고 있을 때 걷기·달리기 속도 배율. 1 = 그대로, 0.75 = 25% 느려짐 (무거운 무기)")]
+    [Range(0.1f, 2f)] public float moveSpeed = 1f;
     [Tooltip("이 무기로 공격할 때 몸 그림. 무기 그림과 프레임을 1:1 로 같이 넘김 (비우면 평소 그림)")]
     public Sprite[] body;
     [Tooltip("무기 그림이 왼쪽으로 내려찍게 그려졌으면 켜기 (오른쪽을 볼 때 뒤집음)")]
@@ -153,6 +155,10 @@ public class GameUIController : MonoBehaviour
     // 전기톱처럼 켜고 끄는 무기: 지금 장착 중인지 / 켜져 있는지 (loopToggle 일 때만 켜짐)
     public bool IsLoopWeapon => equipped >= 0 && equipped < weapons.Count && IsLoop(weapons[equipped]);
     public bool IsLoopOn => loopOn;
+    // 든 무기의 걷기·달리기 속도 배율 (맨손은 1)
+    public float EquippedMoveSpeed => equipped >= 0 && equipped < weapons.Count ? weapons[equipped].moveSpeed : 1f;
+    // 켜져 있는 전기톱 끄기 (단단한 나무에 튕겼을 때)
+    public void StopLoop() { loopOn = false; }
     public bool EquippedFlip => equipped >= 0 && equipped < weapons.Count && weapons[equipped].flipHorizontal;
     // 무기 이름 + 그림 파일 이름 (예: "대형 도끼 greataxe"). Display Name 이 달라도 파일 이름으로 알아볼 수 있게
     public string EquippedName

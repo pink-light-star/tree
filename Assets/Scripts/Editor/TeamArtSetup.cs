@@ -211,6 +211,14 @@ public static class TeamArtSetup
             player.heldHands[i].sortingOrder = 2;
         }
 
+        // 무기 단계가 낮아 튕길 때: 쾅 이펙트 + 뒤로 밀려남
+        BlockedBounce bounce = player.GetComponent<BlockedBounce>();
+        if (bounce == null) bounce = player.gameObject.AddComponent<BlockedBounce>();
+        SerializedObject bounceSo = new SerializedObject(bounce);
+        bounceSo.FindProperty("player").objectReferenceValue = player;
+        SetArray(bounceSo.FindProperty("frames"), LoadFrames("Assets/Art/Effects/Frames/", "bang"));
+        bounceSo.ApplyModifiedPropertiesWithoutUndo();
+
         PlayerAnimation anim = player.GetComponent<PlayerAnimation>();
         if (anim == null) anim = player.gameObject.AddComponent<PlayerAnimation>();
         SerializedObject so = new SerializedObject(anim);
@@ -222,7 +230,7 @@ public static class TeamArtSetup
     }
 
     // ---------- 나무 ----------
-    // 나무 종류 → 그림 번호 = 나무 단계 (1 초록: 도끼부터, 2 노랑: 전기톱부터, 3 검정: 큰 도끼만). 소나무 그림은 아직 없어서 초록을 씀
+    // 나무 종류 → 그림 번호 = 나무 단계 (1 초록: 도끼부터, 2 노랑: 큰 도끼부터, 3 검정: 전기톱만). 소나무 그림은 아직 없어서 초록을 씀
     private static int ArtNumber(string species)
     {
         if (species == "자작나무") return 2;

@@ -65,7 +65,7 @@ public class FarmTree : MonoBehaviour
         return result;
     }
 
-    // 이 단계의 무기로 몇 방에 쓰러지는지 (도끼로 초록 4방, 전기톱 3방, 큰 도끼 2방)
+    // 이 단계의 무기로 몇 방에 쓰러지는지 (초록: 도끼 4방, 큰 도끼 3방, 전기톱 2방)
     // 공격력 스킬은 1 마다 1방씩 더 줄임. 아무리 줄어도 1방
     public int HitsNeeded(int weaponTier, int power = 0)
     {
