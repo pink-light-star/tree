@@ -222,7 +222,7 @@ public static class TeamArtSetup
     }
 
     // ---------- 나무 ----------
-    // 나무 종류 → 그림 번호 (1 초록, 2 노랑, 3 검정). 소나무 그림은 아직 없어서 초록을 씀
+    // 나무 종류 → 그림 번호 = 나무 단계 (1 초록: 도끼부터, 2 노랑: 전기톱부터, 3 검정: 큰 도끼만). 소나무 그림은 아직 없어서 초록을 씀
     private static int ArtNumber(string species)
     {
         if (species == "자작나무") return 2;
@@ -258,6 +258,7 @@ public static class TeamArtSetup
             if (idle.Length > 0) data.crownSprite = idle[0];
             Sprite stump = LastDeathFrame(n);
             if (stump != null) data.stumpSprite = stump;
+            data.tier = n;
             EditorUtility.SetDirty(data);
         }
 
@@ -273,6 +274,7 @@ public static class TeamArtSetup
             Sprite stump = LastDeathFrame(n);
             if (stump != null) tree.stump.sprite = stump;
             tree.stump.transform.localPosition = Vector3.zero;
+            tree.tier = n;
             tree.tipOver = false;      // 쓰러지는 그림이 따로 있음
             tree.fallSeconds = 0.6f;
             EditorUtility.SetDirty(tree);

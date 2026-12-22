@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 박채완 님 상점(상점 NPC·상점 방·맵 이동)을 Farm 씬에 놓는다.
 // 메뉴 Tree > Add Shop NPC To Farm (다시 눌러도 예전 것을 지우고 새로 놓음)
-//  - 오른쪽 가로 길 끝의 '상점 입구'로 걸어 들어가면 상점 방(ShopRoom 프리팹, x=40)으로 이동
+//  - 오른쪽 가로 길 끝의 '상점 입구'로 걸어 들어가면 "상점으로 가시겠습니까?" → 예 → 상점 방(ShopRoom 프리팹, x=40)으로 이동
 //  - 상점 방의 상점 NPC(ShopNpc 프리팹, 박채완 님 텍스처) 앞에서 F → 골드로 사는 상점 창(ShopUI)
 //  - 상점 방 아래쪽 문으로 나가면 농장으로 돌아옴
 // 위치·카메라 값은 박채완 님 Main 씬과 같게 맞춤.
@@ -56,6 +56,8 @@ public static class ShopNpcSetup
         room.name = "ShopRoom";
         room.transform.position = RoomPos;
         room.transform.localScale = RoomScale;
+        // 바닥 그림은 항상 맨 뒤에 (같은 순서면 플레이어가 방 가운데보다 위로 갈 때 그림 뒤로 사라짐)
+        room.GetComponent<SpriteRenderer>().sortingOrder = -200;
         var back = room.GetComponentInChildren<TreeRoomTransition>(true);
         if (back != null)
         {
@@ -104,7 +106,7 @@ public static class ShopNpcSetup
             loop.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // 농장 쪽 입구 (밟으면 상점 방으로)
+        // 농장 쪽 입구 (밟으면 물어보고 상점 방으로)
         var door = new GameObject("상점 입구");
         door.transform.position = EntrancePos;
         var box = door.AddComponent<BoxCollider2D>();
@@ -117,23 +119,11 @@ public static class ShopNpcSetup
             so.FindProperty("playerPosition").vector2Value = RoomSpawn;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
-        // 표지판 글씨
-        var font = AssetDatabase.LoadAssetAtPath<Font>(FontPath);
-        var sign = new GameObject("Sign");
-        sign.transform.SetParent(door.transform, false);
-        sign.transform.localPosition = new Vector3(-0.4f, 1.9f, 0f);
-        var tm = sign.AddComponent<TextMesh>();
-        tm.text = "상점 →";
-        tm.anchor = TextAnchor.MiddleCenter;
-        tm.fontSize = 48;
-        tm.characterSize = 0.06f;
-        tm.color = new Color(1f, 0.95f, 0.75f);
-        if (font != null)
-        {
-            tm.font = font;
-            sign.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-        }
-        sign.GetComponent<MeshRenderer>().sortingOrder = 500;
+        // 표지판 글씨: 농장 쪽 입구, 상점 방의 나가는 곳 두 군데 (길 아래쪽 끝, 왼쪽 끝)
+        Color dark = new Color32(92, 50, 30, 255);   // 풀·흙길 위에서 잘 보이는 진한 나무색
+        AddSign(door.transform, EntrancePos + new Vector2(-0.4f, 1.9f), "상점 →", new Color(1f, 0.95f, 0.75f));   // 뒤가 나무 줄기라 밝게
+        AddSign(room.transform, RoomPos + new Vector2(3.4f, -4.1f), "↓ 농장으로", dark);
+        AddSign(room.transform, RoomPos + new Vector2(-6.6f, 0.2f), "← 농장으로", dark);
 
         // 안내 문구
         var ui = Object.FindAnyObjectByType<GameUIController>(FindObjectsInactive.Include);
@@ -149,5 +139,25 @@ public static class ShopNpcSetup
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log($"ShopNpcSetup: 끝 (player={(player != null)}, shopUI={(shopUI != null)}, back={(back != null)})");
+    }
+
+    static void AddSign(Transform parent, Vector2 worldPos, string text, Color color)
+    {
+        var sign = new GameObject("Sign");
+        sign.transform.position = worldPos;
+        sign.transform.SetParent(parent, true);   // 방이 늘어나 있어도 글씨는 안 늘어나게
+        var tm = sign.AddComponent<TextMesh>();
+        tm.text = text;
+        tm.anchor = TextAnchor.MiddleCenter;
+        tm.fontSize = 48;
+        tm.characterSize = 0.085f;
+        tm.color = color;
+        var font = AssetDatabase.LoadAssetAtPath<Font>(FontPath);
+        if (font != null)
+        {
+            tm.font = font;
+            sign.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+        }
+        sign.GetComponent<MeshRenderer>().sortingOrder = 500;
     }
 }

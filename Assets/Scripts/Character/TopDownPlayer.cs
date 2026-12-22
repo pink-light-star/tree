@@ -27,8 +27,8 @@ public class TopDownPlayer : MonoBehaviour
     public float walkSpeed = 4f;
     public float runSpeed = 6.5f;
     [Tooltip("휘두를 때 앞쪽 판정 거리 / 크기 (칸)")]
-    public float hitDistance = 0.9f;
-    public float hitRadius = 0.7f;
+    public float hitDistance = 1.2f;
+    public float hitRadius = 1.2f;
 
     public Vector2 Facing { get; private set; } = Vector2.down;
     [Tooltip("걸을 때 몸을 통통 튀게 (Animator 가 없고 걷는 그림이 없을 때만 켜기)")]

@@ -72,7 +72,7 @@ public static class GameUISetup
             hands = new[] { new Vector2(-0.31f, -0.09f) },
             fx = "Assets/Art/Effects/chainsaw_grind_fx.aseprite", fxSide = "Grind_Left", fxDown = "Grind_Down", fxUp = "Grind_Up", fxLeft = true,
             sideAt = new Vector2(0.25f, 0.03f), downAt = new Vector2(0.19f, -1f), upAt = new Vector2(0.19f, 0.38f) },
-        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, left = true, hit = 9, buy = true, carry = new Vector2(0.25f, -0.125f),
+        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 3, left = true, hit = 9, buy = true, carry = new Vector2(0.25f, -0.125f),
             hands = new[] { new Vector2(0.16f, -0.28f), new Vector2(0.34f, -0.06f) },
             fx = "Assets/Art/Effects/greataxe_slam_fx.aseprite", fxSide = "Slam_Down", fxLeft = true, fxHit = 3,
             // 도끼는 어느 쪽을 봐도 옆의 땅을 찍으니, 땅이 갈라지는 Slam_Down 을 도끼날이 닿는 자리에 (Slam_Left/Right/Up 은 궤적이 도끼와 반대라 안 씀)
@@ -191,6 +191,7 @@ public static class GameUISetup
         BuildSettings(root, ctrl);
         BuildShop(root, ctrl);
         SkillTreeSetup.Build(root, ctrl);   // 스킬 트리 창 (K)
+        BuildConfirm(root, ctrl);
         // 창은 숨긴 채로 둠 (씬 편집할 때 화면을 가리지 않게). Hierarchy 에서 체크하면 보임.
         ctrl.inventoryWindow.SetActive(false);
         ctrl.settingsWindow.SetActive(false);
@@ -288,6 +289,42 @@ public static class GameUISetup
         Object.DestroyImmediate(head.GetComponent<Button>());   // 머리 칸은 아직 기능 없음
     }
 
+    // 예 / 아니오 창 (상점 입구에서 물어볼 때)
+    static void BuildConfirm(Transform root, GameUIController ctrl)
+    {
+        var wood = new Color32(142, 81, 49, 255);
+        var paper = new Color32(254, 215, 135, 255);
+        var window = FullScreen(root, "ConfirmWindow");
+        var box = Box(window, "Box", Center, Center, Vector2.zero, new Vector2(620, 270));
+        AddImage(box, null, wood, raycast: true);
+        AddImage(Box(box, "Edge", Center, Center, Vector2.zero, new Vector2(604, 254)), null, new Color32(171, 109, 57, 255), raycast: false);
+        AddImage(Box(box, "Page", Center, Center, Vector2.zero, new Vector2(588, 238)), null, paper, raycast: false);
+
+        var question = AddText(Box(box, "Question", Center, Center, new Vector2(0, 48), new Vector2(560, 80)), "상점으로 가시겠습니까?", 36, TextAnchor.MiddleCenter);
+        question.font = UIBoldFont;
+        question.color = wood;
+
+        var buttons = new Button[2];
+        string[] names = { "예", "아니오" };
+        for (int i = 0; i < 2; i++)
+        {
+            var b = Box(box, i == 0 ? "YesButton" : "NoButton", Center, Center, new Vector2(-115 + 230 * i, -55), new Vector2(200, 64));
+            buttons[i] = AddButton(b, AddImage(b, null, wood, raycast: true));
+            var t = AddText(Stretch(b, "Text"), names[i], 30, TextAnchor.MiddleCenter);
+            t.font = UIBoldFont;
+            t.color = paper;
+        }
+
+        ctrl.confirm = ctrl.gameObject.AddComponent<ConfirmDialog>();
+        var so = new SerializedObject(ctrl.confirm);
+        so.FindProperty("window").objectReferenceValue = window.gameObject;
+        so.FindProperty("questionLabel").objectReferenceValue = question;
+        so.FindProperty("yesButton").objectReferenceValue = buttons[0];
+        so.FindProperty("noButton").objectReferenceValue = buttons[1];
+        so.ApplyModifiedPropertiesWithoutUndo();
+        window.gameObject.SetActive(false);
+    }
+
     // 설정 창 (설정 버튼 / Esc)
     // 설정 창에 보여 주는 조작 키 (키를 바꾸면 여기도 같이)
     static readonly (string key, string what)[] KeyGuide =
@@ -298,7 +335,7 @@ public static class GameUISetup
         ("1 ~ 8", "무기 바꾸기"),
         ("Tab / I", "인벤토리"),
         ("K", "스킬트리"),
-        ("F", "상점 (오른쪽 끝 상인 앞)"),
+        ("F", "상점 (상점 상인 앞에서)"),
         ("Esc", "설정 열기 · 창 닫기"),
     };
 

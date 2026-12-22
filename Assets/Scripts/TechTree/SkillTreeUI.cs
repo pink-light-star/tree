@@ -56,8 +56,9 @@ public class SkillTreeUI : MonoBehaviour
 
         if (keyboard[openKey].wasPressedThisFrame)
         {
+            GameUIController ui = GetComponentInParent<GameUIController>();
             if (IsOpen) Close();
-            else Open();
+            else if (ui == null || !ui.ConfirmOpen) Open();   // 예/아니오 창에 답하는 중에는 안 엶
         }
         else if (IsOpen && keyboard.escapeKey.wasPressedThisFrame)
         {

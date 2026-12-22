@@ -120,6 +120,8 @@ public class GameUIController : MonoBehaviour
     public GameObject settingsWindow;
     [Tooltip("상점 창 (열려 있으면 Tab·Esc·휘두르기를 상점이 먼저 씀)")]
     public ShopUI shop;
+    [Tooltip("예 / 아니오 창 (상점에 갈지 물어볼 때)")]
+    public ConfirmDialog confirm;
     [Tooltip("인벤토리 칸 (배경 Image + Button, 자식 Icon 이 무기 그림)")]
     public Image[] inventorySlots;
     [Tooltip("퀵슬롯 칸 = 인벤토리 앞쪽 칸과 같은 내용")]
@@ -257,7 +259,8 @@ public class GameUIController : MonoBehaviour
     public bool ShopOpen => shop != null && (shop.IsOpen || shop.ClosedFrame == Time.frameCount);
     // 스킬 트리 창 (K) 이 열려 있거나 이번 프레임에 닫혔는지
     public bool SkillsOpen => SkillTreeUI.Instance != null && (SkillTreeUI.Instance.IsOpen || SkillTreeUI.Instance.ClosedFrame == Time.frameCount);
-    public bool AnyWindowOpen => InventoryOpen || SettingsOpen || ShopOpen || SkillsOpen;
+    public bool AnyWindowOpen => InventoryOpen || SettingsOpen || ShopOpen || SkillsOpen || ConfirmOpen;
+    public bool ConfirmOpen => confirm != null && confirm.IsOpen;
 
     static readonly Key[] HotbarKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
 
@@ -357,7 +360,7 @@ public class GameUIController : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            bool shopOpen = ShopOpen || SkillsOpen;   // 상점·스킬 창이 열려 있으면 Esc 는 그 창이 닫음
+            bool shopOpen = ShopOpen || SkillsOpen || ConfirmOpen;   // 상점·스킬·예/아니오 창이 열려 있으면 Esc 는 그 창이 닫음
             if (!shopOpen && (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame)) ToggleInventory();
             if (!shopOpen && kb.escapeKey.wasPressedThisFrame) SetSettingsOpen(!SettingsOpen);
             if (!shopOpen && !SettingsOpen && spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
