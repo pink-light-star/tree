@@ -58,6 +58,9 @@ public static class ShopNpcSetup
         room.transform.localScale = RoomScale;
         // 바닥 그림은 항상 맨 뒤에 (같은 순서면 플레이어가 방 가운데보다 위로 갈 때 그림 뒤로 사라짐)
         room.GetComponent<SpriteRenderer>().sortingOrder = -200;
+        // 나가는 곳은 아래쪽 하나만: 프리팹의 왼쪽 끝 출구는 벽으로 바꿈
+        foreach (var col in room.GetComponents<BoxCollider2D>())
+            if (col.isTrigger && col.offset.x < -5f) col.isTrigger = false;
         var back = room.GetComponentInChildren<TreeRoomTransition>(true);
         if (back != null)
         {
@@ -119,11 +122,10 @@ public static class ShopNpcSetup
             so.FindProperty("playerPosition").vector2Value = RoomSpawn;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
-        // 표지판 글씨: 농장 쪽 입구, 상점 방의 나가는 곳 두 군데 (길 아래쪽 끝, 왼쪽 끝)
+        // 표지판 글씨: 농장 쪽 입구, 상점 방의 나가는 곳 (길 아래쪽 끝)
         Color dark = new Color32(92, 50, 30, 255);   // 풀·흙길 위에서 잘 보이는 진한 나무색
         AddSign(door.transform, EntrancePos + new Vector2(-0.4f, 1.9f), "상점 →", new Color(1f, 0.95f, 0.75f));   // 뒤가 나무 줄기라 밝게
         AddSign(room.transform, RoomPos + new Vector2(3.4f, -4.1f), "↓ 농장으로", dark);
-        AddSign(room.transform, RoomPos + new Vector2(-6.6f, 0.2f), "← 농장으로", dark);
 
         // 안내 문구
         var ui = Object.FindAnyObjectByType<GameUIController>(FindObjectsInactive.Include);
