@@ -26,6 +26,10 @@ public class WeaponEntry
     public Sprite[] body;
     [Tooltip("무기 그림이 왼쪽으로 내려찍게 그려졌으면 켜기 (오른쪽을 볼 때 뒤집음)")]
     public bool facesLeft;
+    [Tooltip("휘두르지 않을 때(서 있기·걷기) 앞쪽 손에 드는 위치: 오른쪽을 볼 때 몸 가운데에서 몇 칸. 전기톱처럼 계속 도는 무기는 안 씀")]
+    public Vector2 carryOffset;
+    [Tooltip("들고만 있을 때 날이 몸 쪽을 보는 무기면 켜기 (날이 바깥을 보게 돌려서 듦)")]
+    public bool carryBladeOut;
     [Tooltip("무기가 나무에 닿는 프레임 번호 (0부터). 이때 나무가 맞고 이펙트가 터짐. 0 이면 애니메이션이 끝날 때")]
     [Min(0)] public int impactFrame;
 
@@ -204,6 +208,10 @@ public class GameUIController : MonoBehaviour
     public Sprite CurrentSlashSprite => slashFrameIndex >= 0 && fx != null && fx.frames.Length > 0 ? fx.frames[slashFrameIndex] : null;
     // 무기 그림을 왼쪽 기준으로 그렸는지 (오른쪽을 볼 때 뒤집기)
     public bool WeaponFacesLeft => equipped >= 0 && weapons[equipped].facesLeft;
+    // 휘두르지 않고 앞쪽 손에 들고만 있는지 / 그때 드는 위치
+    public bool IsCarrying => equipped >= 0 && !swinging && !weapons[equipped].loopIdle;
+    public Vector2 CarryOffset => equipped >= 0 ? weapons[equipped].carryOffset : Vector2.zero;
+    public bool CarryBladeOut => equipped >= 0 && weapons[equipped].carryBladeOut;
     // 무기 캔버스 크기 (몸과 무기를 캔버스 가운데끼리 맞출 때 씀)
     public int WeaponCanvasSize => equipped >= 0 && weapons[equipped].anim != null ? weapons[equipped].anim.canvasSize : 64;
     // 공격할 때 몸 그림: 지금 무기 프레임과 짝인 그림 (공격 중이 아니거나 그림이 없으면 null)

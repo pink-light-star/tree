@@ -52,24 +52,25 @@ public static class GameUISetup
 
     // 무기 목록. 몸 그림(body)은 Assets/Art/Character/Frames/<body>_N.png 이고 무기 그림과 프레임이 1:1 로 짝
     //   left: 무기 그림이 왼쪽으로 내려찍게 그려짐 · hit: 무기가 닿는 프레임 (이때 나무가 맞음)
+    //   carry: 휘두르지 않을 때 앞쪽 손에 드는 위치 (오른쪽을 볼 때, 몸 가운데 기준 칸)
     //   fx: 이펙트 파일 · fxSide/fxDown/fxUp: 그 파일에서 옆/아래/위를 볼 때 쓸 태그 (비우면 첫 애니메이션을 모든 방향에)
     //   fxLeft: 옆 이펙트가 왼쪽을 봄 · fxHit: 이펙트의 맞는 프레임
     //   sideAt/downAt/upAt: 이펙트 자리 (발밑 기준 칸, sideAt 은 오른쪽을 볼 때)
     struct WeaponDef
     {
         public string name, path, body, fx, fxSide, fxDown, fxUp;
-        public bool loop, left, fxLeft;
+        public bool loop, left, bladeOut, fxLeft;
         public int tier, hit, fxHit;
-        public Vector2 sideAt, downAt, upAt;
+        public Vector2 carry, sideAt, downAt, upAt;
     }
     static readonly WeaponDef[] Weapons =
     {
-        new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, left = true, hit = 5,
+        new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, left = true, hit = 5, carry = new Vector2(0.31f, -0.22f), bladeOut = true,
             fx = SlashPath, fxLeft = true, fxHit = 2, sideAt = new Vector2(0.25f, -0.34f) },
         new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", body = "chainsaw", loop = true, tier = 2, left = true,
             fx = "Assets/Art/Effects/chainsaw_grind_fx.aseprite", fxSide = "Grind_Left", fxDown = "Grind_Down", fxUp = "Grind_Up", fxLeft = true,
             sideAt = new Vector2(0.25f, 0.03f), downAt = new Vector2(0.19f, -1f), upAt = new Vector2(0.19f, 0.38f) },
-        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, left = true, hit = 9,
+        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, left = true, hit = 9, carry = new Vector2(0.34f, -0.09f),
             fx = "Assets/Art/Effects/greataxe_slam_fx.aseprite", fxSide = "Slam_Down", fxLeft = true, fxHit = 3,
             // 도끼는 어느 쪽을 봐도 옆의 땅을 찍으니, 땅이 갈라지는 Slam_Down 을 도끼날이 닿는 자리에 (Slam_Left/Right/Up 은 궤적이 도끼와 반대라 안 씀)
             sideAt = new Vector2(0.78f, -0.63f) },
@@ -167,7 +168,7 @@ public static class GameUISetup
         foreach (var w in Weapons)
             ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier,
                 body = TeamArtSetup.LoadCharacterFrames(w.body),
-                facesLeft = w.left, impactFrame = w.hit,
+                facesLeft = w.left, carryOffset = w.carry, carryBladeOut = w.bladeOut, impactFrame = w.hit,
                 effect = LoadAnim(w.fx, w.fxSide),
                 effectFacesLeft = w.fxLeft, effectImpactFrame = w.fxHit, effectOffset = w.sideAt,
                 effectDown = w.fxDown != null ? LoadAnim(w.fx, w.fxDown) : null, effectDownOffset = w.downAt,

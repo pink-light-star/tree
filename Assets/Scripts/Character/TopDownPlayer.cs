@@ -333,12 +333,19 @@ public class TopDownPlayer : MonoBehaviour
         {
             heldWeapon.sprite = w;
             heldWeapon.enabled = w != null;
-            heldWeapon.flipX = ui.WeaponFacesLeft ? !left : left;
-            // 몸과 무기는 캔버스 가운데끼리 겹치게 그려져 있음. 둘 다 기준점이 아래 가운데라서 높이 차이의 절반만큼 내림
-            float centerY = (BodyCanvasHeight - ui.WeaponCanvasSize) * 0.5f / ArtPixelsPerUnit;
-            heldWeapon.transform.localPosition = new Vector3(left ? -weaponOffset.x : weaponOffset.x, centerY + weaponOffset.y, 0f);
-            // 뒤를 보면 무기가 몸 뒤로
-            heldWeapon.sortingOrder = Facing.y > 0f ? -1 : 1;
+            // 들고만 있을 때는 날이 앞(바라보는 쪽)으로 가게 앞쪽 손에, 공격할 때는 몸 그림과 짝이 맞게
+            bool carrying = ui.IsCarrying;
+            bool bladeOut = carrying && ui.CarryBladeOut;
+            heldWeapon.flipX = bladeOut || (!carrying && ui.WeaponFacesLeft) ? !left : left;
+            // 날이 바깥을 보게: 뒤집은 그림을 앞으로 90도 돌림 (90도라서 도트가 안 뭉개짐)
+            Quaternion turn = Quaternion.Euler(0f, 0f, !bladeOut ? 0f : left ? 90f : -90f);
+            heldWeapon.transform.localRotation = turn;
+            Vector2 hold = carrying ? weaponOffset + ui.CarryOffset : weaponOffset;
+            // 몸과 무기는 캔버스 가운데끼리 겹치게 그려져 있음. 무기 기준점(캔버스 아래 가운데)에서 가운데까지를 빼 줌
+            float bodyCenter = BodyCanvasHeight * 0.5f / ArtPixelsPerUnit;
+            Vector3 toCenter = turn * new Vector3(0f, ui.WeaponCanvasSize * 0.5f / ArtPixelsPerUnit, 0f);   // 기준점 → 무기 캔버스 가운데
+            heldWeapon.transform.localPosition = new Vector3(left ? -hold.x : hold.x, bodyCenter + hold.y, 0f) - toCenter;
+            heldWeapon.sortingOrder = 1;   // 뒷모습 그림이 없어서 위를 볼 때도 항상 몸 앞에
         }
         var s = ui.CurrentSlashSprite;
         if (heldSlash != null)
