@@ -20,10 +20,9 @@ public static class ShopNpcSetup
     static readonly Vector2 NpcPos = new Vector2(44.6f, -3f);
     static readonly Vector2 RoomCamera = new Vector2(40f, 0f);
     static readonly Vector2 RoomSpawn = new Vector2(41f, -4.5f);
-    // 농장 쪽: 맵 오른쪽 끝(x=24) 바로 안쪽, 가로 길(y=-1~0) 위
-    static readonly Vector2 EntrancePos = new Vector2(23.2f, -0.5f);
-    static readonly Vector2 FarmReturn = new Vector2(21.3f, -0.5f);
-    static readonly Vector2 FarmCamera = new Vector2(14f, -0.5f);
+    // 농장 쪽 입구: 맵 오른쪽 끝(카메라의 mapMax) 바로 안쪽. 배경 오른쪽의 나무와 덤불 사이 빈 길 높이
+    const float EntranceY = 0.4f;
+    static readonly Vector2 EntranceSize = new Vector2(1.2f, 3f);
 
     const string Hint = "   ·   오른쪽 길 끝 = 상점 (상인 앞에서 F)";
 
@@ -31,6 +30,13 @@ public static class ShopNpcSetup
     public static void Run()
     {
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+        // 배경을 바꾸면 맵 크기가 달라지므로 입구 자리는 맵 오른쪽 끝에서 계산
+        var follow = Object.FindAnyObjectByType<CameraFollow2D>();
+        float mapRight = follow != null ? follow.mapMax.x : 24f;
+        var EntrancePos = new Vector2(mapRight - EntranceSize.x / 2f, EntranceY);
+        var FarmReturn = new Vector2(mapRight - 3f, EntranceY);
+        var FarmCamera = new Vector2(mapRight - 10f, EntranceY);
 
         foreach (var name in new[] { "ShopRoom", "ShopNpc", "상점 입구" })
         {
@@ -79,7 +85,7 @@ public static class ShopNpcSetup
         door.transform.position = EntrancePos;
         var box = door.AddComponent<BoxCollider2D>();
         box.isTrigger = true;
-        box.size = new Vector2(1.2f, 2.4f);
+        box.size = EntranceSize;
         var go = door.AddComponent<ShopRoomTransition>();
         {
             var so = new SerializedObject(go);

@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
 // 팀원이 그린 배경 · 플레이어 · 나무 그림을 Farm 씬에 적용.
 //   메뉴: Tree/Apply Team Art (배경·캐릭터)
 //   - 배경: Assets/Art/Backgrounds/배경.png. 맵(카메라 범위·벽)을 배경 크기에 맞추고 임시 잔디 타일은 숨김
 //   - 플레이어: Assets/Art/Character/Frames/ (대기·달리기) → PlayerAnimation, 공격 동작은 무기마다 → GameUISetup
-//   - 나무: Assets/Art/Trees/Frames/ (나무 캐릭터 3종의 대기·달리기·맞기·쓰러짐, 남는 통나무) → TreeAnimation
+//   - 나무: Assets/Art/Trees/Frames/ (나무 3종의 서 있기·쓰러지기, 마지막 장은 그루터기) → TreeAnimation
 //   프레임 png 는 bash Tools/character_frames.sh 로 aseprite/gif 에서 뽑음.
 // Tree/Build Farm Scene 으로 씬을 새로 만들어도 마지막에 이걸 불러서 같이 적용됨.
 public static class TeamArtSetup
@@ -19,6 +20,7 @@ public static class TeamArtSetup
     private const string TreeDir = "Assets/Art/Trees/Frames/";
     private const string TreeDataDir = "Assets/Data/Trees/";
     private const float ArtPPU = 32f;            // 캐릭터·나무 그림: 32픽셀 = 1칸 (카메라와 같음)
+    private const float TreeScale = 2f;           // 나무 그림을 캐릭터보다 크게
     private const float BackgroundScale = 2.5f;  // 배경 크기 (배경 속 나무가 캐릭터보다 조금 크게)
 
     // 배경 그림에서 못 지나가는 곳 (배경.png 픽셀 좌표: 왼쪽 위가 0,0 / x, y, 가로, 세로).
@@ -183,6 +185,8 @@ public static class TeamArtSetup
         if (idle.Length == 0) { Debug.LogWarning("캐릭터 프레임이 없어요. bash Tools/character_frames.sh 를 먼저 돌려 주세요."); return; }
 
         player.bobWhenWalking = false;
+        // 몸·무기·이펙트를 한 덩어리로 앞뒤 정렬 (나무 뒤에 서면 무기만 나무 위에 떠 보이지 않게)
+        if (player.GetComponent<SortingGroup>() == null) player.gameObject.AddComponent<SortingGroup>();
         player.weaponOffset = Vector2.zero;   // 몸과 무기를 캔버스 가운데끼리 맞춤
         player.body.sprite = idle[0];
         player.body.transform.localPosition = Vector3.zero;
@@ -200,7 +204,7 @@ public static class TeamArtSetup
     }
 
     // ---------- 나무 ----------
-    // 나무 종류 → 그림 번호 (1 갈색, 2 흰색, 3 분홍빛). 소나무 그림은 아직 없어서 갈색을 씀
+    // 나무 종류 → 그림 번호 (1 초록, 2 노랑, 3 검정). 소나무 그림은 아직 없어서 초록을 씀
     private static int ArtNumber(string species)
     {
         if (species == "자작나무") return 2;
@@ -208,8 +212,23 @@ public static class TeamArtSetup
         return 1;
     }
 
+    // 쓰러지는 그림의 마지막 장 = 그루터기
+    private static Sprite LastDeathFrame(int n)
+    {
+        Sprite[] death = LoadFrames(TreeDir, "tree" + n + "_death");
+        return death.Length > 0 ? death[death.Length - 1] : null;
+    }
+
     private static void ApplyTrees()
     {
+        // 나무가 이제 안 도망가니 안내 문구도 바꿈
+        GameUIController ui = Object.FindAnyObjectByType<GameUIController>(FindObjectsInactive.Include);
+        if (ui != null && ui.hintText != null)
+        {
+            ui.hintText = ui.hintText.Replace("나무가 도망가요! 쫓아가서 베기", "나무 앞에서 휘둘러 베기");
+            EditorUtility.SetDirty(ui);
+        }
+
         // 나무 데이터(그림)도 새 그림으로 (FarmTree 가 시작할 때 데이터의 그림을 씀)
         string[] kinds = { "참나무", "소나무", "자작나무", "단풍나무" };
         for (int i = 0; i < kinds.Length; i++)
@@ -219,8 +238,8 @@ public static class TeamArtSetup
             int n = ArtNumber(kinds[i]);
             Sprite[] idle = LoadFrames(TreeDir, "tree" + n + "_idle");
             if (idle.Length > 0) data.crownSprite = idle[0];
-            Sprite drop = LoadSingle(TreeDir + "tree" + n + "_drop.png");
-            if (drop != null) data.stumpSprite = drop;
+            Sprite stump = LastDeathFrame(n);
+            if (stump != null) data.stumpSprite = stump;
             EditorUtility.SetDirty(data);
         }
 
@@ -233,31 +252,38 @@ public static class TeamArtSetup
 
             tree.crown.sprite = idle[0];
             tree.crown.transform.localPosition = Vector3.zero;
-            Sprite drop = LoadSingle(TreeDir + "tree" + n + "_drop.png");
-            if (drop != null) tree.stump.sprite = drop;
+            Sprite stump = LastDeathFrame(n);
+            if (stump != null) tree.stump.sprite = stump;
+            tree.stump.transform.localPosition = Vector3.zero;
             tree.tipOver = false;      // 쓰러지는 그림이 따로 있음
-            tree.fallSeconds = 0.9f;
+            tree.fallSeconds = 0.6f;
             EditorUtility.SetDirty(tree);
             EditorUtility.SetDirty(tree.crown);
             EditorUtility.SetDirty(tree.stump);
 
-            // 그림자를 캐릭터 크기에 맞게
+            // 그림자를 나무 크기에 맞게
             Transform shadow = tree.transform.Find("Shadow");
-            if (shadow != null) shadow.localScale = new Vector3(0.9f, 0.9f, 1f);
+            if (shadow != null) shadow.localScale = new Vector3(1.4f, 1.4f, 1f);
 
-            // 달리기 그림이 있으니 통통 튀는 건 살짝만
+            // 뿌리 박힌 나무라 걷거나 도망가지 않고, 밀리지도 않음
             WanderMob mob = tree.GetComponent<WanderMob>();
-            if (mob != null) { mob.hopHeight = 0.03f; EditorUtility.SetDirty(mob); }
+            if (mob != null) Object.DestroyImmediate(mob);
+            Rigidbody2D rb = tree.GetComponent<Rigidbody2D>();
+            if (rb != null) rb.bodyType = RigidbodyType2D.Static;
+            tree.crown.transform.parent.localScale = new Vector3(TreeScale, TreeScale, 1f);
+            CircleCollider2D trunk = tree.GetComponent<CircleCollider2D>();
+            if (trunk != null) { trunk.radius = 0.4f; trunk.offset = new Vector2(0f, 0.3f); }
 
             TreeAnimation anim = tree.GetComponent<TreeAnimation>();
             if (anim == null) anim = tree.gameObject.AddComponent<TreeAnimation>();
             SerializedObject so = new SerializedObject(anim);
             so.FindProperty("tree").objectReferenceValue = tree;
-            so.FindProperty("mob").objectReferenceValue = mob;
+            so.FindProperty("mob").objectReferenceValue = null;
             so.FindProperty("look").objectReferenceValue = tree.crown;
             SetArray(so.FindProperty("idle"), idle);
-            SetArray(so.FindProperty("run"), LoadFrames(TreeDir, "tree" + n + "_run"));
-            SetArray(so.FindProperty("hit"), LoadFrames(TreeDir, "tree" + n + "_hit"));
+            SetArray(so.FindProperty("run"), new Sprite[0]);
+            SetArray(so.FindProperty("hit"), new Sprite[0]);   // 맞으면 FarmTree 가 흔들어 줌
+            so.FindProperty("deathFps").floatValue = 10f;
             SetArray(so.FindProperty("death"), LoadFrames(TreeDir, "tree" + n + "_death"));
             so.ApplyModifiedPropertiesWithoutUndo();
         }

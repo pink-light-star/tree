@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   displayName: "\uC18C\uB098\uBB34"
   crownSprite: {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
-  stumpSprite: {fileID: 21300000, guid: d927fd8670af0453ba8f7aa711df2143, type: 3}
+  stumpSprite: {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
   tier: 2
   hitsToFell: 4
   regrowSeconds: 20

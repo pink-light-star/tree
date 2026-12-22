@@ -17,22 +17,17 @@ done
 "$A" -b "$SRC/플레이어 줍는 모션.gif"   --save-as "$OUT/pickup_{frame}.png"
 ls "$OUT" | grep -c png
 
-# ---- 나무 캐릭터 (성윤지): 1=갈색(참나무·소나무), 2=흰색(자작나무), 3=분홍빛(단풍나무) ----
+# ---- 나무 (성윤지): 1=초록(참나무·소나무), 2=노랑(자작나무), 3=검정(단풍나무) ----
+# 서 있기(idle)와 쓰러지기(death, 마지막 장이 그루터기)만 있음. 예전 통나무 캐릭터는 원본 파일만 남아 있음
 T=Assets/Art/Trees
 TO=Assets/Art/Trees/Frames
 mkdir -p "$TO"
-"$A" -b "$T/나무 idle.gif"          --save-as "$TO/tree1_idle_{frame}.png"
-"$A" -b "$T/나무1 run.gif"          --save-as "$TO/tree1_run_{frame}.png"
-"$A" -b "$T/나무 hit.aseprite"      --save-as "$TO/tree1_hit_{frame}.png"
-"$A" -b "$T/나무 death.gif"         --save-as "$TO/tree1_death_{frame}.png"
-"$A" -b "$T/나무2 idle.gif"         --save-as "$TO/tree2_idle_{frame}.png"
-"$A" -b "$T/나무 2 run.gif"         --save-as "$TO/tree2_run_{frame}.png"
-"$A" -b "$T/나무2 hit.aseprite"     --save-as "$TO/tree2_hit_{frame}.png"
-"$A" -b "$T/나무2 death.aseprite"   --save-as "$TO/tree2_death_{frame}.png"
-"$A" -b "$T/나무 3 idle.gif"        --save-as "$TO/tree3_idle_{frame}.png"
-"$A" -b "$T/나무 3 run.aseprite"    --save-as "$TO/tree3_run_{frame}.png"
-"$A" -b "$T/나무 3 hit.aseprite"    --save-as "$TO/tree3_hit_{frame}.png"
-"$A" -b "$T/나무 3 death.aseprite"  --save-as "$TO/tree3_death_{frame}.png"
+i=1
+for src in "나무" "나무 2" "나무 3"; do
+  "$A" -b "$T/$src idle.aseprite"  --save-as "$TO/tree${i}_idle_{frame}.png"
+  "$A" -b "$T/$src death.aseprite" --save-as "$TO/tree${i}_death_{frame}.png"
+  i=$((i+1))
+done
 # 쓰러진 뒤 남는 통나무 조각 (여백 잘라냄)
 for n in 1 2 3; do "$A" -b "$T/Drops/나무${n}이 죽었을 때 떨어지는 거.aseprite" --trim --save-as "$TO/tree${n}_drop.png"; done
 ls "$TO" | grep -c png

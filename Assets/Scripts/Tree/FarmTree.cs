@@ -95,8 +95,8 @@ public class FarmTree : MonoBehaviour
         for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.05f, fallSeconds))
         {
             if (tipOver) t0.localRotation = Quaternion.Euler(0f, 0f, -80f * t * t);
-            // 기울 때는 바로 흐려지고, 쓰러지는 그림이 있으면 끝에서만 흐려짐
-            crown.color = new Color(1f, 1f, 1f, tipOver ? 1f - t : Mathf.Clamp01((1f - t) * 4f));
+            // 기울 때는 흐려지고, 쓰러지는 그림이 있으면 그대로 (마지막 장이 그루터기라 자연스럽게 이어짐)
+            if (tipOver) crown.color = new Color(1f, 1f, 1f, 1f - t);
             yield return null;
         }
         crown.enabled = false;

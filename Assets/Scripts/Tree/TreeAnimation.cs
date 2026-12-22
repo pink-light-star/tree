@@ -21,7 +21,7 @@ public class TreeAnimation : MonoBehaviour
     [SerializeField] private float walkFps = 9f;
     [SerializeField] private float fleeFps = 16f;
     [SerializeField] private float hitFps = 14f;
-    [SerializeField] private float deathFps = 12f;
+    [SerializeField] private float deathFps = 10f;
 
     private Sprite[] current;
     private float timer;
@@ -33,6 +33,15 @@ public class TreeAnimation : MonoBehaviour
     {
         if (tree == null) tree = GetComponent<FarmTree>();
         if (mob == null) mob = GetComponent<WanderMob>();
+    }
+
+    // 나무마다 다른 순간부터 흔들리게 (다 같이 똑같이 움직이지 않게)
+    private void Start()
+    {
+        if (idle == null || idle.Length == 0) return;
+        Loop(idle);
+        frame = Random.Range(0, idle.Length);
+        timer = Random.Range(0f, 0.1f);
     }
 
     private void OnEnable() { FarmTree.AnyStrike += OnStrike; }
