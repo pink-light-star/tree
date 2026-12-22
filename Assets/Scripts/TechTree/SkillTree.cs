@@ -5,12 +5,14 @@ using UnityEngine;
 // 다른 코드는 SkillTree.Bonus(...) / SkillTree.Multiplier(...) 로 값을 읽는다.
 //   공격력·나무 추가 획득 → TopDownPlayer, 휘두르기 속도·코인 획득 → GameUIController, 상점 할인 → ShopUI
 // 스킬 목록은 따로 안 넣어도 된다: 씬에 있는 스킬 칸(SkillSlot)의 스킬을 전부 쓴다.
-// 레벨은 PlayerPrefs 에 "skill_스킬파일이름" 으로 저장된다.
+// 코인·무기처럼 스킬도 게임을 시작할 때마다 0레벨부터. keepLevels 를 켜면 PlayerPrefs 에 "skill_스킬파일이름" 으로 저장해 이어 간다.
 public class SkillTree : MonoBehaviour
 {
     public static SkillTree Instance;
 
     [SerializeField] private GameUIController wallet;
+    [Tooltip("켜면 배운 스킬이 게임을 껐다 켜도 남음. 코인·무기도 저장하게 되면 같이 켜기")]
+    [SerializeField] private bool keepLevels;
 
     private List<SkillData> skills = new List<SkillData>();
     private Dictionary<SkillData, int> levels = new Dictionary<SkillData, int>();
@@ -136,6 +138,7 @@ public class SkillTree : MonoBehaviour
     // ---- 저장 ----
     private void Save()
     {
+        if (!keepLevels) return;
         foreach (SkillData skill in skills)
             PlayerPrefs.SetInt("skill_" + skill.name, GetLevel(skill));
         PlayerPrefs.Save();
@@ -145,7 +148,7 @@ public class SkillTree : MonoBehaviour
     {
         foreach (SkillData skill in skills)
         {
-            int level = PlayerPrefs.GetInt("skill_" + skill.name, 0);
+            int level = keepLevels ? PlayerPrefs.GetInt("skill_" + skill.name, 0) : 0;
             levels[skill] = Mathf.Clamp(level, 0, skill.maxLevel);
         }
     }
