@@ -21,9 +21,10 @@ public static class GameUISetup
     const string TestScenePath = "Assets/Scenes/UITest.unity";
     const string FarmScenePath = "Assets/Scenes/Farm.unity";
 
-    const string SlotArt = "Assets/Art/UI/inventory.aseprite";
-    const string SlotSwordArt = "Assets/Art/UI/inventory_sword.aseprite";
-    const string SlotHeadArt = "Assets/Art/UI/inventory_head.aseprite";
+    // 자작나무 칸 (Tools/birch_slots.lua 가 만듦). 원래 갈색 칸으로 되돌리려면 이름에서 _birch 를 빼기
+    const string SlotArt = "Assets/Art/UI/inventory_birch.aseprite";
+    const string SlotSwordArt = "Assets/Art/UI/inventory_sword_birch.aseprite";
+    const string SlotHeadArt = "Assets/Art/UI/inventory_head_birch.aseprite";
     const string TreeCountArt = "Assets/Art/UI/tree_count.aseprite";
     const string CoinArt = "Assets/Art/UI/coin.aseprite";
     const string SettingArt = "Assets/Art/UI/setting.aseprite";
@@ -84,6 +85,7 @@ public static class GameUISetup
     const int InventorySlots = 16;
     const int HotbarSlots = 8;
     const float Slot = 64f;
+    const float EquipSlot = 96f;   // 맨 왼쪽 장착 칸은 크게
 
     static readonly Color White = Color.white;
     static readonly Color Dim = new Color(0f, 0f, 0f, 0.35f);
@@ -234,7 +236,7 @@ public static class GameUISetup
         var bar = Box(root, "Hotbar", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 20), Vector2.zero);
         Fit(Row(bar, 14, new RectOffset(), TextAnchor.MiddleCenter));
 
-        ctrl.hotbarEquip = SlotBox(bar, "Equipped", FirstSprite(SlotSwordArt));
+        ctrl.hotbarEquip = SlotBox(bar, "Equipped", FirstSprite(SlotSwordArt), EquipSlot);
         var outline = ctrl.hotbarEquip.gameObject.AddComponent<Outline>();
         outline.effectColor = Gold;
         outline.effectDistance = new Vector2(3, -3);
@@ -248,7 +250,9 @@ public static class GameUISetup
             var s = SlotBox(slots, "Slot" + (i + 1), FirstSprite(SlotArt));
             var key = Box(s.transform, "Key", new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, -1), new Vector2(20, 18));
             var t = AddText(key, (i + 1).ToString(), 14, TextAnchor.UpperLeft);
-            t.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -1);
+            var keyLine = t.gameObject.AddComponent<Outline>();   // 하얀 껍질 위에서도 보이게
+            keyLine.effectColor = new Color32(58, 50, 48, 255);
+            keyLine.effectDistance = new Vector2(1.5f, -1.5f);
             ctrl.hotbarSlots[i] = s;
         }
     }
@@ -277,7 +281,11 @@ public static class GameUISetup
         // 캐릭터 (농장에 있는 모습 그대로: CharacterPreview)
         var chr = Column(row, "Character", "캐릭터");
         var box = Box(chr, "CharacterBox", Center, Center, Vector2.zero, new Vector2(320, 272));
-        AddImage(box, null, new Color32(140, 140, 148, 255), raycast: false);
+        // 자작나무 테두리 (칸 그림과 같은 색) + 크림색 바탕
+        AddImage(box, null, new Color32(84, 74, 70, 255), raycast: false);
+        AddImage(Box(box, "Bark", Center, Center, Vector2.zero, new Vector2(316, 268)), null, new Color32(250, 248, 242, 255), raycast: false);
+        AddImage(Box(box, "BarkEdge", Center, Center, Vector2.zero, new Vector2(308, 260)), null, new Color32(168, 150, 130, 255), raycast: false);
+        AddImage(Box(box, "Page", Center, Center, Vector2.zero, new Vector2(304, 256)), null, new Color32(240, 221, 184, 255), raycast: false);
         Fixed(box, 320, 272);
         var preview = box.gameObject.AddComponent<CharacterPreview>();
         var previewSo = new SerializedObject(preview);
@@ -696,12 +704,12 @@ public static class GameUISetup
     }
 
     // 무기 칸: 배경 Image + Button, 자식 Icon (무기 그림, 처음엔 숨김)
-    static Image SlotBox(Transform parent, string name, Sprite bg)
+    static Image SlotBox(Transform parent, string name, Sprite bg, float size = Slot)
     {
-        var rt = Box(parent, name, Center, Center, Vector2.zero, new Vector2(Slot, Slot));
+        var rt = Box(parent, name, Center, Center, Vector2.zero, new Vector2(size, size));
         var img = AddImage(rt, bg, White, raycast: true);
         AddButton(rt, img);
-        Fixed(rt, Slot, Slot);
+        Fixed(rt, size, size);
         var icon = Box(rt, "Icon", Center, Center, Vector2.zero, new Vector2(48, 48));
         AddImage(icon, null, White, raycast: false).enabled = false;
         return img;

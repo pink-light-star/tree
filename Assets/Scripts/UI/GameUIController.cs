@@ -737,7 +737,10 @@ public class GameUIController : MonoBehaviour
         }
         var s = weapons[w].anim.frames[0];
         float size = Mathf.Max(s.rect.width, s.rect.height);
-        float scale = Mathf.Clamp(Mathf.Floor(60f / size), 1f, iconScaleMax);
+        // 칸이 크면 그림도 크게 (보통 칸 64 → 60 안에 들어가게)
+        float room = ((RectTransform)icon.transform.parent).rect.width - 4f;
+        if (room < 60f) room = 60f;
+        float scale = Mathf.Clamp(Mathf.Floor(room / size), 1f, room > 60f ? iconScaleMax + 1 : iconScaleMax);
         icon.enabled = true;
         icon.sprite = s;
         icon.rectTransform.sizeDelta = new Vector2(s.rect.width * scale, s.rect.height * scale);
