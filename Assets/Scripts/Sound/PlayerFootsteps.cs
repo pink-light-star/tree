@@ -1,13 +1,13 @@
 using UnityEngine;
 
 // 플레이어 발소리. TopDownPlayer 가 한 걸음 디딜 때마다 (Stepped) 소리를 하나 냄.
-// 소리는 jsfxr(sfxr.me)로 만든 Assets/Audio/SFX/Resources/Footsteps/*.wav
+// 소리는 걷는 녹음을 한 걸음씩 자른 Assets/Audio/SFX/Resources/Footsteps/*.wav (Tools/footstep_cut.py)
 // clips 를 비워 두면 그 폴더에서 자동으로 불러옴.
 [RequireComponent(typeof(TopDownPlayer))]
 public class PlayerFootsteps : MonoBehaviour
 {
     public AudioClip[] clips;
-    [Range(0f, 1f)] public float volume = 0.6f;
+    [Range(0f, 1f)] public float volume = 1f;
     [Tooltip("걸을 때마다 음 높이를 이만큼 랜덤으로 (반복되는 느낌 줄이기)")]
     public float pitchJitter = 0.08f;
     [Tooltip("달릴 때 음 높이를 조금 올림")]

@@ -142,7 +142,7 @@ public static class FarmSetup
 
         var tp = player.AddComponent<TopDownPlayer>();
         tp.ui = ui; tp.body = body; tp.heldWeapon = weapon; tp.heldSlash = slash;
-        player.AddComponent<PlayerFootsteps>();   // 발소리 (jsfxr)
+        player.AddComponent<PlayerFootsteps>();   // 발소리
         // 나무가 플레이어를 보고 도망가게
         foreach (var m in forest.GetComponentsInChildren<WanderMob>()) m.threat = player.transform;
 

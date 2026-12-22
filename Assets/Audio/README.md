@@ -5,12 +5,9 @@
 
 ## 발소리 (`SFX/Resources/Footsteps`)
 
-[jsfxr](https://sfxr.me)로 만든 흙·잔디 발소리 4개. 아래 링크를 열면 sfxr.me에서 같은 설정으로 열려서 바로 고쳐 볼 수 있어요. 고친 뒤 Export .wav 해서 같은 이름으로 덮어쓰면 돼요.
+걷는 소리 녹음에서 또렷한 걸음 6개를 잘라 만든 `footstep_walk_1~6.wav`. 플레이어의 발이 땅에 닿을 때마다 하나씩 섞어서 나와요.
 
-- [`footstep_grass_1.wav`](https://sfxr.me/#7BMHBGL5rZbdtpCJePEWE6STfC8F5ws4fNkYUhBwEJzne5ukCfUgYuaBAEMhLzb97a7AAVtK5fg2GzKA8TMFdFLJ3LrKprMguMjGqnb1MSDFHEsNw3Q3pgtbR)
-- [`footstep_grass_2.wav`](https://sfxr.me/#7BMHBGL5rZbdtpCJeLBw9y4WCFQgJhVa9pZPATq2NRZ5kHcq7DLQBYH9GY8bEsEUv5Uu7n5nHnFWUCAtdAqKZ3dxS7uhBdobJhKVmaQ5ZskftHtAPdHfQPDWX)
-- [`footstep_grass_3.wav`](https://sfxr.me/#7BMHBGL5rZbdtpCJeFF7VoWBAZBcsbzfE8EqrmzUF6Fths72pQfSWZJjk8fTLEwR7xo8XJaAhXUDempf2nwQZvFnDfx8Xs4CkxbWVeLU99QdVC3bWfNrKovBR)
-- [`footstep_grass_4.wav`](https://sfxr.me/#7BMHBGL5rZbfZtho8GFW51GcLfKGNm3KGYfbiBjVWwnQWN7F3Q3Ag1Yf79jLwQ8o9fmZrbESjVER9dF3JmTzXbi8BBwHatse3hWvfwqrD6JMTKX4nopzVZC2T)
+다시 자르려면 `python3 Tools/footstep_cut.py <녹음.wav> Assets/Audio/SFX/Resources/Footsteps` (자를 때와 크기는 파일 맨 위 숫자). 이 폴더에 넣은 소리는 모두 발소리로 쓰여요.
 
 ## 게임 소리 (`BGM/Resources/BGM`, `SFX/Resources/Sfx`)
 
