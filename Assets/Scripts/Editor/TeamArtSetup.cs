@@ -144,7 +144,9 @@ public static class TeamArtSetup
         GameObject walls = GameObject.Find("Walls");
         if (walls != null && walls.transform.childCount >= 4)
         {
-            SetWall(walls.transform.GetChild(0), new Vector2(map.center.x, map.yMax + 0.5f), new Vector2(map.width + 2f, 1f));
+            // 위쪽은 2칸 내려서 막음: 발만 화면 안에 있고 몸이 화면 밖으로 나가지 않게 (위쪽 나무 밑동 높이)
+            float top = map.yMax - TopMargin;
+            SetWall(walls.transform.GetChild(0), new Vector2(map.center.x, (top + map.yMax + 1f) / 2f), new Vector2(map.width + 2f, TopMargin + 1f));
             SetWall(walls.transform.GetChild(1), new Vector2(map.center.x, map.yMin - 0.5f), new Vector2(map.width + 2f, 1f));
             SetWall(walls.transform.GetChild(2), new Vector2(map.xMin - 0.5f, map.center.y), new Vector2(1f, map.height + 2f));
             SetWall(walls.transform.GetChild(3), new Vector2(map.xMax + 0.5f, map.center.y), new Vector2(1f, map.height + 2f));
@@ -162,6 +164,8 @@ public static class TeamArtSetup
         }
         for (int i = 0; i < remove.Count; i++) Object.DestroyImmediate(remove[i]);
     }
+
+    private const float TopMargin = 2f;
 
     private static void SetWall(Transform wall, Vector2 center, Vector2 size)
     {
