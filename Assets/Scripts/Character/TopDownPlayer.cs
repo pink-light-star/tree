@@ -31,6 +31,8 @@ public class TopDownPlayer : MonoBehaviour
     public float hitRadius = 1.2f;
 
     public Vector2 Facing { get; private set; } = Vector2.down;
+    // 마지막으로 바라본 좌우 방향 (대각선·위·아래로 갈 때도 입력의 좌우를 따름). PlayerAnimation 이 걷는 그림을 뒤집을 때 씀
+    public bool FacingRight => faceRight;
     [Tooltip("걸을 때 몸을 통통 튀게 (Animator 가 없고 걷는 그림이 없을 때만 켜기)")]
     public bool bobWhenWalking = true;
     [Tooltip("손에 든 무기 위치 미세 조정 (Animator 가 없을 때, 칸 단위, 오른쪽을 볼 때 기준). 0 = 몸과 무기를 그린 그대로 캔버스 가운데끼리 맞춤")]
@@ -161,6 +163,8 @@ public class TopDownPlayer : MonoBehaviour
             if (body != null) animator = body.GetComponent<Animator>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
         }
+        // 시작할 때 바라보는 좌우 방향: Animator 그림은 왼쪽, Farm 씬(Animator 없음)은 오른쪽 (예전 동작 그대로)
+        faceRight = animator == null;
         // 공속 = 공격 모션 길이: 무기를 휘두르는 시간과 이펙트 재생 시간을 여기서 정함
         // (Animator 가 있을 때만. Farm 씬처럼 Animator 가 없으면 무기마다 정한 속도 그대로)
         if (ui != null && animator != null && syncSwingToAnimation)
@@ -211,6 +215,8 @@ public class TopDownPlayer : MonoBehaviour
         {
             // 4방향으로 바라봄
             Facing = Mathf.Abs(move.x) > Mathf.Abs(move.y) ? new Vector2(Mathf.Sign(move.x), 0f) : new Vector2(0f, Mathf.Sign(move.y));
+            // 좌우 입력이 있으면 대각선(왼쪽 위 등)에서도 그쪽을 봄. 위·아래로만 갈 때는 마지막 좌우 방향 유지
+            if (Mathf.Abs(move.x) > 0.01f) faceRight = move.x > 0f;
             walkBob += Time.deltaTime * (run ? 16f : 11f);
             // 통통 튀는 몸이 바닥에 내려올 때 (sin 이 0) 한 걸음
             int step = Mathf.FloorToInt(walkBob / Mathf.PI);
@@ -259,8 +265,7 @@ public class TopDownPlayer : MonoBehaviour
     {
         if (animator == null) { UpdateVisualsSimple(); return; }
 
-        // 좌우로 바라볼 때만 방향 갱신 (위/아래를 볼 때는 마지막 좌우 방향 유지)
-        if (Mathf.Abs(Facing.x) > 0.01f) faceRight = Facing.x > 0f;
+        // 좌우 방향(faceRight)은 Update 에서 이동 입력의 좌우로 정함 (대각선 포함)
         bool left = !faceRight;
 
         if (body != null)
@@ -338,6 +343,7 @@ public class TopDownPlayer : MonoBehaviour
     // Animator 가 없을 때 (Farm 씬): 무기는 늘 손에. 공격할 때는 몸도 무기와 같은 번호의 프레임을 보여 줌
     void UpdateVisualsSimple()
     {
+        bool left = !faceRight;   // 대각선(왼쪽 위 등)에서도 이동 입력의 좌우를 따름
         if (body != null)
         {
             // 공격 자세 (전기톱은 서 있을 때만, 걸을 때는 걷는 그림)
@@ -345,13 +351,12 @@ public class TopDownPlayer : MonoBehaviour
             ShowingAttack = attackBody != null;
             if (ShowingAttack) body.sprite = attackBody;
             // 공격 그림은 왼쪽을 보고 그려져 있음
-            body.flipX = ShowingAttack ? Facing.x >= 0f : Facing.x < 0f;
+            body.flipX = ShowingAttack ? !left : left;
             // 걸을 때 통통 튀는 느낌 (그림이 아직 없어서)
             if (bobWhenWalking) body.transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(walkBob)) * 0.08f, 0f);
         }
         if (ui == null) return;
 
-        bool left = Facing.x < 0f;
         var w = ui.CurrentWeaponSprite;
         if (heldWeapon != null)
         {
