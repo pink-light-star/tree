@@ -47,7 +47,7 @@ public class FarmTree : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
-    // 한 번 휘두르기. power: 공격력 스킬 (1 마다 1방씩 덜 때려도 됨), weaponTier: 무기 단계.
+    // 한 번 휘두르기. power: 공격력 기술 (1 마다 1방씩 덜 때려도 됨), weaponTier: 무기 단계.
     // 무기 단계가 나무 단계보다 낮으면 데미지 없이 튕겨 나옴 (Blocked).
     public StrikeResult Strike(Vector2 from, int power, int weaponTier)
     {
@@ -66,7 +66,7 @@ public class FarmTree : MonoBehaviour
     }
 
     // 이 단계의 무기로 몇 방에 쓰러지는지 (초록: 도끼 4방, 큰 도끼 3방, 전기톱 2방)
-    // 공격력 스킬은 1 마다 1방씩 더 줄임. 아무리 줄어도 1방
+    // 공격력 기술은 1 마다 1방씩 더 줄임. 아무리 줄어도 1방
     public int HitsNeeded(int weaponTier, int power = 0)
     {
         return Mathf.Max(1, hitsToFell - Mathf.Max(0, weaponTier - tier) - Mathf.Max(0, power));

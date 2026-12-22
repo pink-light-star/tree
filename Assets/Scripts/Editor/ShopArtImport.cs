@@ -19,7 +19,7 @@ public class ShopArtImport : AssetPostprocessor
         ti.mipmapEnabled = false;
         ti.alphaIsTransparency = true;
         ti.spriteBorder = assetPath.EndsWith("shop_text.png") ? new Vector4(6, 6, 6, 6)
-                        : assetPath.EndsWith("skill_box.png") ? new Vector4(5, 5, 5, 5)   // 스킬 칸 틀: 창 배경으로도 늘려 씀
+                        : assetPath.EndsWith("skill_box.png") ? new Vector4(5, 5, 5, 5)   // 기술 칸 틀: 창 배경으로도 늘려 씀
                         : Vector4.zero;
     }
 }

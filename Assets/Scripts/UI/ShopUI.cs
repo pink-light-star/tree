@@ -118,7 +118,7 @@ public class ShopUI : MonoBehaviour
         if (!bound) return;
         window.SetActive(true);
         transform.SetAsLastSibling();
-        RefreshSlots();   // 할인 스킬이 바뀌었을 수 있음
+        RefreshSlots();   // 할인 기술이 바뀌었을 수 있음
         Select(-1);
         Say(greeting);
     }
@@ -152,7 +152,7 @@ public class ShopUI : MonoBehaviour
         }
     }
 
-    // 스킬의 상점 할인이 붙은 값 (최대 90% 할인)
+    // 기술의 상점 할인이 붙은 값 (최대 90% 할인)
     public static int PriceOf(ShopItem it)
     {
         float off = Mathf.Clamp(SkillTree.Bonus(SkillStat.ShopDiscount), 0f, 90f);

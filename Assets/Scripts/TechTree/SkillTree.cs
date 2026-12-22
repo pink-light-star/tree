@@ -1,17 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 스킬 레벨을 들고 있고, 배우기(코인/나무 내기)와 효과 합계를 계산한다. GameUI 오브젝트에 붙어 있음.
+// 기술 레벨을 들고 있고, 배우기(코인/나무 내기)와 효과 합계를 계산한다. GameUI 오브젝트에 붙어 있음.
 // 다른 코드는 SkillTree.Bonus(...) / SkillTree.Multiplier(...) 로 값을 읽는다.
 //   공격력·나무 추가 획득 → TopDownPlayer, 휘두르기 속도·코인 획득·내구도 → GameUIController, 상점 할인 → ShopUI
-// 스킬 목록은 따로 안 넣어도 된다: 씬에 있는 스킬 칸(SkillSlot)의 스킬을 전부 쓴다.
-// 코인·무기처럼 스킬도 게임을 시작할 때마다 0레벨부터. keepLevels 를 켜면 PlayerPrefs 에 "skill_스킬파일이름" 으로 저장해 이어 간다.
+// 기술 목록은 따로 안 넣어도 된다: 씬에 있는 기술 칸(SkillSlot)의 기술을 전부 쓴다.
+// 코인·무기처럼 기술도 게임을 시작할 때마다 0레벨부터. keepLevels 를 켜면 PlayerPrefs 에 "skill_기술파일이름" 으로 저장해 이어 간다.
 public class SkillTree : MonoBehaviour
 {
     public static SkillTree Instance;
 
     [SerializeField] private GameUIController wallet;
-    [Tooltip("켜면 배운 스킬이 게임을 껐다 켜도 남음. 코인·무기도 저장하게 되면 같이 켜기")]
+    [Tooltip("켜면 배운 기술이 게임을 껐다 켜도 남음. 코인·무기도 저장하게 되면 같이 켜기")]
     [SerializeField] private bool keepLevels;
 
     private List<SkillData> skills = new List<SkillData>();
@@ -24,7 +24,7 @@ public class SkillTree : MonoBehaviour
         Instance = this;
         if (wallet == null) wallet = GetComponent<GameUIController>();
 
-        // 씬에 놓인 스킬 칸에서 스킬 모으기 (꺼져 있는 창 안의 칸도)
+        // 씬에 놓인 기술 칸에서 기술 모으기 (꺼져 있는 창 안의 칸도)
         SkillSlot[] slots = FindObjectsByType<SkillSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (SkillSlot slot in slots)
         {
@@ -51,7 +51,7 @@ public class SkillTree : MonoBehaviour
         return GetLevel(skill) >= skill.maxLevel;
     }
 
-    // 먼저 배워야 하는 스킬을 배웠는지
+    // 먼저 배워야 하는 기술을 배웠는지
     public bool IsUnlocked(SkillData skill)
     {
         if (skill.needSkill == null) return true;
@@ -72,7 +72,7 @@ public class SkillTree : MonoBehaviour
         if (!IsUnlocked(skill)) return skill.needSkill.skillName + " " + skill.needLevel + "레벨이 필요해요";
         int cost = skill.GetCost(GetLevel(skill));
         int have = GetMoney(skill.payWithTrees);
-        if (have < cost) return skill.MoneyName() + "이 " + (cost - have) + "개 모자라요";
+        if (have < cost) return skill.MoneyName() + (skill.payWithTrees ? "가 " : "이 ") + (cost - have) + "개 모자라요";
         return "";
     }
 
@@ -87,11 +87,11 @@ public class SkillTree : MonoBehaviour
 
         levels[skill] = GetLevel(skill) + 1;
         Save();
-        wallet.RefreshWeapons();   // 내구도 스킬이면 칸의 숫자가 바로 바뀌게
+        wallet.RefreshWeapons();   // 내구도 기술이면 칸의 숫자가 바로 바뀌게
         return true;
     }
 
-    // 모든 스킬 0레벨로 (refund = 낸 값 돌려주기)
+    // 모든 기술 0레벨로 (refund = 낸 값 돌려주기)
     public void ResetAll(bool refund)
     {
         foreach (SkillData skill in skills)
@@ -112,7 +112,7 @@ public class SkillTree : MonoBehaviour
     }
 
     // ---- 효과 ----
-    // 이 값을 올리는 스킬들의 합 (weaponIndex: 지금 든 무기, 무기 전용 스킬은 그 무기일 때만)
+    // 이 값을 올리는 기술들의 합 (weaponIndex: 지금 든 무기, 무기 전용 기술은 그 무기일 때만)
     public float Total(SkillStat stat, int weaponIndex = -1)
     {
         float sum = 0f;

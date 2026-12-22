@@ -13,7 +13,7 @@
 #   Assets/Audio/SFX/Resources/Sfx/tree_get.wav         나무 획득음
 #   Assets/Audio/SFX/Resources/Sfx/equip.wav            장비 장착
 #   Assets/Audio/SFX/Resources/Sfx/ui_open.wav, ui_close.wav   팝업 열기/닫기 (테크 트리 창도 같이 씀)
-#   Assets/Audio/SFX/Resources/Sfx/skill_learn.wav      스킬 배우기
+#   Assets/Audio/SFX/Resources/Sfx/skill_learn.wav      기술 배우기
 #   Assets/Audio/SFX/Resources/Sfx/shop_buy.wav         상점에서 사기 (동전)
 #   Assets/Audio/SFX/Resources/Sfx/swing.wav            무기 휘두르기
 #   Assets/Audio/SFX/Resources/Sfx/loading.wav          로딩 화면
@@ -257,7 +257,7 @@ def ui_pop(up):
     return out
 
 
-# ---------------- 스킬 배우기: 위로 올라가는 반짝 화음 ----------------
+# ---------------- 기술 배우기: 위로 올라가는 반짝 화음 ----------------
 def skill_learn():
     out = buf(0.9)
     notes = [392.0, 523.25, 659.25, 783.99, 1046.5]   # 솔 도 미 솔 도 (빠르게 위로)
@@ -448,7 +448,7 @@ if __name__ == "__main__":
         music = bgm()
         save(os.path.join(BGM, "farm_bgm.wav"), music, 0.6)
         save(os.path.join(ROOT, "Assets/Audio/BGM/farm_bgm_fade.wav"), fade_in_out(music, 3.0, 6.0), 0.6)
-    if only in (None, "new"):   # 스킬·상점·휘두르기·로딩 소리
+    if only in (None, "new"):   # 기술·상점·휘두르기·로딩 소리
         save(os.path.join(SFX, "skill_learn.wav"), skill_learn(), 0.75)
         save(os.path.join(SFX, "shop_buy.wav"), shop_buy(), 0.75)
         save(os.path.join(SFX, "swing.wav"), swing(), 0.6)

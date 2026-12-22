@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 스킬이 키우는 값
+// 기술이 키우는 값
 public enum SkillStat
 {
     [InspectorName("공격력 (나무를 몇 방 덜 때려도 되는지)")] AttackPower,
@@ -11,15 +11,15 @@ public enum SkillStat
     [InspectorName("나무 추가 획득 (그루당)")] TreeGain,
     [InspectorName("코인 획득 %")] CoinGain,
     [InspectorName("상점 할인 %")] ShopDiscount,
-    [InspectorName("무기 내구도 (나무 몇 그루 더)")] Durability,   // 새 효과는 항상 맨 뒤에 (순서가 바뀌면 만든 스킬이 꼬임)
+    [InspectorName("무기 내구도 (나무 몇 그루 더)")] Durability,   // 새 효과는 항상 맨 뒤에 (순서가 바뀌면 만든 기술이 꼬임)
 }
 
-// 스킬 하나. Project 창에서 우클릭 > Create > 통나무즈 > 스킬 로 만들고 Inspector 에서 고친다.
-[CreateAssetMenu(menuName = "통나무즈/스킬", fileName = "새 스킬", order = 1)]
+// 기술 하나. Project 창에서 우클릭 > Create > 통나무즈 > 기술 로 만들고 Inspector 에서 고친다.
+[CreateAssetMenu(menuName = "통나무즈/기술", fileName = "새 기술", order = 1)]
 public class SkillData : ScriptableObject
 {
     [Header("보이는 것")]
-    public string skillName = "스킬";
+    public string skillName = "기술";
     [TextArea] public string description;
     [Tooltip("0번 = 안 배움, 1번 = 1레벨, 2번 = 2레벨 ... (모자라면 마지막 그림)")]
     public Sprite[] icons;
@@ -35,7 +35,7 @@ public class SkillData : ScriptableObject
     [Tooltip("레벨마다 값을 직접 적기 (예: 50, 100, 150). 비워 두면 위의 Cost 와 Cost Growth 로 계산")]
     public int[] costPerLevel;
 
-    [Header("먼저 배워야 하는 스킬 (없으면 비워 두기)")]
+    [Header("먼저 배워야 하는 기술 (없으면 비워 두기)")]
     public SkillData needSkill;
     public int needLevel = 1;
 

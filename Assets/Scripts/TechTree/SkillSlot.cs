@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 테크 트리 창의 칸 하나. 씬에서 칸을 끌어 옮기면 이어진 가지(SkillBranch)가 따라온다.
-// 새 스킬 칸: 칸 하나를 Ctrl+D 로 복사 → Skill 에 스킬 파일을 넣고 → 가지도 하나 복사해서 From/To 를 바꾼다.
+// 새 기술 칸: 칸 하나를 Ctrl+D 로 복사 → Skill 에 기술 파일을 넣고 → 가지도 하나 복사해서 From/To 를 바꾼다.
 [RequireComponent(typeof(Button))]
 public class SkillSlot : MonoBehaviour
 {

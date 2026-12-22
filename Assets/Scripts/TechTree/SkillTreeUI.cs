@@ -124,7 +124,7 @@ public class SkillTreeUI : MonoBehaviour
         foreach (SkillSlot slot in slots)
             slot.Refresh(tree, slot == selected, lockedColor, maxedColor);
 
-        // 잠긴 스킬로 가는 가지는 어둡게
+        // 잠긴 기술로 가는 가지는 어둡게
         foreach (SkillBranch branch in branches)
         {
             SkillSlot target = branch.To != null ? branch.To.GetComponent<SkillSlot>() : null;
@@ -140,7 +140,7 @@ public class SkillTreeUI : MonoBehaviour
     {
         if (selected == null || selected.Skill == null)
         {
-            nameText.text = "스킬을 골라 주세요";
+            nameText.text = "기술을 골라 주세요";
             infoText.text = "칸을 누르면 설명이 나와요. 고른 칸을 한 번 더 누르면 배워요.";
             upgradeButton.interactable = false;
             upgradeText.text = "배우기";

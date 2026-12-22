@@ -25,6 +25,6 @@
 | `Sfx/ui_open.wav`, `ui_close.wav` | 인벤토리·설정·상점·테크 트리 창 열기/닫기 |
 | `Sfx/swing.wav` | 무기 휘두르기 "휙" (전기톱은 안 냄) |
 | `Sfx/chainsaw_attack.wav` | 전기톱 공격 "위잉" (녹음을 `Tools/chainsaw_cut.py`로 자름) |
-| `Sfx/skill_learn.wav` | 테크 트리에서 스킬을 배울 때 |
+| `Sfx/skill_learn.wav` | 테크 트리에서 기술을 배울 때 |
 | `Sfx/shop_buy.wav` | 상점에서 물건을 살 때 (동전 짤랑) |
 | `Sfx/loading.wav` | 로딩 화면이 나올 때 (LoadingScreen 이 직접 냄) |

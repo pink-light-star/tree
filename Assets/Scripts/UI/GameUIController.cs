@@ -265,7 +265,7 @@ public class GameUIController : MonoBehaviour
             return fxDirection > 0 ? w.effectUpOffset : fxDirection < 0 ? w.effectDownOffset : w.effectOffset;
         }
     }
-    // 휘두르기 시작부터 무기가 닿을 때까지 걸리는 시간 (휘두르기 속도 스킬 반영)
+    // 휘두르기 시작부터 무기가 닿을 때까지 걸리는 시간 (휘두르기 속도 기술 반영)
     public float ImpactTime => equipped >= 0 ? TimeUntil(weapons[equipped].anim, weapons[equipped].impactFrame) / SwingSpeed : 0f;
     public bool InventoryOpen => inventoryWindow != null && inventoryWindow.activeSelf;
     public bool SettingsOpen => settingsWindow != null && settingsWindow.activeSelf;
@@ -374,7 +374,7 @@ public class GameUIController : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            bool shopOpen = ShopOpen || SkillsOpen || ConfirmOpen;   // 상점·스킬·예/아니오 창이 열려 있으면 Esc 는 그 창이 닫음
+            bool shopOpen = ShopOpen || SkillsOpen || ConfirmOpen;   // 상점·기술·예/아니오 창이 열려 있으면 Esc 는 그 창이 닫음
             if (!shopOpen && (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame)) ToggleInventory();
             if (!shopOpen && kb.escapeKey.wasPressedThisFrame) SetSettingsOpen(!SettingsOpen);
             if (!shopOpen && !SettingsOpen && spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
@@ -453,14 +453,14 @@ public class GameUIController : MonoBehaviour
     // 남은 내구도 (안 부서지는 무기는 0)
     public int DurabilityLeft(int w) => wear != null && w >= 0 && w < wear.Length ? Mathf.Max(0, MaxDurability(w) - wear[w]) : 0;
 
-    // 최대 내구도: 무기에 적힌 값 + 내구도 스킬. 들고 있는 중에 스킬을 배워도 바로 늘어남
+    // 최대 내구도: 무기에 적힌 값 + 내구도 기술. 들고 있는 중에 기술을 배워도 바로 늘어남
     public int MaxDurability(int w)
     {
         if (w < 0 || w >= weapons.Count || weapons[w].durability <= 0) return 0;
         return weapons[w].durability + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.Durability, w)));
     }
 
-    // 칸의 무기 그림과 내구도 숫자 다시 그리기 (스킬을 배웠을 때)
+    // 칸의 무기 그림과 내구도 숫자 다시 그리기 (기술을 배웠을 때)
     public void RefreshWeapons() { if (bound) Refresh(); }
 
     // 든 무기의 내구도를 1 줄이기 (나무를 쓰러뜨렸을 때). 0 이 되면 부서져서 없어지고, 상점에서 다시 살 수 있음
@@ -542,14 +542,14 @@ public class GameUIController : MonoBehaviour
         if (treeLabel != null) treeLabel.text = TreeCount.ToString();
     }
 
-    // 나무 수를 더하거나 빼기 (스킬을 나무로 배울 때 씀). 0 아래로 안 내려감
+    // 나무 수를 더하거나 빼기 (기술을 나무로 배울 때 씀). 0 아래로 안 내려감
     public void AddTrees(int amount)
     {
         TreeCount = Mathf.Max(0, TreeCount + amount);
         if (treeLabel != null) treeLabel.text = TreeCount.ToString();
     }
 
-    // 게임에서 코인을 벌 때: 스킬의 코인 획득 % 가 붙음 (AddCoins 는 그대로 더함)
+    // 게임에서 코인을 벌 때: 기술의 코인 획득 % 가 붙음 (AddCoins 는 그대로 더함)
     public int EarnCoins(int amount)
     {
         int gained = Mathf.RoundToInt(amount * SkillTree.Multiplier(SkillStat.CoinGain));
@@ -609,7 +609,7 @@ public class GameUIController : MonoBehaviour
             bool looping = LoopRunning(w);
             if (hasAnim && (swinging || looping))
             {
-                // 휘두를 때만 스킬의 휘두르기 속도(와 swingDuration 맞춤)가 붙음
+                // 휘두를 때만 기술의 휘두르기 속도(와 swingDuration 맞춤)가 붙음
                 weaponTimer += swinging ? dt * SwingSpeed * SpeedFor(a, swingDuration) : dt;
                 while (weaponTimer >= a.durations[weaponFrameIndex])
                 {
@@ -653,7 +653,7 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
-            float fxSpeed = equipped >= 0 && !weapons[equipped].loopIdle ? SwingSpeed : 1f;   // 공격 속도 스킬만큼 이펙트도 빨라져야 무기와 안 어긋남
+            float fxSpeed = equipped >= 0 && !weapons[equipped].loopIdle ? SwingSpeed : 1f;   // 공격 속도 기술만큼 이펙트도 빨라져야 무기와 안 어긋남
             slashTimer += dt * fxSpeed * SpeedFor(fx, slashDuration);   // 이펙트 재생 시간을 slashDuration 에 맞춤 (0 = 그대로)
             while (slashFrameIndex >= 0 && slashTimer >= fx.durations[slashFrameIndex])
             {

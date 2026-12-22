@@ -39,7 +39,7 @@ public class GameSounds : MonoBehaviour
     public AudioClip equip;
     public AudioClip uiOpen;
     public AudioClip uiClose;
-    [Tooltip("스킬을 배울 때")]
+    [Tooltip("기술을 배울 때")]
     public AudioClip skillLearn;
     [Tooltip("상점에서 물건을 살 때 (동전)")]
     public AudioClip shopBuy;
@@ -232,7 +232,7 @@ public class GameSounds : MonoBehaviour
     void OnSwing() { Play(swing, 0.7f, Random.Range(0.95f, 1.08f)); }
     void OnBought(ShopItem item) { Play(shopBuy, 0.9f); }
 
-    // 테크 트리 창에서 스킬을 배웠을 때 (SkillTreeUI 가 부름)
+    // 테크 트리 창에서 기술을 배웠을 때 (SkillTreeUI 가 부름)
     public void PlaySkillLearn() { Play(skillLearn, 0.9f); }
 
     // 나무 발소리: 가까운 나무만, 가까울수록 크게. 나무가 많아서 너무 자주는 안 냄

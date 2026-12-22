@@ -598,13 +598,13 @@ public class TopDownPlayer : MonoBehaviour
     {
         if (target is FarmTree tree)
         {
-            // 공격력 스킬: 1 마다 1방씩 덜 때려도 쓰러짐. 무기 단계가 나무 단계보다 낮으면 튕김
+            // 공격력 기술: 1 마다 1방씩 덜 때려도 쓰러짐. 무기 단계가 나무 단계보다 낮으면 튕김
             bool felled = tree.Strike(dir, power, tier) == FarmTree.StrikeResult.Felled;
-            // 나무 추가 획득 스킬
+            // 나무 추가 획득 기술
             if (felled)
             {
                 ui.AddTrees(1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.TreeGain))));
-                ui.EarnCoins(tree.coins);   // 코인 획득 스킬이 붙음
+                ui.EarnCoins(tree.coins);   // 코인 획득 기술이 붙음
                 ui.WearWeapon();            // 내구도가 있는 무기(전기톱)는 1 줄어듦
             }
         }

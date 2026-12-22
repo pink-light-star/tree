@@ -79,7 +79,7 @@ public class UITester : MonoBehaviour
         GUI.matrix = old;
     }
 
-    // 오른쪽 위: 스킬 목록 + 배우기 버튼
+    // 오른쪽 위: 기술 목록 + 배우기 버튼
     string skillMessage = "";
 
     void SkillBox()
@@ -112,7 +112,7 @@ public class UITester : MonoBehaviour
             GUILayout.Label($"범위 x{SkillTree.Multiplier(SkillStat.HitRange):0.00}   걷기 x{SkillTree.Multiplier(SkillStat.WalkSpeed):0.00}   달리기 x{SkillTree.Multiplier(SkillStat.RunSpeed):0.00}");
             GUILayout.Label($"나무 +{tree.Total(SkillStat.TreeGain)}   코인 x{SkillTree.Multiplier(SkillStat.CoinGain):0.00}   할인 {tree.Total(SkillStat.ShopDiscount)}%");
             if (GUILayout.Button("코인 벌기 +100 (코인 획득 % 적용)")) skillMessage = $"+{ui.EarnCoins(100)} 코인";
-            if (GUILayout.Button("스킬 초기화 (값 돌려받기)")) tree.ResetAll(true);
+            if (GUILayout.Button("기술 초기화 (값 돌려받기)")) tree.ResetAll(true);
             if (skillMessage.Length > 0) GUILayout.Label(skillMessage);
         }
         GUILayout.EndVertical();

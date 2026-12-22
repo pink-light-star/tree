@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 두 칸을 잇는 나뭇가지 그림. From 에서 To 까지 늘어나고 돌아간다 (편집 중에도).
-// From 은 칸·갈래 아무거나 (RectTransform), To 는 스킬 칸이면 잠겼을 때 가지도 어두워진다.
+// From 은 칸·갈래 아무거나 (RectTransform), To 는 기술 칸이면 잠겼을 때 가지도 어두워진다.
 [ExecuteAlways]
 public class SkillBranch : MonoBehaviour
 {

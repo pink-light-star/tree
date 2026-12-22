@@ -4,9 +4,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 테크 트리 처음 만들기 (한 번만 쓰면 됨)
-//   1. 메뉴 Tree > Create Default Skills : Assets/Data/Skills 에 기본 스킬 10개를 만든다 (이미 있으면 그대로 둠).
+//   1. 메뉴 Tree > Create Default Skills : Assets/Data/Skills 에 기본 기술 10개를 만든다 (이미 있으면 그대로 둠).
 //   2. 메뉴 Tree > Build Legacy UI 를 누르면 GameUI 안에 테크 트리 창(SkillTreeWindow)이 같이 만들어진다.
-// 그다음부터는 스킬 파일은 Inspector 에서, 칸 위치는 씬에서 고친다.
+// 그다음부터는 기술 파일은 Inspector 에서, 칸 위치는 씬에서 고친다.
 // (Build Legacy UI 를 다시 누르면 씬에서 옮긴 칸 위치는 처음대로 돌아가요)
 public static class SkillTreeSetup
 {
@@ -14,7 +14,7 @@ public static class SkillTreeSetup
     const string ArtDir = "Assets/Art/UI/SkillTree/Resources/SkillTree/";
     const string IconDir = ArtDir + "Icons/";
 
-    // 기본 스킬: 파일 이름, 이름, 설명, 효과, 레벨당 값, 최고 레벨, 값, 값 증가, 나무로 배움, 무기, 아이콘, 먼저 배울 스킬, 그 레벨, 창 위치
+    // 기본 기술: 파일 이름, 이름, 설명, 효과, 레벨당 값, 최고 레벨, 값, 값 증가, 나무로 배움, 무기, 아이콘, 먼저 배울 기술, 그 레벨, 창 위치
     class Default
     {
         public string file, name, desc, icon, need;
@@ -44,12 +44,12 @@ public static class SkillTreeSetup
         new Default { file = "재화_단골손님", name = "단골 손님", desc = "상점 물건이 5% 싸져요.", stat = SkillStat.ShopDiscount, value = 5, maxLevel = 4, cost = 5, growth = 2f, weapon = -1, icon = "tag", need = "재화_장사수완", needLevel = 1, pos = new Vector2(615, 200) },
     };
 
-    // 갈래: 아이콘, 위치, 그 갈래에서 바로 뻗는 스킬
+    // 갈래: 아이콘, 위치, 그 갈래에서 바로 뻗는 기술
     static readonly string[] GroupIcons = { "axe_0", "muscle_0", "coin_0" };
     static readonly Vector2[] GroupPos = { new Vector2(-420, -50), new Vector2(0, 0), new Vector2(420, -50) };
     static readonly string[] GroupPrefix = { "무기_", "능력치_", "재화_" };
 
-    [MenuItem("Tree/Create Default Skills (기본 스킬 만들기)")]
+    [MenuItem("Tree/Create Default Skills (기본 기술 만들기)")]
     public static void CreateDefaultSkills()
     {
         if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
@@ -73,7 +73,7 @@ public static class SkillTreeSetup
             s.icons = LoadIcons(d.icon);
             AssetDatabase.CreateAsset(s, path);
         }
-        // 먼저 배울 스킬 연결 (파일이 다 생긴 다음에)
+        // 먼저 배울 기술 연결 (파일이 다 생긴 다음에)
         foreach (Default d in Defaults)
         {
             if (string.IsNullOrEmpty(d.need)) continue;
@@ -84,10 +84,10 @@ public static class SkillTreeSetup
             EditorUtility.SetDirty(s);
         }
         AssetDatabase.SaveAssets();
-        Debug.Log("기본 스킬을 " + SkillDir + " 에 만들었어요.");
+        Debug.Log("기본 기술을 " + SkillDir + " 에 만들었어요.");
     }
 
-    // 배치 모드: 기본 스킬 만들기 → UI 씬 다시 만들기 (창 포함)
+    // 배치 모드: 기본 기술 만들기 → UI 씬 다시 만들기 (창 포함)
     public static void BatchBuild()
     {
         CreateDefaultSkills();
@@ -177,7 +177,7 @@ public static class SkillTreeSetup
             Icon(groups[g], AssetDatabase.LoadAssetAtPath<Sprite>(IconDir + GroupIcons[g] + ".png"), 64);
         }
 
-        // 스킬 칸
+        // 기술 칸
         foreach (Default d in Defaults)
         {
             RectTransform rt = spots[d.file];
