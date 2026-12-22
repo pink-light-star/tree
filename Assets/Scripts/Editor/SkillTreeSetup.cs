@@ -28,10 +28,10 @@ public static class SkillTreeSetup
     static readonly List<Default> Defaults = new List<Default>
     {
         // 무기
-        new Default { file = "무기_날갈기", name = "날 갈기", desc = "한 번 휘두를 때 나무를 한 번 더 때려요.", stat = SkillStat.AttackPower, value = 1, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "axe", pos = new Vector2(-470, 90) },
+        new Default { file = "무기_날갈기", name = "날 갈기", desc = "나무가 1방 덜 맞고도 쓰러져요.", stat = SkillStat.AttackPower, value = 1, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "axe", pos = new Vector2(-470, 90) },
         new Default { file = "무기_손목힘", name = "손목 힘", desc = "무기를 15% 빨리 휘둘러요.", stat = SkillStat.SwingSpeed, value = 15, maxLevel = 3, cost = 15, growth = 2f, weapon = -1, icon = "muscle", need = "무기_날갈기", needLevel = 1, pos = new Vector2(-620, 200) },
         new Default { file = "무기_넓게베기", name = "넓게 베기", desc = "공격 범위가 20% 넓어져요.", stat = SkillStat.HitRange, value = 20, maxLevel = 2, cost = 25, growth = 2f, weapon = -1, icon = "range", need = "무기_손목힘", needLevel = 1, pos = new Vector2(-670, 340) },
-        new Default { file = "무기_전기톱튜닝", name = "전기톱 튜닝", desc = "전기톱을 들었을 때 한 번 더 때려요.", stat = SkillStat.AttackPower, value = 1, maxLevel = 2, cost = 30, growth = 2f, weapon = 1, icon = "chainsaw", need = "무기_날갈기", needLevel = 2, pos = new Vector2(-430, 265) },
+        new Default { file = "무기_전기톱튜닝", name = "전기톱 튜닝", desc = "전기톱을 들었을 때 1방 덜 맞고도 쓰러져요.", stat = SkillStat.AttackPower, value = 1, maxLevel = 2, cost = 30, growth = 2f, weapon = 1, icon = "chainsaw", need = "무기_날갈기", needLevel = 2, pos = new Vector2(-430, 265) },
         // 능력치
         new Default { file = "능력치_튼튼한다리", name = "튼튼한 다리", desc = "걷기 속도가 10% 빨라져요.", stat = SkillStat.WalkSpeed, value = 10, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "leg", pos = new Vector2(0, 150) },
         new Default { file = "능력치_달리기연습", name = "달리기 연습", desc = "달리기 속도가 10% 빨라져요.", stat = SkillStat.RunSpeed, value = 10, maxLevel = 3, cost = 10, growth = 2f, weapon = -1, icon = "run", need = "능력치_튼튼한다리", needLevel = 1, pos = new Vector2(-100, 300) },

@@ -3,7 +3,7 @@ using UnityEngine;
 // 스킬이 키우는 값
 public enum SkillStat
 {
-    [InspectorName("공격력 (한 번에 더 때리는 횟수)")] AttackPower,
+    [InspectorName("공격력 (나무를 몇 방 덜 때려도 되는지)")] AttackPower,
     [InspectorName("휘두르기 속도 %")] SwingSpeed,
     [InspectorName("공격 범위 %")] HitRange,
     [InspectorName("걷기 속도 %")] WalkSpeed,

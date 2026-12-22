@@ -47,7 +47,7 @@ public class FarmTree : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
-    // 한 번 휘두르기. power: 이번에 때리는 횟수 (공격력 스킬), weaponTier: 무기 단계.
+    // 한 번 휘두르기. power: 공격력 스킬 (1 마다 1방씩 덜 때려도 됨), weaponTier: 무기 단계.
     // 무기 단계가 나무 단계보다 낮으면 데미지 없이 튕겨 나옴 (Blocked).
     public StrikeResult Strike(Vector2 from, int power, int weaponTier)
     {
@@ -59,18 +59,17 @@ public class FarmTree : MonoBehaviour
             return StrikeResult.Blocked;
         }
         bool fresh = wound <= 0f;
-        int need = HitsNeeded(weaponTier);
-        bool felled = false;
-        for (int i = 0; i < Mathf.Max(1, power) && !felled; i++) felled = Hit(from, need);
+        bool felled = Hit(from, HitsNeeded(weaponTier, power));
         var result = felled ? StrikeResult.Felled : StrikeResult.Damaged;
         AnyStrike?.Invoke(this, result, felled && fresh);   // 멀쩡한 나무를 한 번에 쓰러뜨림 = 한 방
         return result;
     }
 
     // 이 단계의 무기로 몇 방에 쓰러지는지 (도끼로 초록 4방, 전기톱 3방, 큰 도끼 2방)
-    public int HitsNeeded(int weaponTier)
+    // 공격력 스킬은 1 마다 1방씩 더 줄임. 아무리 줄어도 1방
+    public int HitsNeeded(int weaponTier, int power = 0)
     {
-        return Mathf.Max(1, hitsToFell - Mathf.Max(0, weaponTier - tier));
+        return Mathf.Max(1, hitsToFell - Mathf.Max(0, weaponTier - tier) - Mathf.Max(0, power));
     }
 
     // 한 대 때리기 (단계 확인·소리 없음). 쓰러뜨렸으면 true. from: 때린 방향 (도망갈 방향), need: 이 무기로 몇 방짜리인지
