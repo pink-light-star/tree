@@ -766,7 +766,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
   data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
   species: "\uB2E8\uD48D\uB098\uBB34"
-  hitsToFell: 4
+  hitsToFell: 3
   tier: 3
   regrowSeconds: 20
   coins: 5
@@ -5888,7 +5888,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
   data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
   species: "\uC18C\uB098\uBB34"
-  hitsToFell: 3
+  hitsToFell: 4
   tier: 1
   regrowSeconds: 20
   coins: 5
@@ -20538,7 +20538,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
   data: {fileID: 11400000, guid: 1b0fc9e87c69425693088e0ccb646c56, type: 2}
   species: "\uC18C\uB098\uBB34"
-  hitsToFell: 3
+  hitsToFell: 4
   tier: 1
   regrowSeconds: 20
   coins: 5
@@ -27227,7 +27227,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
   data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
   species: "\uC790\uC791\uB098\uBB34"
-  hitsToFell: 3
+  hitsToFell: 2
   tier: 2
   regrowSeconds: 20
   coins: 5
@@ -29375,7 +29375,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
   data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
   species: "\uB2E8\uD48D\uB098\uBB34"
-  hitsToFell: 4
+  hitsToFell: 3
   tier: 3
   regrowSeconds: 20
   coins: 5
@@ -31782,7 +31782,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
   data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
   species: "\uC790\uC791\uB098\uBB34"
-  hitsToFell: 3
+  hitsToFell: 2
   tier: 2
   regrowSeconds: 20
   coins: 5
@@ -31971,7 +31971,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
   data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
   species: "\uC790\uC791\uB098\uBB34"
-  hitsToFell: 3
+  hitsToFell: 2
   tier: 2
   regrowSeconds: 20
   coins: 5

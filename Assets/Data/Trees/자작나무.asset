@@ -16,7 +16,7 @@ MonoBehaviour:
   crownSprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
   stumpSprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   tier: 2
-  hitsToFell: 3
+  hitsToFell: 2
   regrowSeconds: 20
   coins: 5
   wanderSpeed: 1.2
