@@ -276,28 +276,17 @@ public static class SkillTreeSetup
     {
         Transform hud = root.Find("HUD");
         if (hud == null) return null;
-        RectTransform rt = Box(hud, "SkillTreeButton", Vector2.zero, new Vector2(48, 48));
-        LayoutElement le = rt.gameObject.AddComponent<LayoutElement>();
-        le.minWidth = 48;
-        le.preferredWidth = 48;
-        le.minHeight = 48;
-        le.preferredHeight = 48;
+        Button button = GameUISetup.HudButton(hud, "SkillTreeButton", AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skilltree_button.png"));
+        RectTransform rt = (RectTransform)button.transform;
         Transform settings = hud.Find("SettingsButton");
         if (settings != null) rt.SetSiblingIndex(settings.GetSiblingIndex());
 
-        Image img = rt.gameObject.AddComponent<Image>();
-        img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "skilltree_button.png");
-        img.preserveAspect = true;
-        Button button = rt.gameObject.AddComponent<Button>();
-        button.targetGraphic = img;
-        Navigation nav = button.navigation;
-        nav.mode = Navigation.Mode.None;   // Space 가 버튼을 누르지 않게
-        button.navigation = nav;
-
-        Text key = Label(rt, "Key", "K", font, 16, TextAnchor.LowerRight, new Vector2(6, -6), new Vector2(48, 48));
+        Text key = Label(rt, "Key", "K", font, 16, TextAnchor.LowerRight, new Vector2(0, 1), new Vector2(48, 48));
         key.raycastTarget = false;
-        key.color = Color.white;
-        key.gameObject.AddComponent<Outline>().effectColor = Color.black;
+        key.color = new Color32(92, 50, 30, 255);
+        Outline outline = key.gameObject.AddComponent<Outline>();   // 그림과 겹쳐도 보이게 종이색 테두리
+        outline.effectColor = new Color32(254, 215, 135, 255);
+        outline.effectDistance = new Vector2(2, -2);
         return button;
     }
 

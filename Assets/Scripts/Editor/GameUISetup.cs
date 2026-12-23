@@ -217,23 +217,66 @@ public static class GameUISetup
         return ctrl;
     }
 
-    // 오른쪽 위: 나무 수 · 코인 · 설정 버튼
+    // 오른쪽 위: 밧줄에 매단 나무 판에 나무 수 · 코인 · 버튼 (그림은 Tools/hud_art.lua)
     static void BuildHud(Transform root, GameUIController ctrl)
     {
-        var hud = Box(root, "HUD", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), Vector2.zero);
-        AddImage(hud, null, Dim, raycast: false);
-        var row = Row(hud, 20, new RectOffset(14, 14, 6, 6), TextAnchor.MiddleRight);
+        var hud = Box(root, "HUD", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -27), Vector2.zero);
+        Wood(hud, "hud_board");
+        var row = Row(hud, 12, new RectOffset(18, 18, 12, 12), TextAnchor.MiddleRight);
         Fit(row);
 
-        Icon(hud, "TreeIcon", FirstSprite(TreeCountArt), 48);
-        ctrl.treeLabel = Label(hud, "TreeCount", "0", 32, TextAnchor.MiddleLeft, 60);
-        Icon(hud, "CoinIcon", FirstSprite(CoinArt), 48);
-        ctrl.coinLabel = Label(hud, "CoinCount", "0", 32, TextAnchor.MiddleLeft, 60);
+        // 장식 (줄 세우기에서 빠짐)
+        for (int i = 0; i < 2; i++)
+        {
+            var rope = Box(hud, "Rope" + i, new Vector2(i, 1), new Vector2(0.5f, 0), new Vector2(i == 0 ? 48 : -48, -6), new Vector2(12, 36));
+            AddImage(rope, HudSprite("hud_rope"), White, raycast: false);
+            rope.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        }
+        var leaves = Box(hud, "Leaves", new Vector2(0, 1), Center, new Vector2(6, -4), new Vector2(45, 33));
+        AddImage(leaves, HudSprite("hud_leaves"), White, raycast: false);
+        leaves.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
 
-        var settings = Box(hud, "SettingsButton", Center, Center, Vector2.zero, new Vector2(48, 48));
-        var img = AddImage(settings, FirstSprite(SettingArt), White, raycast: true);
-        ctrl.settingsButton = AddButton(settings, img);
-        Fixed(settings, 48, 48);
+        ctrl.treeLabel = HudCount(hud, "Tree", FirstSprite(TreeCountArt));
+        ctrl.coinLabel = HudCount(hud, "Coin", FirstSprite(CoinArt));
+        ctrl.settingsButton = HudButton(hud, "SettingsButton", FirstSprite(SettingArt));
+    }
+
+    // 종이색 칸 안에 그림 + 숫자
+    static Text HudCount(Transform hud, string name, Sprite icon)
+    {
+        var slot = Box(hud, name + "Slot", Center, Center, Vector2.zero, Vector2.zero);
+        Wood(slot, "hud_slot");
+        Row(slot, 8, new RectOffset(10, 14, 3, 3), TextAnchor.MiddleLeft);
+        Icon(slot, name + "Icon", icon, 48);
+        var label = Label(slot, name + "Count", "0", 32, TextAnchor.MiddleCenter, 52);
+        Object.DestroyImmediate(label.GetComponent<Shadow>());
+        label.color = new Color32(92, 50, 30, 255);
+        return label;
+    }
+
+    // 숫자 칸과 같은 종이색 네모 버튼 (테크 트리 버튼도 SkillTreeSetup 이 이걸로 만듦)
+    public static Button HudButton(Transform hud, string name, Sprite icon)
+    {
+        var tile = Box(hud, name, Center, Center, Vector2.zero, new Vector2(60, 60));
+        var button = AddButton(tile, Wood(tile, "hud_slot"));
+        Fixed(tile, 60, 60);
+        var picture = AddImage(Box(tile, "Icon", Center, Center, Vector2.zero, new Vector2(48, 48)), icon, White, raycast: false);
+        picture.preserveAspect = true;
+        return button;
+    }
+
+    static Sprite HudSprite(string file)
+    {
+        return AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Hud/" + file + ".png");
+    }
+
+    // 도트를 3배로 키운 채 가운데만 늘어나는 판
+    static Image Wood(RectTransform rt, string file)
+    {
+        var img = AddImage(rt, HudSprite(file), White, raycast: true);
+        img.type = Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = 1f / 3f;
+        return img;
     }
 
     // 왼쪽 아래: 조작 안내 (퀵슬롯 위)
