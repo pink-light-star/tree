@@ -20,19 +20,18 @@ public static class FarmSetup
     const int MapW = 48, MapH = 32;
 
     // 맞아야 하는 횟수가 적은 나무일수록 빨리 도망감 (플레이어 걷기 4, 달리기 6.5)
-    struct TreeKind { public string name, file; public int hits; public float flee; }
+    struct TreeKind { public string name, file; public int hits, tier; public float flee; }
     static readonly TreeKind[] Trees =
     {
-        new TreeKind { name = "참나무", file = "tree_oak", hits = 3, flee = 3.0f },
-        new TreeKind { name = "소나무", file = "tree_pine", hits = 4, flee = 2.5f },
-        new TreeKind { name = "자작나무", file = "tree_birch", hits = 2, flee = 3.8f },
-        new TreeKind { name = "단풍나무", file = "tree_maple", hits = 3, flee = 3.2f },
+        new TreeKind { name = "참나무", file = "tree_oak", hits = 3, tier = 2, flee = 3.0f },
+        new TreeKind { name = "소나무", file = "tree_pine", hits = 4, tier = 2, flee = 2.5f },
+        new TreeKind { name = "자작나무", file = "tree_birch", hits = 2, tier = 1, flee = 3.8f },
+        new TreeKind { name = "단풍나무", file = "tree_maple", hits = 3, tier = 1, flee = 3.2f },
     };
 
     [MenuItem("Tree/Build Farm Scene")]
     public static void Build()
     {
-        var panel = GameUISetup.PrepareUIAssets();
         MakePlaceholderArt();
         SetYSorting();
 
@@ -126,26 +125,25 @@ public static class FarmSetup
         cam.backgroundColor = new Color(0.20f, 0.35f, 0.20f);
         camGo.transform.position = new Vector3(0, 0, -10);
         camGo.AddComponent<UniversalAdditionalCameraData>();
-        var ppc = camGo.AddComponent<PixelPerfectCamera>();
-        ppc.assetsPPU = PPU;
-        ppc.refResolutionX = 640;      // 1920x1080 에서 3배 (가로 20칸 정도 보임)
-        ppc.refResolutionY = 360;
+        camGo.AddComponent<CameraViewSize>();   // 창 크기가 달라도 가로 20칸, 세로 11.25칸까지만 보임
         camGo.AddComponent<AudioListener>();
         var follow = camGo.AddComponent<CameraFollow2D>();
         follow.target = player.transform;
         follow.mapMin = mapMin; follow.mapMax = mapMax;
 
-        // ---- UI (기존 UI Toolkit 화면) ----
-        var ui = GameUISetup.CreateUI(panel);
+        // ---- UI (레거시 UI: Canvas) ----
+        var ui = GameUISetup.CreateUI();
         ui.spaceToSwing = true;
-        ui.firstPersonView = false;
         ui.startEquipped = 0;   // 도끼를 들고 시작
-        ui.hintText = "나무가 도망가요! 쫓아가서 베기   ·   WASD 이동   ·   Shift 달리기   ·   클릭/Space 휘두르기   ·   Tab 인벤토리   ·   Esc 설정";
+        ui.hintText = "나무가 도망가요! 쫓아가서 베기   ·   WASD 이동   ·   Shift 달리기   ·   1~8 무기   ·   클릭/Space 휘두르기   ·   Tab 인벤토리   ·   K 테크트리   ·   Esc 설정";
 
         var tp = player.AddComponent<TopDownPlayer>();
         tp.ui = ui; tp.body = body; tp.heldWeapon = weapon; tp.heldSlash = slash;
+        player.AddComponent<PlayerFootsteps>();   // 발소리
         // 나무가 플레이어를 보고 도망가게
         foreach (var m in forest.GetComponentsInChildren<WanderMob>()) m.threat = player.transform;
+
+        TeamArtSetup.ApplyToOpenScene();   // 팀원 배경·플레이어 그림
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
@@ -193,7 +191,7 @@ public static class FarmSetup
         mover.mobName = kind.name; mover.visual = visual; mover.look = crown;
         mover.fleeSpeed = kind.flee;
         var t = go.AddComponent<FarmTree>();
-        t.species = kind.name; t.hitsToFell = kind.hits; t.crown = crown; t.stump = stump;
+        t.species = kind.name; t.health = kind.hits * 10; t.crown = crown; t.stump = stump;
         t.data = LoadOrCreateData(kind, crown.sprite, stump.sprite);
         return go;
     }
@@ -208,7 +206,7 @@ public static class FarmSetup
         if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
         if (!AssetDatabase.IsValidFolder(DataDir)) AssetDatabase.CreateFolder("Assets/Data", "Trees");
         d = ScriptableObject.CreateInstance<TreeData>();
-        d.displayName = kind.name; d.hitsToFell = kind.hits; d.fleeSpeed = kind.flee;
+        d.displayName = kind.name; d.health = kind.hits * 10; d.tier = kind.tier; d.fleeSpeed = kind.flee;
         d.crownSprite = crown; d.stumpSprite = stump;
         AssetDatabase.CreateAsset(d, path);
         return d;

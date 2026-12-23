@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95470bec5f024bdea1a38df4caf3399, type: 3}
+  m_Name: "\uB2A5\uB825\uCE58_\uBC88\uAC1C\uAC78\uC74C"
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  skillName: "\uBC88\uAC1C \uAC78\uC74C"
+  description: "\uB2EC\uB9AC\uAE30 \uC18D\uB3C4\uAC00 10% \uB354 \uBE68\uB77C\uC838\uC694."
+  icons:
+  - {fileID: 21300000, guid: 6e68016dc84440ccacd90824dabf050f, type: 3}
+  - {fileID: 21300000, guid: 4014520ef9904602b9943b020e11cc2b, type: 3}
+  - {fileID: 21300000, guid: 38d2c81cf3f047d3b97038489ee4c91e, type: 3}
+  - {fileID: 21300000, guid: 53a21215f3414683ae1607bc073086f5, type: 3}
+  maxLevel: 2
+  payWithTrees: 0
+  cost: 40
+  costGrowth: 2
+  costPerLevel: 
+  needSkill: {fileID: 11400000, guid: ee08ac17a481847bab472a2cb041bf5b, type: 2}
+  needLevel: 1
+  stat: 4
+  valuePerLevel: 10
+  weaponIndex: -1

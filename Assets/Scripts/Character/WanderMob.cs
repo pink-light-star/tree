@@ -36,10 +36,15 @@ public class WanderMob : MonoBehaviour
 
     [Tooltip("통통 뛰는 높이 (칸)")]
     public float hopHeight = 0.1f;
+    [Tooltip("그림 묶음의 기본 크기 (통통 튈 때도 이 크기를 유지)")]
+    public float visualScale = 1f;
 
     public bool IsFleeing => fleeing;
     public bool IsWalking => walking;
     public bool IsTired => tired > 0f;
+
+    // 어느 생물이든 통통 뛰다 땅에 닿을 때마다 (발소리용, GameSounds 가 들음)
+    public static event System.Action<WanderMob> AnyStep;
 
     Rigidbody2D rb;
     Vector2 home, dir, slideDir;
@@ -60,7 +65,9 @@ public class WanderMob : MonoBehaviour
     {
         if (rb != null) rb.linearVelocity = Vector2.zero;
         walking = fleeing = false;
-        if (visual != null) { visual.localPosition = Vector3.zero; visual.localScale = Vector3.one; }
+        knockback = Vector2.zero;
+        stun = panic = hurt = 0f;   // 다시 켜졌을 때 예전에 맞은 일로 도망가지 않게
+        if (visual != null) { visual.localPosition = Vector3.zero; visual.localScale = new Vector3(visualScale, visualScale, 1f); }
         if (look != null) look.color = Color.white;
     }
 
@@ -76,7 +83,8 @@ public class WanderMob : MonoBehaviour
         }
 
         Vector2 pos = transform.position;
-        bool scared = threat != null && (panic > 0f || ((Vector2)threat.position - pos).sqrMagnitude < fleeRadius * fleeRadius);
+        float notice = fleeRadius * Mathf.Clamp(1f - SkillTree.Bonus(SkillStat.Stealth) / 100f, 0.2f, 1f);   // 살금살금 기술: 더 가까이 가야 알아챔
+        bool scared = threat != null && (panic > 0f || ((Vector2)threat.position - pos).sqrMagnitude < notice * notice);
 
         if (stun > 0f || tired > 0f)
         {
@@ -115,7 +123,13 @@ public class WanderMob : MonoBehaviour
         }
 
         // 모양: 통통 튐 + 늘었다 줄었다, 도망칠 때 더 빠르게
-        if (walking) hop += dt * (fleeing ? 20f : 11f);
+        if (walking)
+        {
+            float before = hop;
+            hop += dt * (fleeing ? 20f : 11f);
+            // sin(hop) 이 0 을 지날 때 = 땅에 닿음
+            if (Mathf.Floor(hop / Mathf.PI) != Mathf.Floor(before / Mathf.PI)) AnyStep?.Invoke(this);
+        }
         else hop = Mathf.MoveTowards(hop % Mathf.PI, 0f, dt * 12f);
         if (visual != null)
         {
@@ -125,7 +139,7 @@ public class WanderMob : MonoBehaviour
             if (tired > 0f) squash = 0.92f + Mathf.Sin(Time.time * 6f) * 0.025f;
             float shiver = stun > 0f ? Mathf.Sin(Time.time * 80f) * 0.04f : 0f;
             visual.localPosition = new Vector3(shiver, h, 0f);
-            visual.localScale = new Vector3(2f - squash, squash, 1f);
+            visual.localScale = new Vector3((2f - squash) * visualScale, squash * visualScale, 1f);
         }
         if (look != null)
         {
