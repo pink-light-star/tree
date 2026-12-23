@@ -1509,7 +1509,7 @@ MonoBehaviour:
   health: 60
   tier: 1
   regrowSeconds: 20
-  coins: 5
+  coins: 7
   crown: {fileID: 1740166275}
   stump: {fileID: 2035181305}
   tipOver: 0
@@ -2714,7 +2714,7 @@ MonoBehaviour:
   health: 60
   tier: 1
   regrowSeconds: 20
-  coins: 5
+  coins: 7
   crown: {fileID: 848595639}
   stump: {fileID: 1743376465}
   tipOver: 0
@@ -9958,7 +9958,7 @@ MonoBehaviour:
   health: 60
   tier: 1
   regrowSeconds: 20
-  coins: 5
+  coins: 7
   crown: {fileID: 2057024857}
   stump: {fileID: 722148958}
   tipOver: 0

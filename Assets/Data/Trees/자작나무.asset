@@ -18,7 +18,7 @@ MonoBehaviour:
   tier: 1
   health: 60
   regrowSeconds: 20
-  coins: 5
+  coins: 7
   wanderSpeed: 1.2
   wanderRadius: 5
   fleeRadius: 3.5
