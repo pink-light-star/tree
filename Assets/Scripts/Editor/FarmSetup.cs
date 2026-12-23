@@ -125,10 +125,7 @@ public static class FarmSetup
         cam.backgroundColor = new Color(0.20f, 0.35f, 0.20f);
         camGo.transform.position = new Vector3(0, 0, -10);
         camGo.AddComponent<UniversalAdditionalCameraData>();
-        var ppc = camGo.AddComponent<PixelPerfectCamera>();
-        ppc.assetsPPU = PPU;
-        ppc.refResolutionX = 640;      // 1920x1080 에서 3배 (가로 20칸 정도 보임)
-        ppc.refResolutionY = 360;
+        camGo.AddComponent<CameraViewSize>();   // 창 크기가 달라도 가로 20칸, 세로 11.25칸까지만 보임
         camGo.AddComponent<AudioListener>();
         var follow = camGo.AddComponent<CameraFollow2D>();
         follow.target = player.transform;
