@@ -9,6 +9,10 @@ public class MainLobbyUI : MonoBehaviour
     [Header("연결")]
     [SerializeField] private Button startButton;
     [SerializeField] private RectTransform startArt;
+    [Tooltip("소리 설정 버튼과 창 (메뉴 Tree > Add Lobby Sound 가 만듦)")]
+    [SerializeField] private Button soundButton;
+    [SerializeField] private GameObject soundWindow;
+    [SerializeField] private Button soundClose;
 
     [Header("설정")]
     [Tooltip("시작하면 갈 씬 (File > Build Profiles 의 씬 목록에 있어야 함)")]
@@ -22,6 +26,9 @@ public class MainLobbyUI : MonoBehaviour
     private void Awake()
     {
         if (startButton != null) startButton.onClick.AddListener(StartGame);
+        if (soundButton != null) soundButton.onClick.AddListener(OpenSound);
+        if (soundClose != null) soundClose.onClick.AddListener(CloseSound);
+        if (soundWindow != null) soundWindow.SetActive(false);
     }
 
     private void Update()
@@ -33,7 +40,25 @@ public class MainLobbyUI : MonoBehaviour
         }
 
         Keyboard keyboard = Keyboard.current;
+        // 소리 창이 열려 있으면 Esc 로 닫고, Enter 로 게임이 시작되지 않게
+        if (SoundOpen)
+        {
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) CloseSound();
+            return;
+        }
         if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)) StartGame();
+    }
+
+    public bool SoundOpen => soundWindow != null && soundWindow.activeSelf;
+    public void OpenSound() { ShowSound(true); }
+    public void CloseSound() { ShowSound(false); }
+
+    private void ShowSound(bool open)
+    {
+        if (soundWindow == null || started) return;
+        soundWindow.SetActive(open);
+        GameSounds sounds = GameSounds.Instance;
+        if (sounds != null) sounds.Play(open ? sounds.uiOpen : sounds.uiClose);
     }
 
     public void StartGame()
@@ -41,6 +66,7 @@ public class MainLobbyUI : MonoBehaviour
         if (started) return;
         started = true;
         if (GameSounds.Instance != null) GameSounds.Instance.Play(GameSounds.Instance.uiOpen);
+        if (GameSounds.Instance != null) GameSounds.Instance.FadeOutMusic(1f);   // 로비 배경음은 로딩하는 동안 작아지게
         LoadingScreen.Load(gameScene);
     }
 }

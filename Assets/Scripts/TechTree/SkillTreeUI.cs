@@ -152,7 +152,7 @@ public class SkillTreeUI : MonoBehaviour
 
         string info = skill.description;
         info += "\n" + StatName(skill.stat) + " +" + skill.valuePerLevel + Unit(skill.stat) + " / 레벨";
-        if (skill.needSkill != null) info += "\n필요: " + skill.needSkill.skillName + " " + skill.needLevel + "레벨";
+        if (skill.needSkill != null) info += "     필요: " + skill.needSkill.skillName + " " + skill.needLevel + "레벨";
         if (message != "") info += "\n" + message;
         infoText.text = info;
 
@@ -174,6 +174,13 @@ public class SkillTreeUI : MonoBehaviour
             case SkillStat.CoinGain: return "코인 획득";
             case SkillStat.ShopDiscount: return "상점 할인";
             case SkillStat.Durability: return "내구도";
+            case SkillStat.CritChance: return "급소 확률";
+            case SkillStat.SaveDurability: return "안 닳을 확률";
+            case SkillStat.RegrowSpeed: return "다시 자라는 속도";
+            case SkillStat.LuckyTree: return "나무 2배 확률";
+            case SkillStat.LuckyCoin: return "코인 2배 확률";
+            case SkillStat.Stealth: return "안 들킴";
+            case SkillStat.Steady: return "덜 밀려남";
         }
         return "";
     }

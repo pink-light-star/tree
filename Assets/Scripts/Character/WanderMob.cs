@@ -83,7 +83,8 @@ public class WanderMob : MonoBehaviour
         }
 
         Vector2 pos = transform.position;
-        bool scared = threat != null && (panic > 0f || ((Vector2)threat.position - pos).sqrMagnitude < fleeRadius * fleeRadius);
+        float notice = fleeRadius * Mathf.Clamp(1f - SkillTree.Bonus(SkillStat.Stealth) / 100f, 0.2f, 1f);   // 살금살금 기술: 더 가까이 가야 알아챔
+        bool scared = threat != null && (panic > 0f || ((Vector2)threat.position - pos).sqrMagnitude < notice * notice);
 
         if (stun > 0f || tired > 0f)
         {

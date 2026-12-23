@@ -19,7 +19,7 @@ public class TechTreeDrawing : MonoBehaviour
     [SerializeField] private int dotSize = 3;
     [Tooltip("맨 끝 가지 굵기 (도트). 아래로 갈수록 알아서 굵어짐")]
     [SerializeField] private float tipRadius = 1.9f;
-    [Tooltip("잠긴 기술로 가는 가지와 잎의 색")]
+    [Tooltip("잠긴 기술로 가는 가지의 색")]
     [SerializeField] private Color lockedTint = new Color(0.72f, 0.68f, 0.64f, 1f);
 
     private TechTreePainter painter;
@@ -72,7 +72,6 @@ public class TechTreeDrawing : MonoBehaviour
 
         shape = new TechTreeShape();
         shape.tipRadius = tipRadius;
-        shape.slotRadius = 48f / dotSize;
         shape.root = ToDot(trunk, width, height);
         shape.points.Add(ToDot(fork, width, height));
         List<RectTransform> spots = new List<RectTransform>();

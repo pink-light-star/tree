@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: boot
     originalName: 
-    pivot: {x: 0.3478261, y: -0.16666667}
+    pivot: {x: 0.516129, y: -0.06666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 23
-      height: 24
+      width: 31
+      height: 30
     spriteID: bb940ae2920cb40d7be1eb69494a9d44
     spriteBone: []
     spriteOutline: []
@@ -147,7 +147,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -4, y: 0}
+    uvTransform: {x: 4, y: 2}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -180,5 +180,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 32, y: 32}
+  previousTextureSize: {x: 64, y: 64}
   canvasSize: {x: 32, y: 32}

@@ -22,7 +22,7 @@ end
 
 for _, file in ipairs(app.fs.listFiles(SRC)) do
   local name = file:match("^(.+)%.aseprite$")
-  if name then
+  if name and name ~= "skilltree_button" then   -- 버튼 그림은 Tools/skilltree_button.lua 가 저장
     local spr = app.open(app.fs.joinPath(SRC, file))
     if name == "trunk" then
       local img = Image(spr.width, spr.height, spr.colorMode)

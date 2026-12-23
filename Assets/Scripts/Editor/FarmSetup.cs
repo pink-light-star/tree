@@ -194,7 +194,7 @@ public static class FarmSetup
         mover.mobName = kind.name; mover.visual = visual; mover.look = crown;
         mover.fleeSpeed = kind.flee;
         var t = go.AddComponent<FarmTree>();
-        t.species = kind.name; t.hitsToFell = kind.hits; t.crown = crown; t.stump = stump;
+        t.species = kind.name; t.health = kind.hits * 10; t.crown = crown; t.stump = stump;
         t.data = LoadOrCreateData(kind, crown.sprite, stump.sprite);
         return go;
     }
@@ -209,7 +209,7 @@ public static class FarmSetup
         if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
         if (!AssetDatabase.IsValidFolder(DataDir)) AssetDatabase.CreateFolder("Assets/Data", "Trees");
         d = ScriptableObject.CreateInstance<TreeData>();
-        d.displayName = kind.name; d.hitsToFell = kind.hits; d.tier = kind.tier; d.fleeSpeed = kind.flee;
+        d.displayName = kind.name; d.health = kind.hits * 10; d.tier = kind.tier; d.fleeSpeed = kind.flee;
         d.crownSprite = crown; d.stumpSprite = stump;
         AssetDatabase.CreateAsset(d, path);
         return d;

@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 // 소리 파일은 Tools/make_sounds.py 로 만든 것:
 //   Assets/Audio/BGM/Resources/BGM/farm_bgm.wav
 //   Assets/Audio/SFX/Resources/Sfx/*.wav
-// 씬에 GameUIController 가 있으면 자동으로 생김 (씬에 따로 넣을 필요 없음).
+// 씬에 GameUIController(농장)나 MainLobbyUI(메인 로비)가 있으면 자동으로 생김 (씬에 따로 넣을 필요 없음).
 // 다른 스크립트를 고치지 않으려고, 창이 열렸는지·장착 무기·나무 수가 바뀌는 걸 매 프레임 지켜보다가 소리를 낸다.
 // 나무 타격은 FarmTree.AnyStrike, 나무 발소리는 WanderMob.AnyStep 이벤트를 듣는다.
 //   타격: 막힘(무기 단계가 낮음) → 돌 때린 소리 / 데미지 → tree_hit.mp3 / 쓰러짐 → tree_fell.mp3
@@ -74,7 +74,8 @@ public class GameSounds : MonoBehaviour
     static void CreateIfNeeded()
     {
         if (Instance != null || FindAnyObjectByType<GameSounds>() != null) return;
-        if (FindAnyObjectByType<GameUIController>() == null) return;
+        // 농장(게임 화면)과 메인 로비에서만
+        if (FindAnyObjectByType<GameUIController>() == null && FindAnyObjectByType<MainLobbyUI>() == null) return;
         GameObject go = new GameObject("GameSounds");
         go.AddComponent<GameSounds>();
         go.AddComponent<ChainsawSound>();   // 전기톱 공격 소리

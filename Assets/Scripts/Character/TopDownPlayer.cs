@@ -134,7 +134,7 @@ public class TopDownPlayer : MonoBehaviour
     public void Knock(Vector2 dir, float distance, float seconds)
     {
         knockDir = dir.normalized;
-        knockDistance = distance;
+        knockDistance = distance * Mathf.Clamp01(1f - SkillTree.Bonus(SkillStat.Steady) / 100f);   // 버티기 기술
         knockSeconds = Mathf.Max(0.02f, seconds);
         knockTime = 0f;
     }
@@ -242,7 +242,7 @@ public class TopDownPlayer : MonoBehaviour
         }
 
         // 왼쪽 클릭은 UI 위가 아닐 때만 (창이 닫혀 있을 때)
-        if (!uiOpen && mouse != null && mouse.leftButton.wasPressedThisFrame && ui != null && !ui.IsPointerOverButton(mouse.position.ReadValue())) ui.Swing();
+        if (!uiOpen && mouse != null && ui != null && (mouse.leftButton.wasPressedThisFrame || (ui.HoldToAttack && mouse.leftButton.isPressed)) && !ui.IsPointerOverButton(mouse.position.ReadValue())) ui.Swing();
 
         // 방금 클릭으로 시작된 휘두르기는 같은 프레임에 바로 공격 모션 시작 (딜레이 방지)
         CheckSwingStart();
@@ -556,8 +556,9 @@ public class TopDownPlayer : MonoBehaviour
 
     // 캐릭터가 보이는 쪽 (왼쪽 또는 오른쪽)
     Vector2 SideDir => faceRight ? Vector2.right : Vector2.left;
-    float SideRadius => hitRadius * sideHitScale * SkillTree.Multiplier(SkillStat.HitRange);
-    float FrontRadius => hitRadius * SkillTree.Multiplier(SkillStat.HitRange);
+    float SideRadius => hitRadius * sideHitScale * SkillTree.Multiplier(SkillStat.HitRange, HeldIndex);
+    float FrontRadius => hitRadius * SkillTree.Multiplier(SkillStat.HitRange, HeldIndex);
+    int HeldIndex => ui != null ? ui.Equipped : -1;   // 무기 전용 기술용
     Vector2 HitCenter(Vector2 dir) => (Vector2)transform.position + dir * hitDistance + new Vector2(0f, 0.3f);
 
     // 무기가 내려찍는 순간 (모든 무기 · 맨손):
@@ -566,15 +567,15 @@ public class TopDownPlayer : MonoBehaviour
     void OnSwingLanded()
     {
         // 첫 타점에서 무기가 부서져도 두 번째 타점까지는 그 무기로 때림
-        int power = Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, ui.Equipped)));
+        int attack = ui.EquippedAttack;   // 무기 공격력 + 기술
         int tier = ui.EquippedTier;
         bool vertical = Mathf.Abs(Facing.y) > 0.5f;
         Vector2 side = SideDir, front = Facing;
 
         Component frontTarget = vertical ? FindTarget(HitCenter(front), FrontRadius, null) : null;
         Component sideTarget = FindTarget(HitCenter(side), SideRadius, frontTarget);
-        if (frontTarget != null) HitTarget(frontTarget, front, power, tier);
-        if (sideTarget != null) HitTarget(sideTarget, side, power, tier);
+        if (frontTarget != null) HitTarget(frontTarget, front, attack, tier);
+        if (sideTarget != null) HitTarget(sideTarget, side, attack, tier);
     }
 
     // 타점 안에서 가장 가까운 나무나 몹 (skip 은 빼고)
@@ -594,16 +595,19 @@ public class TopDownPlayer : MonoBehaviour
         return target;
     }
 
-    void HitTarget(Component target, Vector2 dir, int power, int tier)
+    void HitTarget(Component target, Vector2 dir, int attack, int tier)
     {
         if (target is FarmTree tree)
         {
-            // 공격력 기술: 1 마다 1방씩 덜 때려도 쓰러짐. 무기 단계가 나무 단계보다 낮으면 튕김
-            bool felled = tree.Strike(dir, power, tier) == FarmTree.StrikeResult.Felled;
+            // 공격력만큼 나무 체력이 깎임. 무기 단계가 나무 단계보다 낮으면 튕김
+            bool critical = SkillTree.Lucky(SkillStat.CritChance, HeldIndex);   // 급소: 공격력 2배
+            bool felled = tree.Strike(dir, critical ? attack * 2 : attack, tier, critical) == FarmTree.StrikeResult.Felled;
             // 나무 추가 획득 기술
             if (felled)
             {
-                ui.AddTrees(1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.TreeGain))));
+                int wood = 1 + Mathf.Max(0, Mathf.RoundToInt(SkillTree.Bonus(SkillStat.TreeGain)));
+                if (SkillTree.Lucky(SkillStat.LuckyTree)) wood *= 2;
+                ui.AddTrees(wood);
                 ui.EarnCoins(tree.coins);   // 코인 획득 기술이 붙음
                 ui.WearWeapon();            // 내구도가 있는 무기(전기톱)는 1 줄어듦
             }

@@ -16,8 +16,8 @@ public class TreeData : ScriptableObject
     [Header("베기")]
     [Tooltip("나무 단계. 이보다 낮은 단계 무기로는 데미지가 안 들어감")]
     [Min(1)] public int tier = 1;
-    [Tooltip("같은 단계 무기로 몇 방에 쓰러지는지. 무기가 한 단계 높을 때마다 1방씩 줄어듦")]
-    [Min(1)] public int hitsToFell = 4;
+    [Tooltip("나무 체력. 무기 공격력만큼 깎이고 0 이 되면 쓰러짐 (체력 40 ÷ 공격력 10 = 4방)")]
+    [Min(1)] public int health = 40;
     [Tooltip("쓰러진 뒤 다시 자라기까지 걸리는 시간(초)")]
     [Min(0f)] public float regrowSeconds = 20f;
 
@@ -43,7 +43,7 @@ public class TreeData : ScriptableObject
         if (tree != null)
         {
             tree.species = displayName;
-            tree.hitsToFell = hitsToFell;
+            tree.health = health;
             tree.tier = tier;
             tree.regrowSeconds = regrowSeconds;
             tree.coins = coins;

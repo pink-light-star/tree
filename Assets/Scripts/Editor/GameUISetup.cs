@@ -47,10 +47,15 @@ public static class GameUISetup
     static readonly (string name, string icon, int price, int weapon)[] ShopItems =
     {
         ("큰 도끼", "Assets/Art/Weapons/greataxe.aseprite", 25, 3),
+        ("톱", "Assets/Art/Weapons/saw.aseprite", 60, 4),
+        ("원형 톱", "Assets/Art/Weapons/circular_saw.aseprite", 100, 5),
         ("전기톱", "Assets/Art/Weapons/chainsaw.aseprite", 145, 2),
     };
 
-    // 무기 목록. 몸 그림(body)은 Assets/Art/Character/Frames/<body>_N.png 이고 무기 그림과 프레임이 1:1 로 짝
+    // 무기 목록 (순서를 바꾸면 상점·기술의 무기 번호가 꼬이니 새 무기는 맨 뒤에). 세기: 도끼 < 큰 도끼 < 톱 < 원형 톱 < 전기톱
+    //   attack: 공격력 (나무 체력: 초록 40, 노랑 75, 빨강 100, 갈색 120, 검정 160) · seconds: 공격 한 번 시간 · tier: 단계 (1 초록, 2 노랑, 3 빨강, 4 갈색, 5 검정까지)
+    //   도끼 보통, 큰 도끼 느리지만 셈, 톱 빠름, 원형 톱 약하지만 아주 빠름, 전기톱 세고 빠름
+    //   몸 그림(body)은 Assets/Art/Character/Frames/<body>_N.png 이고 무기 그림과 프레임이 1:1 로 짝
     //   left: 무기 그림이 왼쪽으로 내려찍게 그려짐 · hit: 무기가 닿는 프레임 (이때 나무가 맞음)
     //   carry: 휘두르지 않을 때 앞쪽 손에 드는 위치 (오른쪽을 볼 때, 몸 가운데 기준 칸)
     //   fx: 이펙트 파일 · fxSide/fxDown/fxUp: 그 파일에서 옆/아래/위를 볼 때 쓸 태그 (비우면 첫 애니메이션을 모든 방향에)
@@ -58,9 +63,11 @@ public static class GameUISetup
     //   sideAt/downAt/upAt: 이펙트 자리 (발밑 기준 칸, sideAt 은 오른쪽을 볼 때)
     struct WeaponDef
     {
-        public string name, path, body, fx, fxSide, fxDown, fxUp;
+        public string name, desc, path, body, fx, fxSide, fxDown, fxUp;
         public bool loop, left, bladeOut, fxLeft;
-        public int tier, hit, fxHit;
+        public int tier, attack, hit, fxHit;
+        public float seconds;     // 공격 한 번에 걸리는 시간 (0 = 그림 그대로)
+        public float pitch;       // 모터 소리 높이 (0 = 1)
         public Vector2 carry, sideAt, downAt, upAt;
         public Vector2[] hands;   // 들고만 있을 때 자루를 쥔 손 (carry 와 같은 기준)
         public bool buy;          // 상점에서 사야 하는 무기
@@ -68,18 +75,25 @@ public static class GameUISetup
     }
     static readonly WeaponDef[] Weapons =
     {
-        new WeaponDef { name = "도끼", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, left = true, hit = 5, carry = new Vector2(0.19f, -0.22f), bladeOut = true,
+        new WeaponDef { name = "도끼", desc = "처음부터 함께한 손에 익은 도끼예요.", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, attack = 10, seconds = 0.75f, left = true, hit = 5, carry = new Vector2(0.19f, -0.22f), bladeOut = true,
             hands = new[] { new Vector2(0.19f, -0.125f), new Vector2(0.34f, 0.03f) },
             fx = SlashPath, fxLeft = true, fxHit = 2, sideAt = new Vector2(0.25f, -0.34f) },
-        new WeaponDef { name = "전기톱", path = "Assets/Art/Weapons/chainsaw.aseprite", body = "chainsaw", loop = true, tier = 3, left = true, buy = true, uses = 13,
+        new WeaponDef { name = "전기톱", desc = "누르고 있으면 계속 베는 가장 센 무기예요.", path = "Assets/Art/Weapons/chainsaw.aseprite", body = "chainsaw", loop = true, tier = 5, attack = 30, seconds = 0.45f, left = true, buy = true, uses = 13,
             hands = new[] { new Vector2(-0.31f, -0.09f) },
             fx = "Assets/Art/Effects/chainsaw_grind_fx.aseprite", fxSide = "Grind_Left", fxDown = "Grind_Down", fxUp = "Grind_Up", fxLeft = true,
             sideAt = new Vector2(0.25f, 0.03f), downAt = new Vector2(0.19f, -1f), upAt = new Vector2(0.19f, 0.38f) },
-        new WeaponDef { name = "큰 도끼", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, left = true, hit = 9, buy = true, carry = new Vector2(0.25f, -0.125f),
+        new WeaponDef { name = "큰 도끼", desc = "느리지만 한 방이 묵직해요.", path = "Assets/Art/Weapons/greataxe.aseprite", body = "greataxe", tier = 2, attack = 30, seconds = 1.4f, left = true, hit = 9, buy = true, carry = new Vector2(0.25f, -0.125f),
             hands = new[] { new Vector2(0.16f, -0.28f), new Vector2(0.34f, -0.06f) },
             fx = "Assets/Art/Effects/greataxe_hit_fx.aseprite", fxSide = "Slam_Down", fxLeft = true, fxHit = 4,
             // 도끼 그림과 캔버스 가운데가 같게 그린 이펙트라 자리는 고정: 몸 가운데(25px) - 캔버스 절반(48px) = -23px. 타점은 Tools/greataxe_fx.lua 가 도끼날 끝에 맞춤
             sideAt = new Vector2(0f, -23f / 32f) },
+        // 톱·원형 톱 그림은 Tools/saw_weapons.lua 가 만듦
+        new WeaponDef { name = "톱", desc = "가볍고 빠르게 썰어요.", path = "Assets/Art/Weapons/saw.aseprite", body = "saw", tier = 3, attack = 18, seconds = 0.55f, left = true, hit = 5, buy = true, carry = new Vector2(0.19f, -0.03f),
+            hands = new[] { new Vector2(0.19f, -0.125f) },
+            fx = "Assets/Art/Effects/saw_chips_fx.aseprite", fxLeft = true, sideAt = new Vector2(1.15f, -0.375f) },
+        new WeaponDef { name = "원형 톱", desc = "누르고 있으면 아주 빠르게 베어요.", path = "Assets/Art/Weapons/circular_saw.aseprite", body = "circular_saw", loop = true, tier = 4, attack = 15, seconds = 0.28f, left = true, buy = true, uses = 15, pitch = 1.35f,
+            hands = new[] { new Vector2(0.36f, -0.16f) },
+            fx = "Assets/Art/Effects/circular_spark_fx.aseprite", fxLeft = true, sideAt = new Vector2(0.67f, -0.67f) },
     };
     const string SlashPath = "Assets/Art/Effects/slash.aseprite";
 
@@ -175,7 +189,7 @@ public static class GameUISetup
 
         var ctrl = go.AddComponent<GameUIController>();
         foreach (var w in Weapons)
-            ctrl.weapons.Add(new WeaponEntry { displayName = w.name, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier, durability = w.uses,
+            ctrl.weapons.Add(new WeaponEntry { displayName = w.name, description = w.desc, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier, attack = w.attack, attackSeconds = w.seconds, motorPitch = w.pitch > 0f ? w.pitch : 1f, durability = w.uses,
                 body = TeamArtSetup.LoadCharacterFrames(w.body),
                 facesLeft = w.left, carryOffset = w.carry, carryBladeOut = w.bladeOut, carryHands = w.hands, mustBuy = w.buy, impactFrame = w.hit,
                 effect = LoadAnim(w.fx, w.fxSide),
@@ -309,6 +323,41 @@ public static class GameUISetup
         ctrl.equipSlot = SlotBox(eq, "Weapon", FirstSprite(SlotSwordArt));
         var head = SlotBox(eq, "Head", FirstSprite(SlotHeadArt));
         Object.DestroyImmediate(head.GetComponent<Button>());   // 머리 칸은 아직 기능 없음
+
+        BuildTooltip(window, ctrl);   // 맨 뒤에 만들어야 칸들 위에 그려짐
+    }
+
+    // 아이템 설명 창: 인벤토리에서 아이템에 마우스를 올리면 보임
+    static void BuildTooltip(RectTransform window, GameUIController ctrl)
+    {
+        var wood = new Color32(142, 81, 49, 255);
+        var panel = Box(window, "Tooltip", Center, new Vector2(0, 1), Vector2.zero, new Vector2(430, 260));
+        AddImage(panel, null, wood, raycast: false);
+        var edge = Stretch(panel, "Edge");
+        edge.sizeDelta = new Vector2(-8, -8);
+        AddImage(edge, null, new Color32(171, 109, 57, 255), raycast: false);
+        var page = Stretch(panel, "Page");
+        page.sizeDelta = new Vector2(-16, -16);
+        AddImage(page, null, new Color32(254, 215, 135, 255), raycast: false);
+
+        var so = new SerializedObject(window.gameObject.AddComponent<ItemTooltip>());
+        so.FindProperty("ui").objectReferenceValue = ctrl;
+        so.FindProperty("panel").objectReferenceValue = panel;
+        so.FindProperty("title").objectReferenceValue = Line("Title", 0f, 16, 30, TextAnchor.UpperLeft, true);
+        so.FindProperty("description").objectReferenceValue = Line("Description", 0f, 60, 20, TextAnchor.UpperLeft, false);
+        so.FindProperty("labels").objectReferenceValue = Line("Labels", 0f, 102, 22, TextAnchor.UpperLeft, false);
+        so.FindProperty("values").objectReferenceValue = Line("Values", 1f, 102, 22, TextAnchor.UpperRight, true);
+        so.ApplyModifiedPropertiesWithoutUndo();
+        panel.gameObject.SetActive(false);
+
+        Text Line(string name, float side, float top, int size, TextAnchor align, bool bold)
+        {
+            var corner = new Vector2(side, 1);
+            var text = AddText(Box(panel, name, corner, corner, new Vector2(side > 0f ? -24 : 24, -top), new Vector2(382, 30)), "", size, align);
+            text.color = wood;
+            if (bold && UIBoldFont != null) text.font = UIBoldFont;
+            return text;
+        }
     }
 
     // 예 / 아니오 창 (상점 입구에서 물어볼 때)
@@ -358,7 +407,7 @@ public static class GameUISetup
         ("Tab / I", "인벤토리"),
         ("K", "테크트리"),
         ("F", "상점 (상점 상인 앞에서)"),
-        ("Esc", "설정 열기 · 창 닫기"),
+        ("Esc", "이 창 열기 · 창 닫기"),
     };
 
     // 소리 크기 한 줄: 이름 · 막대 · %
@@ -416,8 +465,7 @@ public static class GameUISetup
         var wood = new Color32(142, 81, 49, 255);
         var woodLight = new Color32(171, 109, 57, 255);
         var paper = new Color32(254, 215, 135, 255);
-        const float rowH = 58f, top = 176f, width = 700f;
-        float height = top + KeyGuide.Length * rowH + 108f;
+        const float rowH = 66f, top = 180f, width = 900f, height = 824f;
         var topCenter = new Vector2(0.5f, 1f);
 
         var box = Box(window, "Box", Center, Center, Vector2.zero, new Vector2(width, height));
@@ -432,12 +480,12 @@ public static class GameUISetup
         titleText.font = UIBoldFont;
         titleText.color = wood;
         // 탭 버튼과 페이지 (같은 순서)
-        string[] tabNames = { "조작 키", "소리" };
+        string[] tabNames = { "조작 키", "단계", "소리" };
         var tabs = new Button[tabNames.Length];
         var pages = new RectTransform[tabNames.Length];
         for (int i = 0; i < tabNames.Length; i++)
         {
-            var tab = Box(box, "Tab" + i, topCenter, topCenter, new Vector2(-155 + 310 * i, -94), new Vector2(290, 56));
+            var tab = Box(box, "Tab" + i, topCenter, topCenter, new Vector2(-280 + 280 * i, -94), new Vector2(264, 56));
             tabs[i] = AddButton(tab, AddImage(tab, null, wood, raycast: true));
             AddText(Stretch(tab, "Text"), tabNames[i], 28, TextAnchor.MiddleCenter).font = UIBoldFont;
             pages[i] = Stretch(box, "TabPage" + i);
@@ -454,8 +502,8 @@ public static class GameUISetup
         }
         tabsSo.ApplyModifiedPropertiesWithoutUndo();
 
-        VolumeRow(pages[1], "BGM", true, -(top + 40f), wood, woodLight, paper);
-        VolumeRow(pages[1], "효과음", false, -(top + 130f), wood, woodLight, paper);
+        VolumeRow(pages[2], "BGM", true, -(top + 40f), wood, woodLight, paper);
+        VolumeRow(pages[2], "효과음", false, -(top + 130f), wood, woodLight, paper);
 
         for (int i = 0; i < KeyGuide.Length; i++)
         {
@@ -469,12 +517,98 @@ public static class GameUISetup
             AddText(what, KeyGuide[i].what, 26, TextAnchor.MiddleLeft).color = new Color32(92, 50, 30, 255);
         }
 
-        var close = Box(box, "CloseButton", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(180, 54));
-        var img = AddImage(close, null, wood, raycast: true);
-        ctrl.settingsClose = AddButton(close, img);
-        var t = AddText(Stretch(close, "Text"), "닫기", 26, TextAnchor.MiddleCenter);
+        ctrl.settingsClose = BottomButton(box, "CloseButton", "계속하기", -120f, wood, paper);
+        ctrl.settingsQuit = BottomButton(box, "QuitButton", "게임 종료", 120f, new Color32(178, 58, 46, 255), paper);
+        BuildStageGuide(pages[1]);
+    }
+
+    // 단계표에 보여 줄 나무 (종류, 그림 이름). 단계는 TeamArtSetup.TierOf
+    static readonly (string species, string art)[] GuideTrees =
+    {
+        ("참나무", "1"), ("자작나무", "1-2"), ("은행나무", "2"), ("단풍나무", "3"), ("밤나무", "4"), ("흑단나무", "5"),
+    };
+
+    // 무기·나무 단계표: 한 줄에 무기 하나와, 그 무기로 벨 수 있는 나무들
+    static void BuildStageGuide(RectTransform box)
+    {
+        var wood = new Color32(142, 81, 49, 255);
+        var paper = new Color32(254, 215, 135, 255);
+        var dark = new Color32(92, 50, 30, 255);
+        const float width = 900f, top = 204f, rowH = 94f;
+        var topCenter = new Vector2(0.5f, 1f);
+        var left = new Vector2(0f, 0.5f);
+
+        Line(box, "WeaponHead", topCenter, new Vector2(0f, 1f), new Vector2(-330, -162), new Vector2(260, 36), "무기", 24, TextAnchor.MiddleLeft, true, wood);
+        Line(box, "TreeHead", topCenter, new Vector2(0f, 1f), new Vector2(-36, -162), new Vector2(430, 36), "벨 수 있는 나무", 24, TextAnchor.MiddleLeft, true, wood);
+
+        var order = Weapons.OrderBy(w => w.tier).ToArray();
+        for (int i = 0; i < order.Length; i++)
+        {
+            WeaponDef w = order[i];
+            var row = Box(box, "Row" + w.tier, topCenter, topCenter, new Vector2(0, -(top + i * rowH)), new Vector2(width - 56, rowH - 6));
+            AddImage(row, null, i % 2 == 0 ? new Color32(244, 198, 116, 255) : new Color32(250, 208, 126, 255), raycast: false);
+
+            var chip = Box(row, "Tier", left, left, new Vector2(14, 0), new Vector2(62, 62));
+            AddImage(chip, null, wood, raycast: false);
+            AddText(Stretch(chip, "Text"), w.tier.ToString(), 34, TextAnchor.MiddleCenter).font = UIBoldFont;
+            chip.GetComponentInChildren<Text>().color = paper;
+
+            Sprite art = FirstSprite(w.path);
+            float scale = Mathf.Clamp(Mathf.Floor(80f / Mathf.Max(art.rect.width, art.rect.height)), 1f, 2f);
+            AddImage(Box(row, "Weapon", left, Center, new Vector2(128, 0), art.rect.size * scale), art, White, raycast: false);
+            Line(row, "Name", left, left, new Vector2(180, 16), new Vector2(200, 36), w.name, 28, TextAnchor.MiddleLeft, true, dark);
+            Line(row, "Power", left, left, new Vector2(180, -20), new Vector2(200, 30), "공격력 " + w.attack + " · " + ShopUI.SpeedName(w.seconds), 20, TextAnchor.MiddleLeft, false, dark);
+
+            float x = 414f;
+            foreach (var tree in GuideTrees)
+            {
+                if (TeamArtSetup.TierOf(tree.species) > w.tier) continue;
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Trees/Frames/tree" + tree.art + "_idle_0.png");
+                AddImage(Box(row, tree.species, left, Center, new Vector2(x, 7), sprite.rect.size * 2f), sprite, White, raycast: false);   // 그림의 빈 테두리는 옆 나무와 겹쳐도 됨
+                x += 76f;
+            }
+        }
+        Line(box, "Note", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(width - 80, 34), "무기 단계가 나무보다 낮으면 튕겨 나와요. 흰 줄기 자작나무는 조금 더 단단해요.", 22, TextAnchor.MiddleCenter, false, dark);
+    }
+
+    static void Line(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size, string text, int fontSize, TextAnchor align, bool bold, Color color)
+    {
+        var t = AddText(Box(parent, name, anchor, pivot, pos, size), text, fontSize, align);
+        if (bold && UIBoldFont != null) t.font = UIBoldFont;
+        t.color = color;
+    }
+
+    // 소리만 조절하는 창 (메인 로비용, LobbySetup 이 부름). 설정 창의 소리 탭과 같은 막대
+    public static GameObject BuildSoundWindow(Transform root, out Button closeButton)
+    {
+        var wood = new Color32(142, 81, 49, 255);
+        var woodLight = new Color32(171, 109, 57, 255);
+        var paper = new Color32(254, 215, 135, 255);
+        const float width = 700f, height = 400f;
+        var topCenter = new Vector2(0.5f, 1f);
+
+        var window = FullScreen(root, "SoundWindow");
+        var box = Box(window, "Box", Center, Center, Vector2.zero, new Vector2(width, height));
+        AddImage(box, null, wood, raycast: true);
+        AddImage(Box(box, "Edge", Center, Center, Vector2.zero, new Vector2(width - 16, height - 16)), null, woodLight, raycast: false);
+        AddImage(Box(box, "Page", Center, Center, Vector2.zero, new Vector2(width - 32, height - 32)), null, paper, raycast: false);
+        var title = AddText(Box(box, "Title", topCenter, topCenter, new Vector2(0, -36), new Vector2(width - 80, 48)), "소리 설정", 38, TextAnchor.MiddleCenter);
+        title.font = UIBoldFont;
+        title.color = wood;
+        VolumeRow(box, "BGM", true, -120f, wood, woodLight, paper);
+        VolumeRow(box, "효과음", false, -200f, wood, woodLight, paper);
+        closeButton = BottomButton(box, "CloseButton", "닫기", 0f, wood, paper);
+        return window.gameObject;
+    }
+
+    // 설정 창 아래쪽 버튼
+    static Button BottomButton(Transform box, string name, string label, float x, Color color, Color textColor)
+    {
+        var button = Box(box, name, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, 36), new Vector2(210, 54));
+        var t = AddText(Stretch(button, "Text"), label, 26, TextAnchor.MiddleCenter);
         t.font = UIBoldFont;
-        t.color = paper;
+        t.color = textColor;
+        return AddButton(button, AddImage(button, null, color, raycast: true));
     }
 
     // 상점 창 (상인 앞에서 F / ShopUI.Open): 위 shop.aseprite 판, 아래 상인 대사 창
@@ -484,7 +618,7 @@ public static class GameUISetup
         var shop = holder.gameObject.AddComponent<ShopUI>();
         shop.game = ctrl;
         ctrl.shop = shop;
-        shop.items = ShopItems.Select(i => new ShopItem { displayName = i.name, icon = FirstSprite(i.icon), price = i.price, weapon = i.weapon }).ToArray();
+        shop.items = ShopItems.Select(i => new ShopItem { displayName = i.name, icon = LoadAnim(i.icon).frames[0], price = i.price, weapon = i.weapon }).ToArray();
 
         var window = FullScreen(holder, "ShopWindow");
         shop.window = window.gameObject;

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 1cb64c01ae58f4ac4bd1a5645ad200e1
+guid: 17989cc64d63145e2a4fcbc8dea1f756
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Frame_0
     originalName: 
-    pivot: {x: 0.5135135, y: -0.024390245}
+    pivot: {x: 0.5135135, y: -0.024999999}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -138,8 +138,8 @@ ScriptedImporter:
       x: 4
       y: 4
       width: 37
-      height: 41
-    spriteID: 910d38eb9f1a0456396eecf92b249e5a
+      height: 40
+    spriteID: cc4a3ffd5338244f0a39703b884feaf2
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -150,7 +150,7 @@ ScriptedImporter:
     uvTransform: {x: 4, y: 4}
   - name: Frame_1
     originalName: 
-    pivot: {x: 0.5135135, y: -0.024390245}
+    pivot: {x: 0.5135135, y: -0.024999999}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -159,8 +159,8 @@ ScriptedImporter:
       x: 49
       y: 4
       width: 37
-      height: 41
-    spriteID: a0b25ea169e14465c93548fba1ae2953
+      height: 40
+    spriteID: f546eb6b617bf4f2da63dca4f936535b
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -171,17 +171,17 @@ ScriptedImporter:
     uvTransform: {x: 49, y: 4}
   - name: Frame_2
     originalName: 
-    pivot: {x: 0.5135135, y: -0.024390245}
+    pivot: {x: 0.5135135, y: -0.024999999}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
       x: 4
-      y: 53
+      y: 52
       width: 37
-      height: 41
-    spriteID: 583883b3bd15b43e483388aaddd352e9
+      height: 40
+    spriteID: 2ac4022cead804b649e3b9c64c0a1a4b
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -189,18 +189,18 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 53}
+    uvTransform: {x: 4, y: 52}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
   - layerIndex: 0
     uuid:
-      value0: 2281104778
+      value0: 4067856280
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: "\uB098\uBB34 3 hit"
+    name: "\uB098\uBB34 red hit"
     layerFlags: 0
     layerType: 0
     blendMode: 0
@@ -212,8 +212,8 @@ ScriptedImporter:
         x: 6
         y: 1
         width: 37
-        height: 41
-      spriteId: 910d38eb9f1a0456396eecf92b249e5a
+        height: 40
+      spriteId: cc4a3ffd5338244f0a39703b884feaf2
     - name: Frame_1
       frameIndex: 1
       additiveSortOrder: 0
@@ -221,8 +221,8 @@ ScriptedImporter:
         x: 6
         y: 1
         width: 37
-        height: 41
-      spriteId: a0b25ea169e14465c93548fba1ae2953
+        height: 40
+      spriteId: f546eb6b617bf4f2da63dca4f936535b
     - name: Frame_2
       frameIndex: 2
       additiveSortOrder: 0
@@ -230,8 +230,8 @@ ScriptedImporter:
         x: 6
         y: 1
         width: 37
-        height: 41
-      spriteId: 583883b3bd15b43e483388aaddd352e9
+        height: 40
+      spriteId: 2ac4022cead804b649e3b9c64c0a1a4b
     linkedCells: []
     tileCells: []
     tileSetIndex: 0

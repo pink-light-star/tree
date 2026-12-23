@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: tag
     originalName: 
-    pivot: {x: 0.48387095, y: -0.14814815}
+    pivot: {x: 0.516129, y: -0.14285715}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -138,7 +138,7 @@ ScriptedImporter:
       x: 4
       y: 4
       width: 31
-      height: 27
+      height: 28
     spriteID: 3cdb64c9ecd4b423d9e3bb6a80527fcb
     spriteBone: []
     spriteOutline: []
@@ -147,7 +147,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 3, y: 0}
+    uvTransform: {x: 4, y: 0}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:

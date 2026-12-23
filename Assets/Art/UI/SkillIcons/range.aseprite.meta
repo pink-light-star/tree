@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: range
     originalName: 
-    pivot: {x: 0.5, y: -0.2}
+    pivot: {x: 0.516129, y: -0.032258064}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 32
-      height: 20
+      width: 31
+      height: 31
     spriteID: 8154e40fc3a9445529bc51a7f60f6305
     spriteBone: []
     spriteOutline: []
@@ -147,7 +147,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 0}
+    uvTransform: {x: 4, y: 3}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -180,5 +180,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 64, y: 32}
+  previousTextureSize: {x: 64, y: 64}
   canvasSize: {x: 32, y: 32}

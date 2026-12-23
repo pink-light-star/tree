@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57867675df994829837ad2b1c906b9b3, type: 3}
+  m_Name: "\uC740\uD589\uB098\uBB34"
+  m_EditorClassIdentifier: Assembly-CSharp::TreeData
+  displayName: "\uC740\uD589\uB098\uBB34"
+  crownSprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  stumpSprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  tier: 2
+  health: 75
+  regrowSeconds: 20
+  coins: 10
+  wanderSpeed: 1.2
+  wanderRadius: 5
+  fleeRadius: 3.5
+  fleeSpeed: 3.4
+  staminaSeconds: 2.5
+  restSeconds: 2.4

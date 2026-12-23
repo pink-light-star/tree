@@ -9,8 +9,8 @@ public class FarmTree : MonoBehaviour
     public TreeData data;
 
     public string species = "참나무";
-    [Tooltip("같은 단계 무기로 몇 방에 쓰러지는지. 무기가 한 단계 높을 때마다 1방씩 줄어듦")]
-    public int hitsToFell = 4;
+    [Tooltip("나무 체력. 무기 공격력만큼 깎이고 0 이 되면 쓰러짐 (체력 40 ÷ 공격력 10 = 4방)")]
+    [Min(1)] public int health = 40;
     [Tooltip("나무 단계. 이보다 낮은 단계 무기로는 데미지가 안 들어감")]
     [Min(1)] public int tier = 1;
     public float regrowSeconds = 20f;
@@ -47,9 +47,10 @@ public class FarmTree : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
-    // 한 번 휘두르기. power: 공격력 기술 (1 마다 1방씩 덜 때려도 됨), weaponTier: 무기 단계.
+    // 한 번 휘두르기. attack: 무기 공격력 (기술 포함), weaponTier: 무기 단계.
+    // critical: 급소를 때렸는지 (공격력은 이미 2배로 들어옴. 나무가 더 크게 흔들림)
     // 무기 단계가 나무 단계보다 낮으면 데미지 없이 튕겨 나옴 (Blocked).
-    public StrikeResult Strike(Vector2 from, int power, int weaponTier)
+    public StrikeResult Strike(Vector2 from, int attack, int weaponTier, bool critical = false)
     {
         if (Felled) return StrikeResult.Blocked;
         if (weaponTier < tier)
@@ -59,24 +60,24 @@ public class FarmTree : MonoBehaviour
             return StrikeResult.Blocked;
         }
         bool fresh = wound <= 0f;
-        bool felled = Hit(from, HitsNeeded(weaponTier, power));
+        bool felled = Hit(from, attack);
+        if (critical && !felled) shake = 0.5f;
         var result = felled ? StrikeResult.Felled : StrikeResult.Damaged;
         AnyStrike?.Invoke(this, result, felled && fresh);   // 멀쩡한 나무를 한 번에 쓰러뜨림 = 한 방
         return result;
     }
 
-    // 이 단계의 무기로 몇 방에 쓰러지는지 (초록: 도끼 4방, 큰 도끼 3방, 전기톱 2방)
-    // 공격력 기술은 1 마다 1방씩 더 줄임. 아무리 줄어도 1방
-    public int HitsNeeded(int weaponTier, int power = 0)
+    // 이 공격력으로 몇 방에 쓰러지는지
+    public int HitsNeeded(int attack)
     {
-        return Mathf.Max(1, hitsToFell - Mathf.Max(0, weaponTier - tier) - Mathf.Max(0, power));
+        return Mathf.Max(1, Mathf.CeilToInt(health / (float)Mathf.Max(1, attack)));
     }
 
-    // 한 대 때리기 (단계 확인·소리 없음). 쓰러뜨렸으면 true. from: 때린 방향 (도망갈 방향), need: 이 무기로 몇 방짜리인지
-    private bool Hit(Vector2 from, int need)
+    // 한 대 때리기 (단계 확인·소리 없음). 쓰러뜨렸으면 true. from: 때린 방향 (도망갈 방향)
+    private bool Hit(Vector2 from, int attack)
     {
         if (Felled) return false;
-        wound += 1f / need;   // 중간에 무기를 바꿔도 다친 만큼 이어짐
+        wound += Mathf.Max(1, attack) / (float)Mathf.Max(1, health);   // 중간에 무기를 바꿔도 다친 만큼 이어짐
         shake = 0.25f;
         if (wound < 0.999f)
         {
@@ -147,7 +148,7 @@ public class FarmTree : MonoBehaviour
         t0.localRotation = Quaternion.identity;
         t0.localPosition = crownPos;
 
-        yield return new WaitForSeconds(regrowSeconds);
+        yield return new WaitForSeconds(regrowSeconds / Mathf.Max(0.1f, SkillTree.Multiplier(SkillStat.RegrowSpeed)));
 
         // 다시 자람
         stump.enabled = false;

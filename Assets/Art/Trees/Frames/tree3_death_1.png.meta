@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 30ae7671235e14199a5993da5593719d
+guid: a7e2fb76a1224a3ebe0d2a0677b569b6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -944220717454136662
-    second: tree3_death_1_0
+      213: 6747238956318352209
+    second: tree2_idle_0_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: tree3_death_1_0
+      name: tree2_idle_0_0
       rect:
         serializedVersion: 2
         x: 1
         y: 0
-        width: 29
-        height: 44
+        width: 28
+        height: 41
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: aaae49a924475e2f0800000000000000
-      internalID: -944220717454136662
+      spriteID: 1536806151203ad50800000000000000
+      internalID: 6747238956318352209
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      tree3_death_1_0: -944220717454136662
+      tree2_idle_0_0: 6747238956318352209
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

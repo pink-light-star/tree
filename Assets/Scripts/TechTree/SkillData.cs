@@ -3,7 +3,7 @@ using UnityEngine;
 // 기술이 키우는 값
 public enum SkillStat
 {
-    [InspectorName("공격력 (나무를 몇 방 덜 때려도 되는지)")] AttackPower,
+    [InspectorName("공격력 (무기 공격력에 더함)")] AttackPower,
     [InspectorName("휘두르기 속도 %")] SwingSpeed,
     [InspectorName("공격 범위 %")] HitRange,
     [InspectorName("걷기 속도 %")] WalkSpeed,
@@ -11,7 +11,14 @@ public enum SkillStat
     [InspectorName("나무 추가 획득 (그루당)")] TreeGain,
     [InspectorName("코인 획득 %")] CoinGain,
     [InspectorName("상점 할인 %")] ShopDiscount,
-    [InspectorName("무기 내구도 (나무 몇 그루 더)")] Durability,   // 새 효과는 항상 맨 뒤에 (순서가 바뀌면 만든 기술이 꼬임)
+    [InspectorName("무기 내구도 (나무 몇 그루 더)")] Durability,
+    [InspectorName("급소 확률 % (공격력 2배)")] CritChance,
+    [InspectorName("무기가 안 닳을 확률 %")] SaveDurability,
+    [InspectorName("나무가 다시 자라는 속도 %")] RegrowSpeed,
+    [InspectorName("나무 2배 확률 %")] LuckyTree,
+    [InspectorName("코인 2배 확률 %")] LuckyCoin,
+    [InspectorName("나무가 늦게 알아챔 %")] Stealth,
+    [InspectorName("튕길 때 덜 밀려남 %")] Steady,   // 새 효과는 항상 맨 뒤에 (순서가 바뀌면 만든 기술이 꼬임)
 }
 
 // 기술 하나. Project 창에서 우클릭 > Create > 통나무즈 > 기술 로 만들고 Inspector 에서 고친다.
@@ -43,7 +50,7 @@ public class SkillData : ScriptableObject
     public SkillStat stat;
     [Tooltip("1레벨마다 오르는 값")]
     public float valuePerLevel = 1f;
-    [Tooltip("이 무기를 들었을 때만 (-1 = 모든 무기, 0 도끼, 1 전기톱, 2 큰 도끼)")]
+    [Tooltip("이 무기를 들었을 때만 (-1 = 모든 무기, 0 도끼, 1 전기톱, 2 큰 도끼, 3 톱, 4 원형 톱)")]
     public int weaponIndex = -1;
 
     // 지금 레벨에서 다음 레벨로 올리는 값

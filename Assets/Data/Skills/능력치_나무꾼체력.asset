@@ -15,10 +15,10 @@ MonoBehaviour:
   skillName: "\uB098\uBB34\uAFBC \uCCB4\uB825"
   description: "\uBB34\uAE30\uB97C 10% \uBE68\uB9AC \uD718\uB458\uB7EC\uC694."
   icons:
-  - {fileID: 21300000, guid: 373ada41b2f9e42298f1010f5fa02829, type: 3}
-  - {fileID: 21300000, guid: e2ede776331c04bf0b07853275d49739, type: 3}
-  - {fileID: 21300000, guid: 556639e2265c24e848559a6836f44fb1, type: 3}
-  - {fileID: 21300000, guid: 7413a85366e4a48aabdf2d24e27a314a, type: 3}
+  - {fileID: 21300000, guid: 1168b37d7914471fb7297d9024bb2ac1, type: 3}
+  - {fileID: 21300000, guid: 4b83dfd031294de3890f0cf6e8a4b154, type: 3}
+  - {fileID: 21300000, guid: ea47f80f9c854520bb9e2f04d0ac4ee3, type: 3}
+  - {fileID: 21300000, guid: ebd20b0f4da94f90ac9ea67264f343f1, type: 3}
   maxLevel: 2
   payWithTrees: 1
   cost: 15

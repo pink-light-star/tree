@@ -25,6 +25,7 @@ public class ChainsawSound : MonoBehaviour
     private AudioSource source;
     private GameUIController ui;
     private float holdLeft;
+    private float motorPitch = 1f;
     private float power;   // 0 = 꺼짐, 1 = 세게
 
     private void Awake()
@@ -72,7 +73,8 @@ public class ChainsawSound : MonoBehaviour
         }
 
         source.volume = power * volume * SoundSettings.Sfx;
-        source.pitch = Mathf.Lerp(lowPitch, 1f, power);
+        if (ui != null && ui.HoldingChainsaw) motorPitch = ui.MotorPitch;   // 원형 톱은 더 높은 소리
+        source.pitch = Mathf.Lerp(lowPitch, 1f, power) * motorPitch;
         if (power <= 0f) source.Stop();
     }
 }

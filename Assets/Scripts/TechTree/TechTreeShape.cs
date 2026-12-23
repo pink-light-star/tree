@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 테크 트리 나무 모양 정하기: 가지 굵기(위에 달린 가지가 많을수록 굵게)와 휘는 방향.
-// 자리만 넣으면 TechTreePainter 로 나무 한 그루를 그린다.
+// 자리만 넣으면 TechTreePainter 로 세계수 한 그루를 그린다 (땅 → 뿌리·줄기 → 가지).
 public class TechTreeShape
 {
     public class Link
@@ -16,7 +16,6 @@ public class TechTreeShape
     public readonly List<Link> links = new List<Link>();
     public Vector2 root;             // 밑동 자리
     public float tipRadius = 1.9f;   // 맨 끝 가지 굵기
-    public float slotRadius = 16f;   // 칸 절반 크기 (칸 둘레에 잎을 달 때)
 
     private float[] radius;
 
@@ -25,20 +24,14 @@ public class TechTreeShape
         radius = new float[points.Count];
         painter.Clear();
 
-        // 칸 뒤로 삐져나오는 잎 (맨 뒤)
-        for (int i = 0; i < links.Count; i++) if (IsTip(links[i].to)) Crown(painter, links[i], i);
-
-        float trunk = Radius(0, 0);
-        Roots(painter, trunk);
-        painter.Limb(root, new Vector2(0.12f, 1f).normalized, points[0], Vector2.up, trunk * 1.4f, trunk, false, 11);
-        painter.Ground(root + new Vector2(0f, -trunk * 0.35f), trunk * 6f, trunk * 1.15f, 5);
-        Grow(painter, 0, Vector2.up, false);
-        Grow(painter, 0, Vector2.up, true);
+        painter.Ground(root + new Vector2(0f, -7f), 58f, 7f, 5);
+        WorldTrunk(painter);
+        Grow(painter, 0, Vector2.up);
         painter.Finish(lockedTint);
     }
 
-    // node 에서 뻗는 가지 모두. twigs = false 면 가지, true 면 그 위의 잔가지와 잎
-    private void Grow(TechTreePainter painter, int node, Vector2 dir, bool twigs)
+    // node 에서 뻗는 가지 모두
+    private void Grow(TechTreePainter painter, int node, Vector2 dir)
     {
         for (int i = 0; i < links.Count; i++)
         {
@@ -47,61 +40,38 @@ public class TechTreeShape
             Vector2 a = points[node];
             Vector2 b = points[link.to];
             Vector2 straight = (b - a).normalized;
-            Vector2 start = (dir * 0.75f + straight * 0.6f).normalized;     // 아래 가지가 뻗던 쪽으로 자연스럽게 이어서
-            Vector2 end = (straight + Vector2.up * 0.65f).normalized;       // 끝은 햇빛 쪽(위)으로
+            Vector2 start = (dir * 0.35f + straight).normalized;     // 아래 가지가 뻗던 쪽으로 자연스럽게 이어서
+            Vector2 end = (straight + Vector2.up * 0.25f).normalized;       // 끝은 햇빛 쪽(위)으로
             float rb = Radius(link.to, 0);
-            float ra = Mathf.Min(rb * 1.35f, Radius(node, 0));
+            float ra = Mathf.Min(rb * 1.6f, Radius(node, 0));
             int seed = 100 + i * 13;
 
-            if (twigs)
-            {
-                float length = (b - a).magnitude;
-                float hidden = Mathf.Min(0.42f, slotRadius / length);       // 칸에 가려지는 부분은 빼고
-                float from = node == 0 ? 0.3f : hidden;
-                int count = Mathf.Max(1, Mathf.RoundToInt(length * (1f - hidden - from) / 17f));
-                painter.Twigs(a, start, b, end, ra, rb, from, 1f - hidden, count, link.locked, seed);
-            }
-            else
-            {
-                painter.Limb(a, start, b, end, ra, rb, link.locked, seed);
-            }
-            Grow(painter, link.to, end, twigs);
+            int twigs = (b - a).magnitude > 60f ? 3 : 2;   // 긴 가지에는 잔가지를 더
+            painter.Limb(a, start, b, end, ra, rb, link.locked, seed, twigs);
+            Grow(painter, link.to, end);
         }
     }
 
-    // 맨 끝 칸 둘레에 잎 (칸 뒤에서 자란 것처럼)
-    private void Crown(TechTreePainter painter, Link link, int index)
+    // 세계수의 몸통: 굵은 줄기 여러 가닥이 꼬이며 올라가고, 아래는 뭉툭한 뿌리로 벌어짐 (게임 나무 밑동처럼)
+    private void WorldTrunk(TechTreePainter painter)
     {
-        System.Random random = new System.Random(500 + index);
-        float angle = -30f + random.Next(0, 25);
-        while (angle < 210f)
-        {
-            float rad = angle * Mathf.Deg2Rad;
-            Vector2 way = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-            // 네모난 칸의 가장자리까지
-            float edge = slotRadius / Mathf.Max(Mathf.Abs(way.x), Mathf.Abs(way.y));
-            Vector2 at = points[link.to] + way * (edge - random.Next(2, 5));
-            painter.Bunch(at, way, random.Next(2, 5), random.Next(10, 15), link.locked, random);
-            angle += random.Next(24, 52);   // 간격을 들쭉날쭉하게
-        }
-    }
-
-    private void Roots(TechTreePainter painter, float trunk)
-    {
-        float[] reach = { -3.4f, 3.6f, -2.1f, 2.2f };
+        float[] reach = { -25f, 27f, -16f, 15f, -5f, 5f };
         for (int i = 0; i < reach.Length; i++)
         {
-            Vector2 side = new Vector2(Mathf.Sign(reach[i]), 0f);
-            Vector2 a = root + new Vector2(side.x * trunk * 0.5f, trunk * 1.5f);
-            Vector2 b = root + new Vector2(reach[i] * trunk, i < 2 ? 1f : -1f);
-            painter.Limb(a, (side * 0.35f + Vector2.down).normalized, b, (side + Vector2.down * 0.1f).normalized, trunk * 0.75f, 1.2f, false, 40 + i);
+            float way = Mathf.Sign(reach[i]);
+            Vector2 a = root + new Vector2(way * (4f - i * 0.6f), 16f - i);
+            Vector2 b = root + new Vector2(reach[i], -2f - i * 1.2f);
+            painter.Limb(a, new Vector2(way * 0.25f, -1f).normalized, b, new Vector2(way, -0.5f).normalized, 5f, 2.6f, false, 40 + i);
         }
-    }
-
-    private bool IsTip(int node)
-    {
-        for (int i = 0; i < links.Count; i++) if (links[i].from == node) return false;
-        return true;
+        // 뒤쪽 가닥부터 앞쪽 가닥 순서로
+        float[] low = { -5f, 5f, -2.5f, 2.5f, 0f };
+        float[] high = { -2.5f, 2.5f, -1f, 1f, 0f };
+        for (int i = 0; i < low.Length; i++)
+        {
+            Vector2 a = root + new Vector2(low[i], 2f);
+            Vector2 b = points[0] + new Vector2(high[i], 6f);
+            painter.Limb(a, new Vector2(-low[i] * 0.01f, 1f).normalized, b, Vector2.up, 6f, 5f, false, 11 + i);
+        }
     }
 
     // 위에 달린 가지 굵기를 모은 만큼 굵게 (진짜 나무처럼)
@@ -115,10 +85,10 @@ public class TechTreeShape
             {
                 if (links[i].from != node) continue;
                 float r = Radius(links[i].to, step + 1);
-                sum += r * r;
+                sum += Mathf.Pow(r, 2.7f);
             }
         }
-        radius[node] = sum <= 0f ? tipRadius : Mathf.Sqrt(sum) + 0.35f;
+        radius[node] = sum <= 0f ? tipRadius : Mathf.Pow(sum, 1f / 2.7f) + 0.15f;
         return radius[node];
     }
 }

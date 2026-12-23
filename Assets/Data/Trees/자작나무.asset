@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: "\uC790\uC791\uB098\uBB34"
   m_EditorClassIdentifier: Assembly-CSharp::TreeData
   displayName: "\uC790\uC791\uB098\uBB34"
-  crownSprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
-  stumpSprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
-  tier: 2
-  hitsToFell: 4
+  crownSprite: {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
+  stumpSprite: {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
+  tier: 1
+  health: 60
   regrowSeconds: 20
-  coins: 15
+  coins: 5
   wanderSpeed: 1.2
   wanderRadius: 5
   fleeRadius: 3.5
-  fleeSpeed: 3.8
+  fleeSpeed: 3.4
   staminaSeconds: 2.5
   restSeconds: 2.4

@@ -9,7 +9,7 @@ using UnityEngine.Tilemaps;
 //   메뉴: Tree/Apply Team Art (배경·캐릭터)
 //   - 배경: Assets/Art/Backgrounds/배경.png. 맵(카메라 범위·벽)을 배경 크기에 맞추고 임시 잔디 타일은 숨김
 //   - 플레이어: Assets/Art/Character/Frames/ (대기·달리기) → PlayerAnimation, 공격 동작은 무기마다 → GameUISetup
-//   - 나무: Assets/Art/Trees/Frames/ (나무 3종의 서 있기·쓰러지기, 마지막 장은 그루터기) → TreeAnimation
+//   - 나무: Assets/Art/Trees/Frames/ (나무 6종의 서 있기·맞기·쓰러지기, 마지막 장은 그루터기) → TreeAnimation
 //   프레임 png 는 bash Tools/character_frames.sh 로 aseprite/gif 에서 뽑음.
 // Tree/Build Farm Scene 으로 씬을 새로 만들어도 마지막에 이걸 불러서 같이 적용됨.
 public static class TeamArtSetup
@@ -234,16 +234,68 @@ public static class TeamArtSetup
     }
 
     // ---------- 나무 ----------
-    // 나무 종류 → 그림 번호 = 나무 단계 (1 초록: 도끼부터, 2 노랑: 큰 도끼부터, 3 검정: 전기톱만). 소나무 그림은 아직 없어서 초록을 씀
-    private static int ArtNumber(string species)
+    // 나무 종류 → 그림 이름 (Frames/tree<이름>_...). 번호는 나무 단계와 같음: 1 초록, 2 노랑, 3 빨강, 4 갈색, 5 검정
+    // 자작나무는 1단계의 두 번째 그림(1-2). 소나무 그림은 아직 없어서 초록을 씀
+    private static string ArtName(string species)
     {
-        if (species == "자작나무") return 2;
+        if (species == "자작나무") return "1-2";
+        return TierOf(species).ToString();
+    }
+
+    // 나무 단계 = 필요한 무기 단계 (1 도끼, 2 큰 도끼, 3 톱, 4 원형 톱, 5 전기톱)
+    public static int TierOf(string species)
+    {
+        if (species == "은행나무") return 2;
         if (species == "단풍나무") return 3;
+        if (species == "밤나무") return 4;
+        if (species == "흑단나무") return 5;
         return 1;
     }
 
+    // 농장에 심을 나무. 시작 자리에서 가까운 나무부터 이 순서로 (쉬운 나무가 가까이 있게)
+    private static readonly string[] Planting =
+    {
+        "참나무", "자작나무", "참나무", "자작나무", "은행나무", "은행나무", "단풍나무",
+        "은행나무", "단풍나무", "밤나무", "단풍나무", "밤나무", "흑단나무", "흑단나무",
+    };
+
+    [MenuItem("Tree/Plant Trees (나무 5단계 심기)")]
+    public static void PlantTrees()
+    {
+        List<FarmTree> trees = new List<FarmTree>(Object.FindObjectsByType<FarmTree>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        TopDownPlayer player = Object.FindAnyObjectByType<TopDownPlayer>();
+        CameraFollow2D cam = Object.FindAnyObjectByType<CameraFollow2D>();
+        if (trees.Count == 0 || player == null || cam == null) return;
+        Vector2 home = player.transform.position;
+
+        // 모자라면 빈 자리에 더 심기 (벽·장식·다른 나무와 겹치지 않게)
+        System.Random random = new System.Random(5);
+        Physics2D.SyncTransforms();
+        for (int tries = 0; tries < 4000 && trees.Count < Planting.Length; tries++)
+        {
+            Vector2 at = new Vector2(Mathf.Lerp(cam.mapMin.x + 3f, cam.mapMax.x - 3f, (float)random.NextDouble()),
+                                     Mathf.Lerp(cam.mapMin.y + 3f, cam.mapMax.y - 5f, (float)random.NextDouble()));
+            if ((at - home).magnitude < 3f || Physics2D.OverlapCircle(at, 1.6f) != null) continue;
+            GameObject copy = Object.Instantiate(trees[0].gameObject, trees[0].transform.parent);
+            copy.transform.position = at;
+            trees.Add(copy.GetComponent<FarmTree>());
+            Physics2D.SyncTransforms();
+        }
+
+        trees.Sort((FarmTree a, FarmTree b) => ((Vector2)a.transform.position - home).sqrMagnitude.CompareTo(((Vector2)b.transform.position - home).sqrMagnitude));
+        for (int i = 0; i < trees.Count && i < Planting.Length; i++)
+        {
+            trees[i].data = AssetDatabase.LoadAssetAtPath<TreeData>(TreeDataDir + Planting[i] + ".asset");
+            trees[i].species = Planting[i];
+            trees[i].name = Planting[i];
+            EditorUtility.SetDirty(trees[i]);
+        }
+        ApplyTrees();
+        EditorSceneManager.MarkSceneDirty(trees[0].gameObject.scene);
+    }
+
     // 쓰러지는 그림의 마지막 장 = 그루터기
-    private static Sprite LastDeathFrame(int n)
+    private static Sprite LastDeathFrame(string n)
     {
         Sprite[] death = LoadFrames(TreeDir, "tree" + n + "_death");
         return death.Length > 0 ? death[death.Length - 1] : null;
@@ -260,24 +312,24 @@ public static class TeamArtSetup
         }
 
         // 나무 데이터(그림)도 새 그림으로 (FarmTree 가 시작할 때 데이터의 그림을 씀)
-        string[] kinds = { "참나무", "소나무", "자작나무", "단풍나무" };
+        string[] kinds = { "참나무", "소나무", "자작나무", "단풍나무", "은행나무", "밤나무", "흑단나무" };
         for (int i = 0; i < kinds.Length; i++)
         {
             TreeData data = AssetDatabase.LoadAssetAtPath<TreeData>(TreeDataDir + kinds[i] + ".asset");
             if (data == null) continue;
-            int n = ArtNumber(kinds[i]);
+            string n = ArtName(kinds[i]);
             Sprite[] idle = LoadFrames(TreeDir, "tree" + n + "_idle");
             if (idle.Length > 0) data.crownSprite = idle[0];
             Sprite stump = LastDeathFrame(n);
             if (stump != null) data.stumpSprite = stump;
-            data.tier = n;
+            data.tier = TierOf(kinds[i]);
             EditorUtility.SetDirty(data);
         }
 
         foreach (FarmTree tree in Object.FindObjectsByType<FarmTree>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             string species = tree.data != null ? tree.data.displayName : tree.species;
-            int n = ArtNumber(species);
+            string n = ArtName(species);
             Sprite[] idle = LoadFrames(TreeDir, "tree" + n + "_idle");
             if (idle.Length == 0) { Debug.LogWarning("나무 프레임이 없어요. bash Tools/character_frames.sh 를 먼저 돌려 주세요."); return; }
 
@@ -286,10 +338,10 @@ public static class TeamArtSetup
             Sprite stump = LastDeathFrame(n);
             if (stump != null) tree.stump.sprite = stump;
             tree.stump.transform.localPosition = Vector3.zero;
-            tree.tier = n;
+            tree.tier = TierOf(species);
             if (tree.data != null)
             {
-                tree.hitsToFell = tree.data.hitsToFell;
+                tree.health = tree.data.health;
                 tree.coins = tree.data.coins;
             }
             tree.tipOver = false;      // 쓰러지는 그림이 따로 있음

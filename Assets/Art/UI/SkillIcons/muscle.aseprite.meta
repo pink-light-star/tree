@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: muscle
     originalName: 
-    pivot: {x: 0.39999998, y: -0.18181819}
+    pivot: {x: 0.516129, y: -0.032258064}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 25
-      height: 22
+      width: 31
+      height: 31
     spriteID: 841bdf538e8474b3e9f2f4f3966fdc47
     spriteBone: []
     spriteOutline: []
@@ -147,7 +147,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 4}
+    uvTransform: {x: 4, y: 3}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -167,10 +167,10 @@ ScriptedImporter:
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 6
-        y: 4
-        width: 25
-        height: 22
+        x: 0
+        y: 0
+        width: 32
+        height: 32
       spriteId: 841bdf538e8474b3e9f2f4f3966fdc47
     linkedCells: []
     tileCells: []
@@ -180,5 +180,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 64, y: 32}
+  previousTextureSize: {x: 64, y: 64}
   canvasSize: {x: 32, y: 32}

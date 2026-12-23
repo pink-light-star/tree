@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: "\uBB34\uAE30_\uB0A0\uAC08\uAE30"
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
   skillName: "\uB0A0 \uAC08\uAE30"
-  description: "\uB098\uBB34\uAC00 1\uBC29 \uB35C \uB9DE\uACE0\uB3C4 \uC4F0\uB7EC\uC838\uC694."
+  description: "\uBAA8\uB4E0 \uBB34\uAE30\uC758 \uACF5\uACA9\uB825\uC774 5 \uC62C\uB77C\uC694."
   icons:
-  - {fileID: 21300000, guid: 9024796c2050f4f8abf6f1c49f9997d6, type: 3}
-  - {fileID: 21300000, guid: 9e851425e62c8434aafe0a55cc9953f9, type: 3}
-  - {fileID: 21300000, guid: 63ea91098dd364f5aaa7c91fbbb15e80, type: 3}
-  - {fileID: 21300000, guid: 7438ace918d8a4e3dbd032ba66537c04, type: 3}
+  - {fileID: 21300000, guid: 112c4246625440689f6228c61fb1e6a1, type: 3}
+  - {fileID: 21300000, guid: 9b7e9c97f51b4f4db723bdde8d2058e5, type: 3}
+  - {fileID: 21300000, guid: e010e2e332be493fab73ac8529b42961, type: 3}
+  - {fileID: 21300000, guid: 93af4e9d23294c42b1cc87b839fd89b2, type: 3}
   maxLevel: 3
   payWithTrees: 0
   cost: 10
@@ -26,5 +26,5 @@ MonoBehaviour:
   needSkill: {fileID: 0}
   needLevel: 1
   stat: 0
-  valuePerLevel: 1
+  valuePerLevel: 5
   weaponIndex: -1

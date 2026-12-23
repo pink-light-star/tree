@@ -120,10 +120,77 @@ public static class LobbySetup
         so.FindProperty("startArt").objectReferenceValue = art;
         so.ApplyModifiedPropertiesWithoutUndo();
 
+        AddSound(root.transform, ui);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         PutLobbyFirst();
         Debug.Log("메인 로비: MainLobby 씬에 배경과 시작 버튼을 만들고, 게임이 로비에서 시작하게 했어요.");
+    }
+
+    // 지금 로비는 그대로 두고 소리 설정 버튼과 창만 넣음 (이미 있으면 새로 바꿈)
+    [MenuItem("Tree/Add Lobby Sound (로비 소리 설정)")]
+    public static void AddSoundToLobby()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        MainLobbyUI ui = Object.FindAnyObjectByType<MainLobbyUI>();
+        if (ui == null) { Debug.LogWarning("MainLobby 씬에 LobbyUI 가 없어요. Tree > Build Main Lobby 를 먼저 눌러 주세요."); return; }
+        AddSound(ui.transform, ui);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    // 오른쪽 위 잎사귀 버튼 "소리 설정" + 누르면 뜨는 창
+    private static void AddSound(Transform root, MainLobbyUI ui)
+    {
+        foreach (string name in new[] { "SoundButton", "SoundWindow" })
+        {
+            Transform old = root.Find(name);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+        }
+
+        RectTransform btn = NewRect(root, "SoundButton");
+        btn.anchorMin = btn.anchorMax = btn.pivot = new Vector2(1f, 1f);   // 오른쪽 위 기준
+        btn.sizeDelta = new Vector2(ButtonInArt.width, ButtonInArt.height) * 0.8f;
+        btn.anchoredPosition = new Vector2(-28f, -24f);
+        Image leaf = btn.gameObject.AddComponent<Image>();
+        leaf.sprite = LoadUISprite(ArtDir + "lobby_button.png");
+        Button button = btn.gameObject.AddComponent<Button>();
+        button.targetGraphic = leaf;
+        ColorBlock colors = button.colors;
+        colors.highlightedColor = new Color(1f, 1f, 0.85f);
+        colors.pressedColor = new Color(0.85f, 0.95f, 0.8f);
+        button.colors = colors;
+        Navigation nav = button.navigation;
+        nav.mode = Navigation.Mode.None;
+        button.navigation = nav;
+
+        RectTransform labelRt = NewRect(btn, "Label");
+        labelRt.anchorMin = Vector2.zero;
+        labelRt.anchorMax = Vector2.one;
+        labelRt.offsetMin = new Vector2(0f, 6f);
+        labelRt.offsetMax = Vector2.zero;
+        Text label = labelRt.gameObject.AddComponent<Text>();
+        label.text = "소리 설정";
+        label.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/CookieRun-Bold.otf");
+        label.fontSize = 38;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = new Color(0.22f, 0.4f, 0.18f);
+        label.raycastTarget = false;
+        Outline outline = labelRt.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(1f, 1f, 1f, 0.9f);
+        outline.effectDistance = new Vector2(2f, -2f);
+
+        Button close;
+        GameObject window = GameUISetup.BuildSoundWindow(root, out close);
+        window.SetActive(false);
+
+        SerializedObject so = new SerializedObject(ui);
+        so.FindProperty("soundButton").objectReferenceValue = button;
+        so.FindProperty("soundWindow").objectReferenceValue = window;
+        so.FindProperty("soundClose").objectReferenceValue = close;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // 빌드 씬 목록: MainLobby → Farm → 나머지

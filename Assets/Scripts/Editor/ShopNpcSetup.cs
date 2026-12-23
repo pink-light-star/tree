@@ -1,6 +1,7 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // 박채완 님 상점(상점 NPC·상점 방·맵 이동)을 Farm 씬에 놓는다.
 // 메뉴 Tree > Add Shop NPC To Farm (다시 눌러도 예전 것을 지우고 새로 놓음)
@@ -23,6 +24,10 @@ public static class ShopNpcSetup
     // 농장 쪽 입구: 맵 오른쪽 끝(카메라의 mapMax) 바로 안쪽. 배경 오른쪽의 나무와 덤불 사이 빈 길 높이
     const float EntranceY = 0.4f;
     static readonly Vector2 EntranceSize = new Vector2(1.2f, 3f);
+
+    // 팻말 자리 (기둥 밑): 상점 입구 기준 / 상점 방 가운데 기준
+    static readonly Vector2 ShopSignAt = new Vector2(-1.6f, 1.5f);
+    static readonly Vector2 FarmSignAt = new Vector2(-1.9f, -3.9f);
 
     const string Hint = "   ·   오른쪽 길 끝 = 상점 (상인 앞에서 F)";
 
@@ -122,10 +127,7 @@ public static class ShopNpcSetup
             so.FindProperty("playerPosition").vector2Value = RoomSpawn;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
-        // 표지판 글씨: 농장 쪽 입구, 상점 방의 나가는 곳 (길 아래쪽 끝)
-        Color dark = new Color32(92, 50, 30, 255);   // 풀·흙길 위에서 잘 보이는 진한 나무색
-        AddSign(door.transform, EntrancePos + new Vector2(-0.4f, 1.9f), "상점 →", new Color(1f, 0.95f, 0.75f));   // 뒤가 나무 줄기라 밝게
-        AddSign(room.transform, RoomPos + new Vector2(3.4f, -4.1f), "↓ 농장으로", dark);
+        AddSigns(door.transform, room.transform);
 
         // 안내 문구
         var ui = Object.FindAnyObjectByType<GameUIController>(FindObjectsInactive.Include);
@@ -143,23 +145,56 @@ public static class ShopNpcSetup
         Debug.Log($"ShopNpcSetup: 끝 (player={(player != null)}, shopUI={(shopUI != null)}, back={(back != null)})");
     }
 
-    static void AddSign(Transform parent, Vector2 worldPos, string text, Color color)
+    // 길 안내 팻말만 다시 놓기 (상점 방·NPC 는 안 건드림)
+    [MenuItem("Tree/Update Signs (팻말 다시 놓기)")]
+    public static void UpdateSigns()
+    {
+        var door = GameObject.Find("상점 입구");
+        var room = GameObject.Find("ShopRoom");
+        if (door == null || room == null) { Debug.LogWarning("Farm 씬을 연 다음 눌러 주세요 (상점 입구나 ShopRoom 이 없어요)"); return; }
+        AddSigns(door.transform, room.transform);
+        EditorSceneManager.MarkSceneDirty(door.scene);
+    }
+
+    static void AddSigns(Transform door, Transform room)
+    {
+        foreach (var parent in new[] { door, room })
+        {
+            Transform old;
+            while ((old = parent.Find("Sign")) != null) Object.DestroyImmediate(old.gameObject);
+        }
+        AddSign(door, (Vector2)door.position + ShopSignAt, "sign_shop", "상점", 0.2f);
+        AddSign(room, (Vector2)room.position + FarmSignAt, "sign_farm", "농장", 0.03f);
+    }
+
+    // 나무 팻말 (그림은 Tools/signs.lua) + 글자. worldPos = 기둥 밑, textX = 판 가운데에서 글자까지
+    static void AddSign(Transform parent, Vector2 worldPos, string art, string text, float textX)
     {
         var sign = new GameObject("Sign");
         sign.transform.position = worldPos;
-        sign.transform.SetParent(parent, true);   // 방이 늘어나 있어도 글씨는 안 늘어나게
-        var tm = sign.AddComponent<TextMesh>();
+        sign.transform.SetParent(parent, true);   // 방이 늘어나 있어도 팻말은 안 늘어나게
+        sign.AddComponent<SortingGroup>();        // 그림과 글자를 한 덩어리로 (플레이어가 앞뒤로 지나감)
+
+        var board = new GameObject("Board").AddComponent<SpriteRenderer>();
+        board.transform.SetParent(sign.transform, false);
+        board.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/World/Signs/" + art + ".png");
+
+        var label = new GameObject("Text");
+        label.transform.SetParent(sign.transform, false);
+        label.transform.localPosition = new Vector3(textX, 1.2f, 0f);
+        var tm = label.AddComponent<TextMesh>();
         tm.text = text;
         tm.anchor = TextAnchor.MiddleCenter;
-        tm.fontSize = 48;
-        tm.characterSize = 0.085f;
-        tm.color = color;
+        tm.fontSize = 64;
+        tm.characterSize = 0.062f;
+        tm.color = new Color32(255, 236, 190, 255);
+        var renderer = label.GetComponent<MeshRenderer>();
         var font = AssetDatabase.LoadAssetAtPath<Font>(FontPath);
         if (font != null)
         {
             tm.font = font;
-            sign.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            renderer.sharedMaterial = font.material;
         }
-        sign.GetComponent<MeshRenderer>().sortingOrder = 500;
+        renderer.sortingOrder = 1;
     }
 }

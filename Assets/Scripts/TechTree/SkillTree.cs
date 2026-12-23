@@ -137,6 +137,13 @@ public class SkillTree : MonoBehaviour
         return 1f + Bonus(stat, weaponIndex) / 100f;
     }
 
+    // % 확률 뽑기 (10 → 열 번에 한 번쯤 true)
+    public static bool Lucky(SkillStat stat, int weaponIndex = -1)
+    {
+        float chance = Bonus(stat, weaponIndex);
+        return chance > 0f && Random.value * 100f < chance;
+    }
+
     // ---- 저장 ----
     private void Save()
     {

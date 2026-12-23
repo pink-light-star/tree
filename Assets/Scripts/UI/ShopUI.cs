@@ -33,7 +33,9 @@ public class ShopUI : MonoBehaviour
     [Header("상인 대사")]
     public string merchantName = "상인";
     [TextArea] public string greeting = "어서 와! 천천히 둘러봐.";
-    [Tooltip("{0} = 물건 이름, {1} = 가격")]
+    [Tooltip("{0} = 물건 이름, {1} = 가격, {2} = 무기 공격력, {3} = 공격 속도")]
+    [TextArea] public string selectWeaponLine = "{0}? 공격력 {2}, 속도 {3}. {1}코인이야. 한 번 더 누르면 줄게.";
+    [Tooltip("무기가 아닌 물건. {0} = 물건 이름, {1} = 가격")]
     [TextArea] public string selectLine = "{0}? {1}코인이야. 한 번 더 누르면 줄게.";
     [Tooltip("{0} = 물건 이름")]
     [TextArea] public string boughtLine = "고마워! {0}, 잘 써.";
@@ -148,6 +150,7 @@ public class ShopUI : MonoBehaviour
             Select(i);
             var it = items[i];
             if (IsOwned(it)) Say(string.Format(ownedLine, it.displayName));
+            else if (string.IsNullOrEmpty(it.merchantLine) && it.weapon > 0 && game != null) Say(string.Format(selectWeaponLine, it.displayName, PriceOf(it), game.AttackOf(it.weapon - 1), SpeedName(game.AttackSecondsOf(it.weapon - 1))));
             else Say(string.IsNullOrEmpty(it.merchantLine) ? string.Format(selectLine, it.displayName, PriceOf(it)) : it.merchantLine);
         }
     }
@@ -157,6 +160,15 @@ public class ShopUI : MonoBehaviour
     {
         float off = Mathf.Clamp(SkillTree.Bonus(SkillStat.ShopDiscount), 0f, 90f);
         return Mathf.RoundToInt(it.price * (1f - off / 100f));
+    }
+
+    // 공격 시간(초) → 상인이 말하는 빠르기
+    public static string SpeedName(float seconds)
+    {
+        if (seconds <= 0.32f) return "아주 빠름";
+        if (seconds <= 0.6f) return "빠름";
+        if (seconds <= 1f) return "보통";
+        return "느림";
     }
 
     // 이미 갖고 있는 무기인지

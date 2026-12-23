@@ -17,11 +17,19 @@ public class SpriteAnim
 public class WeaponEntry
 {
     public string displayName;
+    [Tooltip("인벤토리에서 마우스를 올리면 보이는 설명")]
+    public string description;
     public SpriteAnim anim;
     [Tooltip("전기톱처럼 장착하면 계속 움직이는 무기")]
     public bool loopIdle;
     [Tooltip("무기 단계. 나무 단계보다 낮으면 그 나무는 안 베어짐 (돌 때린 것처럼 튕김)")]
     [Min(1)] public int tier = 1;
+    [Tooltip("공격력. 한 번 때릴 때 나무 체력을 이만큼 깎음. 0 = 단계 x 10")]
+    [Min(0)] public int attack = 0;
+    [Tooltip("공격 속도: 한 번 공격하는 데 걸리는 시간(초). 작을수록 빠름. 0 = 그림에 그린 시간 그대로")]
+    [Min(0f)] public float attackSeconds = 0f;
+    [Tooltip("모터 소리 높이 (전기톱·원형 톱처럼 도는 무기). 1 = 그대로")]
+    [Range(0.5f, 2f)] public float motorPitch = 1f;
     [Tooltip("들고 있을 때 걷기·달리기 속도 배율. 1 = 그대로, 0.75 = 25% 느려짐 (무거운 무기)")]
     [Range(0.1f, 2f)] public float moveSpeed = 1f;
     [Tooltip("내구도: 나무를 한 그루 쓰러뜨릴 때마다 1 줄고, 0 이 되면 부서져 없어짐. 0 으로 두면 안 부서지는 무기")]
@@ -120,7 +128,10 @@ public class GameUIController : MonoBehaviour
     public Text hintLabel;
     public Button settingsButton;
     public Button settingsClose;
+    [Tooltip("설정 창의 게임 종료 버튼 (누르면 예/아니오 창으로 한 번 물어봄)")]
+    public Button settingsQuit;
     public GameObject inventoryWindow;
+    [Tooltip("설정 창 (Esc): 탭: 조작 키 / 단계 / 소리")]
     public GameObject settingsWindow;
     [Tooltip("상점 창 (열려 있으면 Tab·Esc·휘두르기를 상점이 먼저 씀)")]
     public ShopUI shop;
@@ -147,6 +158,8 @@ public class GameUIController : MonoBehaviour
     public event System.Action SwingStarted;
     // 전기톱으로 벨 때마다 (전기톱 소리가 이걸 들음)
     public event System.Action ChainsawAttacked;
+    // 누르고 있으면 계속 베는 무기 (전기톱·원형 톱)
+    public bool HoldToAttack => equipped >= 0 && !loopToggle && weapons[equipped].loopIdle && weapons[equipped].attackSeconds > 0f;
     public bool HoldingChainsaw => equipped >= 0 && weapons[equipped].loopIdle;
     // 무기 내구도가 다 떨어져 부서졌을 때 (무기 번호)
     public event System.Action<int> WeaponBroke;
@@ -154,8 +167,26 @@ public class GameUIController : MonoBehaviour
     public int TreeCount { get; private set; }
     public int Coins { get; private set; }
     public int Equipped => equipped;
+    // 인벤토리 칸에 든 무기 번호 (빈 칸은 -1)
+    public int WeaponInSlot(int i) => slots != null && i >= 0 && i < slots.Length ? slots[i] : -1;
     // 장착한 무기 단계 (없으면 0)
     public int EquippedTier => equipped >= 0 && equipped < weapons.Count ? Mathf.Max(1, weapons[equipped].tier) : 0;
+    // 무기 공격력 + 공격력 기술 (맨손은 0)
+    public int AttackOf(int w)
+    {
+        if (w < 0 || w >= weapons.Count) return 0;
+        int own = weapons[w].attack > 0 ? weapons[w].attack : Mathf.Max(1, weapons[w].tier) * 10;
+        return Mathf.Max(1, own + Mathf.RoundToInt(SkillTree.Bonus(SkillStat.AttackPower, w)));
+    }
+    // 한 번 공격하는 데 걸리는 시간 (공격 속도 기술 포함)
+    public float AttackSecondsOf(int w)
+    {
+        if (w < 0 || w >= weapons.Count) return 0f;
+        float own = weapons[w].attackSeconds > 0f ? weapons[w].attackSeconds : TimeUntil(weapons[w].anim, int.MaxValue);
+        return own / Mathf.Max(0.01f, SkillTree.Multiplier(SkillStat.SwingSpeed, w));
+    }
+    public int EquippedAttack => AttackOf(equipped);
+    public float MotorPitch => equipped >= 0 && equipped < weapons.Count ? weapons[equipped].motorPitch : 1f;
     public bool IsSwinging => swinging || punching;
     // 지금 든 무기가 계속 도는 무기(전기톱)인지
     public bool EquippedLoops => equipped >= 0 && equipped < weapons.Count && weapons[equipped].loopIdle;
@@ -300,6 +331,7 @@ public class GameUIController : MonoBehaviour
     float slashTimer;
     bool loopOn;            // 전기톱 (loopToggle): 켜져 있는지
     float loopHitTimer;
+    float loopRest;         // 전기톱·원형 톱: 다음에 벨 수 있을 때까지 남은 시간
     bool bound;
 
     // 이번에 게임을 켠 뒤 설정 창을 이미 보여 줬는지 (로비에 갔다 와도 또 뜨지 않게)
@@ -344,13 +376,20 @@ public class GameUIController : MonoBehaviour
         OnClick(hotbarEquip, Unequip);
         if (settingsButton != null) settingsButton.onClick.AddListener(() => SetSettingsOpen(true));
         if (settingsClose != null) settingsClose.onClick.AddListener(() => SetSettingsOpen(false));
+        if (settingsQuit != null) settingsQuit.onClick.AddListener(AskQuit);
 
         slots = new int[slotIcons.Count];
         FillStartWeapons();
         if (startEquipped >= 0 && startEquipped < weapons.Count) ClickSlot(System.Array.IndexOf(slots, startEquipped));
 
         inventoryWindow.SetActive(false);
-        SetSettingsOpen(showSettingsAtStart && !settingsShown);
+        bool first = showSettingsAtStart && !settingsShown;
+        SetSettingsOpen(first);
+        if (first && settingsWindow != null)   // 처음에는 조작 키부터, 단계표는 조금 뒤에
+        {
+            SettingsTabs settingsTabs = settingsWindow.GetComponent<SettingsTabs>();
+            if (settingsTabs != null) settingsTabs.MoveOnLater();
+        }
         if (showSettingsAtStart) settingsShown = true;
         Refresh();
     }
@@ -377,7 +416,7 @@ public class GameUIController : MonoBehaviour
             bool shopOpen = ShopOpen || SkillsOpen || ConfirmOpen;   // 상점·기술·예/아니오 창이 열려 있으면 Esc 는 그 창이 닫음
             if (!shopOpen && (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame)) ToggleInventory();
             if (!shopOpen && kb.escapeKey.wasPressedThisFrame) SetSettingsOpen(!SettingsOpen);
-            if (!shopOpen && !SettingsOpen && spaceToSwing && kb.spaceKey.wasPressedThisFrame) Swing();
+            if (!shopOpen && !SettingsOpen && spaceToSwing && (kb.spaceKey.wasPressedThisFrame || (HoldToAttack && kb.spaceKey.isPressed))) Swing();
             if (!AnyWindowOpen)
                 for (int k = 0; k < hotbarIcons.Count && k < HotbarKeys.Length; k++)
                     if (kb[HotbarKeys[k]].wasPressedThisFrame) ClickSlot(k);
@@ -390,6 +429,22 @@ public class GameUIController : MonoBehaviour
     public void SetSettingsOpen(bool open)
     {
         if (settingsWindow != null) settingsWindow.SetActive(open);
+    }
+
+    // 게임 종료: 실수로 누르지 않게 한 번 물어봄
+    public void AskQuit()
+    {
+        if (confirm != null) confirm.Open("게임을 종료하시겠습니까?", QuitGame);
+        else QuitGame();
+    }
+
+    void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;   // 에디터에서는 플레이를 멈춤
+#else
+        Application.Quit();
+#endif
     }
 
     // ---- 장착 ----
@@ -467,6 +522,7 @@ public class GameUIController : MonoBehaviour
     public void WearWeapon()
     {
         if (!bound || equipped < 0 || weapons[equipped].durability <= 0) return;
+        if (SkillTree.Lucky(SkillStat.SaveDurability, equipped)) return;   // 튼튼한 손잡이 기술
         int w = equipped;
         wear[w]++;
         if (DurabilityLeft(w) <= 0)
@@ -504,6 +560,7 @@ public class GameUIController : MonoBehaviour
             return;
         }
         if (!HasAnim(weapons[equipped].anim)) return;   // 그림이 없는 무기는 휘두를 수 없음
+        if (weapons[equipped].loopIdle && loopRest > 0f) return;   // 전기톱·원형 톱도 정한 속도보다 빨리는 못 벰
         if (swinging) return;   // 휘두르는 중에 또 눌러도 나오던 이펙트가 끊기지 않게
         // 이펙트: 무기에 따로 있으면 그걸, 없으면 기본 베기
         SpriteAnim own = weapons[equipped].effect;
@@ -519,6 +576,7 @@ public class GameUIController : MonoBehaviour
         fxWait = we.loopIdle ? 0f : slashDelay > 0f ? slashDelay : Mathf.Max(0f, ImpactTime - TimeUntil(fx, we.effectImpactFrame) / SwingSpeed);
         if (weapons[equipped].loopIdle)   // 전기톱: 이미 돌고 있으니 바로 벤다
         {
+            if (weapons[equipped].attackSeconds > 0f) loopRest = AttackSecondsOf(equipped);
             if (ChainsawAttacked != null) ChainsawAttacked();
             Land();
             return;
@@ -553,6 +611,7 @@ public class GameUIController : MonoBehaviour
     public int EarnCoins(int amount)
     {
         int gained = Mathf.RoundToInt(amount * SkillTree.Multiplier(SkillStat.CoinGain));
+        if (SkillTree.Lucky(SkillStat.LuckyCoin)) gained *= 2;
         AddCoins(gained);
         return gained;
     }
@@ -581,6 +640,7 @@ public class GameUIController : MonoBehaviour
     void Animate(float dt)
     {
         if (!bound) return;
+        if (loopRest > 0f) loopRest -= dt;
 
         // 전기톱이 켜져 있는 동안은 일정 간격으로 벰 (loopToggle)
         if (loopOn && equipped >= 0 && IsLoop(weapons[equipped]) && loopHitInterval > 0f && dt > 0f)
@@ -610,7 +670,7 @@ public class GameUIController : MonoBehaviour
             if (hasAnim && (swinging || looping))
             {
                 // 휘두를 때만 기술의 휘두르기 속도(와 swingDuration 맞춤)가 붙음
-                weaponTimer += swinging ? dt * SwingSpeed * SpeedFor(a, swingDuration) : dt;
+                weaponTimer += swinging ? dt * SwingSpeed * SpeedFor(a, w.attackSeconds > 0f ? 0f : swingDuration) : dt;
                 while (weaponTimer >= a.durations[weaponFrameIndex])
                 {
                     weaponTimer -= a.durations[weaponFrameIndex];
@@ -691,7 +751,8 @@ public class GameUIController : MonoBehaviour
         return w != null && (loopToggle ? IsLoop(w) && loopOn : w.loopIdle);
     }
 
-    float SwingSpeed => equipped >= 0 ? Mathf.Max(0.01f, SkillTree.Multiplier(SkillStat.SwingSpeed, equipped)) : 1f;
+    // 휘두르기 빠르기 (그린 속도의 몇 배): 무기마다 정한 공격 시간 x 기술
+    float SwingSpeed => equipped >= 0 ? Mathf.Max(0.01f, SkillTree.Multiplier(SkillStat.SwingSpeed, equipped)) * SpeedFor(weapons[equipped].anim, weapons[equipped].attackSeconds) : 1f;
 
     // 애니메이션 처음부터 frame 번째 프레임이 시작할 때까지 걸리는 시간
     static float TimeUntil(SpriteAnim a, int frame)
