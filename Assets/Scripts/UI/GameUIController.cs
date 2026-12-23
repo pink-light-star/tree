@@ -383,7 +383,7 @@ public class GameUIController : MonoBehaviour
         if (startEquipped >= 0 && startEquipped < weapons.Count) ClickSlot(System.Array.IndexOf(slots, startEquipped));
 
         inventoryWindow.SetActive(false);
-        bool first = showSettingsAtStart && !settingsShown;
+        bool first = showSettingsAtStart && !settingsShown && GuideSettings.ShowAtStart;   // 설정에서 끄면 안 띄움
         SetSettingsOpen(first);
         if (first && settingsWindow != null)   // 처음에는 조작 키부터, 단계표는 조금 뒤에
         {

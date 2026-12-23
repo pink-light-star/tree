@@ -513,7 +513,7 @@ public static class GameUISetup
         var wood = new Color32(142, 81, 49, 255);
         var woodLight = new Color32(171, 109, 57, 255);
         var paper = new Color32(254, 215, 135, 255);
-        const float rowH = 66f, top = 180f, width = 900f, height = 824f;
+        const float rowH = 59f, top = 176f, width = 900f, height = 824f;
         var topCenter = new Vector2(0.5f, 1f);
 
         var box = Box(window, "Box", Center, Center, Vector2.zero, new Vector2(width, height));
@@ -565,12 +565,34 @@ public static class GameUISetup
             AddText(what, KeyGuide[i].what, 26, TextAnchor.MiddleLeft).color = new Color32(92, 50, 30, 255);
         }
 
+        BuildGuideToggle(pages[0], -(top + KeyGuide.Length * rowH), wood);
+
         closeButton = BottomButton(box, "CloseButton", lobby ? "닫기" : "계속하기", lobby ? 0f : -120f, wood, paper);
         quitButton = lobby ? null : BottomButton(box, "QuitButton", "게임 종료", 120f, new Color32(178, 58, 46, 255), paper);
         BuildTreeGuide(pages[1]);
         BuildStageGuide(pages[2]);
         BuildScreenPage(pages[4], -(top + 40f), wood);
         return window.gameObject;
+    }
+
+    // 조작 키 탭 아래: 게임을 켤 때 설명 창을 띄울지 켜기 / 끄기 (색은 GuideSettings 가 칠함)
+    static void BuildGuideToggle(RectTransform page, float y, Color wood)
+    {
+        var top = new Vector2(0.5f, 1f);
+        var leftTop = new Vector2(0f, 1f);
+        Line(page, "GuideLabel", top, leftTop, new Vector2(-280, y), new Vector2(300, 46), "게임 켤 때 설명 보기", 26, TextAnchor.MiddleLeft, true, wood);
+        string[] names = { "켜기", "끄기" };
+        var buttons = new Button[names.Length];
+        for (int i = 0; i < names.Length; i++)
+        {
+            var rt = Box(page, i == 0 ? "GuideOn" : "GuideOff", top, leftTop, new Vector2(20 + 135 * i, y), new Vector2(125, 46));
+            buttons[i] = AddButton(rt, AddImage(rt, null, wood, raycast: true));
+            AddText(Stretch(rt, "Text"), names[i], 24, TextAnchor.MiddleCenter).font = UIBoldFont;
+        }
+        var so = new SerializedObject(page.gameObject.AddComponent<GuideSettings>());
+        so.FindProperty("onButton").objectReferenceValue = buttons[0];
+        so.FindProperty("offButton").objectReferenceValue = buttons[1];
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // 그래픽 탭: 전체 화면 / 창 모드, 창 크기 (색은 ScreenSettings 가 칠함)
