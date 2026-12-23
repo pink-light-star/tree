@@ -20,6 +20,7 @@ public static class TeamArtSetup
     private const string TreeDir = "Assets/Art/Trees/Frames/";
     private const string TreeDataDir = "Assets/Data/Trees/";
     private const float ArtPPU = 32f;            // 캐릭터·나무 그림: 32픽셀 = 1칸 (카메라와 같음)
+    public const float PeopleScale = 1.3f;       // 플레이어와 상점 상인 크기 (무기·이펙트·타점도 같이 커짐)
     private const float TreeScale = 2f;           // 나무 그림을 캐릭터보다 크게
     public const float BackgroundScale = 2.5f;  // 배경 크기 (배경 속 나무가 캐릭터보다 조금 크게)
 
@@ -36,7 +37,7 @@ public static class TeamArtSetup
     };
     private static readonly RectInt[] Blockers =
     {
-        new RectInt(85, 0, 290, 128), new RectInt(909, 92, 235, 38),
+        new RectInt(85, 0, 290, 128), new RectInt(946, 92, 160, 38),
         new RectInt(335, 390, 48, 22), new RectInt(459, 470, 62, 40), new RectInt(1062, 478, 76, 50), new RectInt(1188, 574, 100, 46),
         new RectInt(37, 160, 56, 48), new RectInt(409, 562, 86, 48), new RectInt(1256, 502, 86, 50),
         // 나무는 잎까지 통째로 막음 (배경 그림이라 캐릭터가 잎 위에 올라가 보이지 않게)
@@ -189,6 +190,10 @@ public static class TeamArtSetup
         Sprite[] idle = LoadFrames(CharacterDir, "idle");
         if (idle.Length == 0) { Debug.LogWarning("캐릭터 프레임이 없어요. bash Tools/character_frames.sh 를 먼저 돌려 주세요."); return; }
 
+        // 통째로 키워서 몸·무기·손·이펙트가 어긋나지 않게. 타점도 보이는 크기에 맞춤
+        player.transform.localScale = new Vector3(PeopleScale, PeopleScale, 1f);
+        player.hitDistance = 1.2f * PeopleScale;
+        player.hitRadius = 1.2f * PeopleScale;
         player.bobWhenWalking = false;
         // 몸·무기·이펙트를 한 덩어리로 앞뒤 정렬 (나무 뒤에 서면 무기만 나무 위에 떠 보이지 않게)
         if (player.GetComponent<SortingGroup>() == null) player.gameObject.AddComponent<SortingGroup>();

@@ -98,7 +98,7 @@ public static class ShopNpcSetup
             npc.GetComponent<SpriteRenderer>().enabled = false;
             var look = new GameObject("Look");
             look.transform.SetParent(npc.transform, false);
-            float inverse = 1f / npc.transform.localScale.x;   // 부모가 줄어 있어도 플레이어와 같은 크기로
+            float inverse = TeamArtSetup.PeopleScale / npc.transform.localScale.x;   // 부모가 줄어 있어도 플레이어와 같은 크기로
             look.transform.localScale = new Vector3(inverse, inverse, 1f);
             var sr = look.AddComponent<SpriteRenderer>();
             sr.sprite = npcFrames[0];
