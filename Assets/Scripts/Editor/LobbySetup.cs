@@ -120,7 +120,7 @@ public static class LobbySetup
         so.FindProperty("startArt").objectReferenceValue = art;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        AddSound(root.transform, ui);
+        AddSettings(root.transform, ui);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -128,29 +128,29 @@ public static class LobbySetup
         Debug.Log("메인 로비: MainLobby 씬에 배경과 시작 버튼을 만들고, 게임이 로비에서 시작하게 했어요.");
     }
 
-    // 지금 로비는 그대로 두고 소리 설정 버튼과 창만 넣음 (이미 있으면 새로 바꿈)
-    [MenuItem("Tree/Add Lobby Sound (로비 소리 설정)")]
-    public static void AddSoundToLobby()
+    // 지금 로비는 그대로 두고 설정 버튼과 창만 넣음 (이미 있으면 새로 바꿈)
+    [MenuItem("Tree/Add Lobby Settings (로비 설정 창)")]
+    public static void AddSettingsToLobby()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         MainLobbyUI ui = Object.FindAnyObjectByType<MainLobbyUI>();
         if (ui == null) { Debug.LogWarning("MainLobby 씬에 LobbyUI 가 없어요. Tree > Build Main Lobby 를 먼저 눌러 주세요."); return; }
-        AddSound(ui.transform, ui);
+        AddSettings(ui.transform, ui);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
 
-    // 오른쪽 위 잎사귀 버튼 "소리 설정" + 누르면 뜨는 창
-    private static void AddSound(Transform root, MainLobbyUI ui)
+    // 오른쪽 위 잎사귀 버튼 "설정" + 누르면 뜨는 창 (농장의 설정 창과 같음)
+    private static void AddSettings(Transform root, MainLobbyUI ui)
     {
-        foreach (string name in new[] { "SoundButton", "SoundWindow" })
+        foreach (string name in new[] { "SoundButton", "SoundWindow", "SettingsButton", "SettingsWindow" })
         {
             Transform old = root.Find(name);
             if (old != null) Object.DestroyImmediate(old.gameObject);
         }
 
-        RectTransform btn = NewRect(root, "SoundButton");
+        RectTransform btn = NewRect(root, "SettingsButton");
         btn.anchorMin = btn.anchorMax = btn.pivot = new Vector2(1f, 1f);   // 오른쪽 위 기준
         btn.sizeDelta = new Vector2(ButtonInArt.width, ButtonInArt.height) * 0.8f;
         btn.anchoredPosition = new Vector2(-28f, -24f);
@@ -172,7 +172,7 @@ public static class LobbySetup
         labelRt.offsetMin = new Vector2(0f, 6f);
         labelRt.offsetMax = Vector2.zero;
         Text label = labelRt.gameObject.AddComponent<Text>();
-        label.text = "소리 설정";
+        label.text = "설정";
         label.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/CookieRun-Bold.otf");
         label.fontSize = 38;
         label.alignment = TextAnchor.MiddleCenter;
@@ -182,14 +182,14 @@ public static class LobbySetup
         outline.effectColor = new Color(1f, 1f, 1f, 0.9f);
         outline.effectDistance = new Vector2(2f, -2f);
 
-        Button close;
-        GameObject window = GameUISetup.BuildSoundWindow(root, out close);
+        Button close, quit;
+        GameObject window = GameUISetup.BuildSettingsWindow(root, true, out close, out quit);
         window.SetActive(false);
 
         SerializedObject so = new SerializedObject(ui);
-        so.FindProperty("soundButton").objectReferenceValue = button;
-        so.FindProperty("soundWindow").objectReferenceValue = window;
-        so.FindProperty("soundClose").objectReferenceValue = close;
+        so.FindProperty("settingsButton").objectReferenceValue = button;
+        so.FindProperty("settingsWindow").objectReferenceValue = window;
+        so.FindProperty("settingsClose").objectReferenceValue = close;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

@@ -9,10 +9,10 @@ public class MainLobbyUI : MonoBehaviour
     [Header("연결")]
     [SerializeField] private Button startButton;
     [SerializeField] private RectTransform startArt;
-    [Tooltip("소리 설정 버튼과 창 (메뉴 Tree > Add Lobby Sound 가 만듦)")]
-    [SerializeField] private Button soundButton;
-    [SerializeField] private GameObject soundWindow;
-    [SerializeField] private Button soundClose;
+    [Tooltip("설정 버튼과 창 (메뉴 Tree > Add Lobby Settings 가 만듦)")]
+    [SerializeField] private Button settingsButton;
+    [SerializeField] private GameObject settingsWindow;
+    [SerializeField] private Button settingsClose;
 
     [Header("설정")]
     [Tooltip("시작하면 갈 씬 (File > Build Profiles 의 씬 목록에 있어야 함)")]
@@ -26,9 +26,9 @@ public class MainLobbyUI : MonoBehaviour
     private void Awake()
     {
         if (startButton != null) startButton.onClick.AddListener(StartGame);
-        if (soundButton != null) soundButton.onClick.AddListener(OpenSound);
-        if (soundClose != null) soundClose.onClick.AddListener(CloseSound);
-        if (soundWindow != null) soundWindow.SetActive(false);
+        if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
+        if (settingsClose != null) settingsClose.onClick.AddListener(CloseSettings);
+        if (settingsWindow != null) settingsWindow.SetActive(false);
     }
 
     private void Update()
@@ -40,23 +40,23 @@ public class MainLobbyUI : MonoBehaviour
         }
 
         Keyboard keyboard = Keyboard.current;
-        // 소리 창이 열려 있으면 Esc 로 닫고, Enter 로 게임이 시작되지 않게
-        if (SoundOpen)
+        // 설정 창이 열려 있으면 Esc 로 닫고, Enter 로 게임이 시작되지 않게
+        if (SettingsOpen)
         {
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) CloseSound();
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) CloseSettings();
             return;
         }
         if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)) StartGame();
     }
 
-    public bool SoundOpen => soundWindow != null && soundWindow.activeSelf;
-    public void OpenSound() { ShowSound(true); }
-    public void CloseSound() { ShowSound(false); }
+    public bool SettingsOpen => settingsWindow != null && settingsWindow.activeSelf;
+    public void OpenSettings() { ShowSettings(true); }
+    public void CloseSettings() { ShowSettings(false); }
 
-    private void ShowSound(bool open)
+    private void ShowSettings(bool open)
     {
-        if (soundWindow == null || started) return;
-        soundWindow.SetActive(open);
+        if (settingsWindow == null || started) return;
+        settingsWindow.SetActive(open);
         GameSounds sounds = GameSounds.Instance;
         if (sounds != null) sounds.Play(open ? sounds.uiOpen : sounds.uiClose);
     }

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 설정 창의 탭 (조작 키 / 단계 / 소리). 탭 버튼을 누르면 그 페이지만 보임.
+// 설정 창의 탭 (조작 키 / 단계 / 소리 / 그래픽). 탭 버튼을 누르면 그 페이지만 보임.
 // 화면 부품은 메뉴 Tree > Build Legacy UI 가 만들고 아래 칸들을 채운다. 버튼과 페이지는 같은 순서.
 public class SettingsTabs : MonoBehaviour
 {

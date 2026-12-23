@@ -501,8 +501,13 @@ public static class GameUISetup
 
     static void BuildSettings(Transform root, GameUIController ctrl)
     {
+        ctrl.settingsWindow = BuildSettingsWindow(root, false, out ctrl.settingsClose, out ctrl.settingsQuit);
+    }
+
+    // 설정 창. 메인 로비(LobbySetup)도 같은 창을 씀 (lobby: 로비에는 종료 버튼이 따로 있어서 닫기만)
+    public static GameObject BuildSettingsWindow(Transform root, bool lobby, out Button closeButton, out Button quitButton)
+    {
         var window = FullScreen(root, "SettingsWindow");
-        ctrl.settingsWindow = window.gameObject;
 
         // 상점과 같은 나무색 판
         var wood = new Color32(142, 81, 49, 255);
@@ -523,12 +528,12 @@ public static class GameUISetup
         titleText.font = UIBoldFont;
         titleText.color = wood;
         // 탭 버튼과 페이지 (같은 순서)
-        string[] tabNames = { "조작 키", "단계", "소리" };
+        string[] tabNames = { "조작 키", "단계", "소리", "그래픽" };
         var tabs = new Button[tabNames.Length];
         var pages = new RectTransform[tabNames.Length];
         for (int i = 0; i < tabNames.Length; i++)
         {
-            var tab = Box(box, "Tab" + i, topCenter, topCenter, new Vector2(-280 + 280 * i, -94), new Vector2(264, 56));
+            var tab = Box(box, "Tab" + i, topCenter, topCenter, new Vector2(-315 + 210 * i, -94), new Vector2(198, 56));
             tabs[i] = AddButton(tab, AddImage(tab, null, wood, raycast: true));
             AddText(Stretch(tab, "Text"), tabNames[i], 28, TextAnchor.MiddleCenter).font = UIBoldFont;
             pages[i] = Stretch(box, "TabPage" + i);
@@ -560,9 +565,45 @@ public static class GameUISetup
             AddText(what, KeyGuide[i].what, 26, TextAnchor.MiddleLeft).color = new Color32(92, 50, 30, 255);
         }
 
-        ctrl.settingsClose = BottomButton(box, "CloseButton", "계속하기", -120f, wood, paper);
-        ctrl.settingsQuit = BottomButton(box, "QuitButton", "게임 종료", 120f, new Color32(178, 58, 46, 255), paper);
+        closeButton = BottomButton(box, "CloseButton", lobby ? "닫기" : "계속하기", lobby ? 0f : -120f, wood, paper);
+        quitButton = lobby ? null : BottomButton(box, "QuitButton", "게임 종료", 120f, new Color32(178, 58, 46, 255), paper);
         BuildStageGuide(pages[1]);
+        BuildScreenPage(pages[3], -(top + 40f), wood);
+        return window.gameObject;
+    }
+
+    // 그래픽 탭: 전체 화면 / 창 모드, 창 크기 (색은 ScreenSettings 가 칠함)
+    static void BuildScreenPage(RectTransform page, float y, Color wood)
+    {
+        Button[] modes = ChoiceRow(page, "화면", y, wood, "전체 화면", "창 모드");
+        Button[] sizes = ChoiceRow(page, "창 크기", y - 100f, wood, "작게", "보통", "크게");
+        Line(page, "Note", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, y - 200f), new Vector2(760, 40), "창 크기를 누르면 창 모드로 바뀌어요.", 22, TextAnchor.MiddleCenter, false, new Color32(92, 50, 30, 255));
+
+        var so = new SerializedObject(page.gameObject.AddComponent<ScreenSettings>());
+        so.FindProperty("fullButton").objectReferenceValue = modes[0];
+        so.FindProperty("windowButton").objectReferenceValue = modes[1];
+        var list = so.FindProperty("sizeButtons");
+        list.arraySize = sizes.Length;
+        for (int i = 0; i < sizes.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = sizes[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 이름 + 고르는 버튼들 한 줄
+    static Button[] ChoiceRow(RectTransform page, string name, float y, Color wood, params string[] choices)
+    {
+        var top = new Vector2(0.5f, 1f);
+        var leftTop = new Vector2(0f, 1f);
+        const float left = -210f, total = 570f, gap = 15f;
+        Line(page, name + "Label", top, leftTop, new Vector2(-360, y), new Vector2(140, 64), name, 28, TextAnchor.MiddleLeft, true, wood);
+        float width = (total - gap * (choices.Length - 1)) / choices.Length;
+        var buttons = new Button[choices.Length];
+        for (int i = 0; i < choices.Length; i++)
+        {
+            var rt = Box(page, name + i, top, leftTop, new Vector2(left + (width + gap) * i, y), new Vector2(width, 64));
+            buttons[i] = AddButton(rt, AddImage(rt, null, wood, raycast: true));
+            AddText(Stretch(rt, "Text"), choices[i], 26, TextAnchor.MiddleCenter).font = UIBoldFont;
+        }
+        return buttons;
     }
 
     // 단계표에 보여 줄 나무 (종류, 그림 이름). 단계는 TeamArtSetup.TierOf
@@ -619,29 +660,6 @@ public static class GameUISetup
         var t = AddText(Box(parent, name, anchor, pivot, pos, size), text, fontSize, align);
         if (bold && UIBoldFont != null) t.font = UIBoldFont;
         t.color = color;
-    }
-
-    // 소리만 조절하는 창 (메인 로비용, LobbySetup 이 부름). 설정 창의 소리 탭과 같은 막대
-    public static GameObject BuildSoundWindow(Transform root, out Button closeButton)
-    {
-        var wood = new Color32(142, 81, 49, 255);
-        var woodLight = new Color32(171, 109, 57, 255);
-        var paper = new Color32(254, 215, 135, 255);
-        const float width = 700f, height = 400f;
-        var topCenter = new Vector2(0.5f, 1f);
-
-        var window = FullScreen(root, "SoundWindow");
-        var box = Box(window, "Box", Center, Center, Vector2.zero, new Vector2(width, height));
-        AddImage(box, null, wood, raycast: true);
-        AddImage(Box(box, "Edge", Center, Center, Vector2.zero, new Vector2(width - 16, height - 16)), null, woodLight, raycast: false);
-        AddImage(Box(box, "Page", Center, Center, Vector2.zero, new Vector2(width - 32, height - 32)), null, paper, raycast: false);
-        var title = AddText(Box(box, "Title", topCenter, topCenter, new Vector2(0, -36), new Vector2(width - 80, 48)), "소리 설정", 38, TextAnchor.MiddleCenter);
-        title.font = UIBoldFont;
-        title.color = wood;
-        VolumeRow(box, "BGM", true, -120f, wood, woodLight, paper);
-        VolumeRow(box, "효과음", false, -200f, wood, woodLight, paper);
-        closeButton = BottomButton(box, "CloseButton", "닫기", 0f, wood, paper);
-        return window.gameObject;
     }
 
     // 설정 창 아래쪽 버튼
