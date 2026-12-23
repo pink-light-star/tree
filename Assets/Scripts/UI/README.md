@@ -21,7 +21,7 @@
 | `Hint` | 왼쪽 아래: 조작 안내 |
 | `Hotbar` | 아래 가운데: 장착 칸 + 퀵슬롯 8칸 |
 | `InventoryWindow` | Tab: 인벤토리 4×4 · 캐릭터 · 장비. 아이템에 마우스를 올리면 설명 창 (`ItemTooltip.cs`, 설명 글은 Weapons 의 `description`) |
-| `SettingsWindow` | Esc / 설정 버튼: 탭 4개(조작 키 / 무기·나무 단계 / 소리 / 그래픽)와 게임 종료. 처음 플레이할 때는 2초 뒤에 단계 탭으로 넘어감 (`SettingsTabs.cs`). 그래픽 탭은 전체 화면·창 모드·창 크기 (`ScreenSettings.cs`). 메인 로비의 설정 버튼도 같은 창 (메뉴 Tree → Add Lobby Settings) |
+| `SettingsWindow` | Esc / 설정 버튼: 탭 5개(조작 키 / 나무 단계 / 무기 단계 / 소리 / 그래픽)와 게임 종료. 처음 플레이할 때는 2초 뒤에 나무 단계, 5초 뒤에 무기 단계 탭으로 넘어감 (`SettingsTabs.cs`). 그래픽 탭은 전체 화면·창 모드·창 크기 (`ScreenSettings.cs`). 메인 로비의 설정 버튼도 같은 창 (메뉴 Tree → Add Lobby Settings) |
 | `Shop/ShopWindow` | 상인 앞에서 F 또는 `ShopUI.Open()`: 상점 판 + 상인 대사 창 |
 
 버튼 클릭은 코드(`GameUIController.Bind`)에서 연결해요. Button 의 On Click 칸은 비워 둬도 돼요.

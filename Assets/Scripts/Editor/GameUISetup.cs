@@ -528,14 +528,14 @@ public static class GameUISetup
         titleText.font = UIBoldFont;
         titleText.color = wood;
         // 탭 버튼과 페이지 (같은 순서)
-        string[] tabNames = { "조작 키", "단계", "소리", "그래픽" };
+        string[] tabNames = { "조작 키", "나무 단계", "무기 단계", "소리", "그래픽" };
         var tabs = new Button[tabNames.Length];
         var pages = new RectTransform[tabNames.Length];
         for (int i = 0; i < tabNames.Length; i++)
         {
-            var tab = Box(box, "Tab" + i, topCenter, topCenter, new Vector2(-315 + 210 * i, -94), new Vector2(198, 56));
+            var tab = Box(box, "Tab" + i, topCenter, topCenter, new Vector2(-336 + 168 * i, -94), new Vector2(160, 56));
             tabs[i] = AddButton(tab, AddImage(tab, null, wood, raycast: true));
-            AddText(Stretch(tab, "Text"), tabNames[i], 28, TextAnchor.MiddleCenter).font = UIBoldFont;
+            AddText(Stretch(tab, "Text"), tabNames[i], 26, TextAnchor.MiddleCenter).font = UIBoldFont;
             pages[i] = Stretch(box, "TabPage" + i);
             pages[i].gameObject.SetActive(i == 0);
         }
@@ -550,8 +550,8 @@ public static class GameUISetup
         }
         tabsSo.ApplyModifiedPropertiesWithoutUndo();
 
-        VolumeRow(pages[2], "BGM", true, -(top + 40f), wood, woodLight, paper);
-        VolumeRow(pages[2], "효과음", false, -(top + 130f), wood, woodLight, paper);
+        VolumeRow(pages[3], "BGM", true, -(top + 40f), wood, woodLight, paper);
+        VolumeRow(pages[3], "효과음", false, -(top + 130f), wood, woodLight, paper);
 
         for (int i = 0; i < KeyGuide.Length; i++)
         {
@@ -567,8 +567,9 @@ public static class GameUISetup
 
         closeButton = BottomButton(box, "CloseButton", lobby ? "닫기" : "계속하기", lobby ? 0f : -120f, wood, paper);
         quitButton = lobby ? null : BottomButton(box, "QuitButton", "게임 종료", 120f, new Color32(178, 58, 46, 255), paper);
-        BuildStageGuide(pages[1]);
-        BuildScreenPage(pages[3], -(top + 40f), wood);
+        BuildTreeGuide(pages[1]);
+        BuildStageGuide(pages[2]);
+        BuildScreenPage(pages[4], -(top + 40f), wood);
         return window.gameObject;
     }
 
@@ -612,7 +613,52 @@ public static class GameUISetup
         ("참나무", "1"), ("자작나무", "1-2"), ("은행나무", "2"), ("단풍나무", "3"), ("밤나무", "4"), ("흑단나무", "5"),
     };
 
-    // 무기·나무 단계표: 한 줄에 무기 하나와, 그 무기로 벨 수 있는 나무들
+    // 나무 단계표: 한 줄에 나무 하나 (체력·코인은 나무 데이터 Assets/Data/Trees 의 값)
+    static void BuildTreeGuide(RectTransform box)
+    {
+        var wood = new Color32(142, 81, 49, 255);
+        var paper = new Color32(254, 215, 135, 255);
+        var dark = new Color32(92, 50, 30, 255);
+        const float width = 900f, top = 204f, rowH = 79f;
+        var topCenter = new Vector2(0.5f, 1f);
+        var left = new Vector2(0f, 0.5f);
+
+        (string text, float x)[] heads = { ("나무", -330f), ("체력", -56f), ("코인", 58f), ("필요한 무기", 190f) };
+        foreach (var head in heads)
+            Line(box, "Head " + head.text, topCenter, new Vector2(0f, 1f), new Vector2(head.x, -162), new Vector2(220, 36), head.text, 24, TextAnchor.MiddleLeft, true, wood);
+
+        for (int i = 0; i < GuideTrees.Length; i++)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<TreeData>("Assets/Data/Trees/" + GuideTrees[i].species + ".asset");
+            WeaponDef need = Weapons.First(w => w.tier == data.tier);
+            var row = Box(box, "Row " + data.displayName, topCenter, topCenter, new Vector2(0, -(top + i * rowH)), new Vector2(width - 56, rowH - 5));
+            AddImage(row, null, i % 2 == 0 ? new Color32(244, 198, 116, 255) : new Color32(250, 208, 126, 255), raycast: false);
+
+            var chip = Box(row, "Tier", left, left, new Vector2(12, 0), new Vector2(80, 44));
+            AddImage(chip, null, wood, raycast: false);
+            AddText(Stretch(chip, "Text"), data.tier + "단계", 24, TextAnchor.MiddleCenter).font = UIBoldFont;
+            chip.GetComponentInChildren<Text>().color = paper;
+
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Trees/Frames/tree" + GuideTrees[i].art + "_idle_0.png");
+            AddImage(Box(row, "Tree", left, Center, new Vector2(138, 5), sprite.rect.size * 2f), sprite, White, raycast: false);
+            Line(row, "Name", left, left, new Vector2(188, 14), new Vector2(180, 34), data.displayName, 28, TextAnchor.MiddleLeft, true, dark);
+            Line(row, "Place", left, left, new Vector2(188, -18), new Vector2(180, 28), data.tier <= 2 ? "농장" : "농장 위쪽 숲", 20, TextAnchor.MiddleLeft, false, dark);
+            Line(row, "Health", left, left, new Vector2(366, 0), new Vector2(90, 40), data.health.ToString(), 28, TextAnchor.MiddleLeft, true, dark);
+
+            var coin = FirstSprite(CoinArt);
+            float coinScale = 34f / Mathf.Max(coin.rect.width, coin.rect.height);
+            AddImage(Box(row, "Coin", left, Center, new Vector2(497, 0), coin.rect.size * coinScale), coin, White, raycast: false);
+            Line(row, "Coins", left, left, new Vector2(522, 0), new Vector2(70, 40), data.coins.ToString(), 28, TextAnchor.MiddleLeft, true, dark);
+
+            Sprite art = FirstSprite(need.path);
+            float scale = Mathf.Clamp(Mathf.Floor(80f / Mathf.Max(art.rect.width, art.rect.height)), 1f, 2f);
+            AddImage(Box(row, "Weapon", left, Center, new Vector2(646, 0), art.rect.size * scale), art, White, raycast: false);
+            Line(row, "Need", left, left, new Vector2(690, 0), new Vector2(150, 40), need.name + (data.tier < Weapons.Max(w => w.tier) ? "부터" : ""), 22, TextAnchor.MiddleLeft, true, dark);
+        }
+        Line(box, "Note", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 98), new Vector2(width - 80, 34), "숫자가 클수록 단단하고 코인을 많이 줘요.", 22, TextAnchor.MiddleCenter, false, dark);
+    }
+
+    // 무기 단계표: 한 줄에 무기 하나와, 그 무기로 벨 수 있는 나무들
     static void BuildStageGuide(RectTransform box)
     {
         var wood = new Color32(142, 81, 49, 255);
@@ -632,14 +678,14 @@ public static class GameUISetup
             var row = Box(box, "Row" + w.tier, topCenter, topCenter, new Vector2(0, -(top + i * rowH)), new Vector2(width - 56, rowH - 6));
             AddImage(row, null, i % 2 == 0 ? new Color32(244, 198, 116, 255) : new Color32(250, 208, 126, 255), raycast: false);
 
-            var chip = Box(row, "Tier", left, left, new Vector2(14, 0), new Vector2(62, 62));
+            var chip = Box(row, "Tier", left, left, new Vector2(10, 0), new Vector2(80, 48));
             AddImage(chip, null, wood, raycast: false);
-            AddText(Stretch(chip, "Text"), w.tier.ToString(), 34, TextAnchor.MiddleCenter).font = UIBoldFont;
+            AddText(Stretch(chip, "Text"), w.tier + "단계", 24, TextAnchor.MiddleCenter).font = UIBoldFont;
             chip.GetComponentInChildren<Text>().color = paper;
 
             Sprite art = FirstSprite(w.path);
             float scale = Mathf.Clamp(Mathf.Floor(80f / Mathf.Max(art.rect.width, art.rect.height)), 1f, 2f);
-            AddImage(Box(row, "Weapon", left, Center, new Vector2(128, 0), art.rect.size * scale), art, White, raycast: false);
+            AddImage(Box(row, "Weapon", left, Center, new Vector2(134, 0), art.rect.size * scale), art, White, raycast: false);
             Line(row, "Name", left, left, new Vector2(180, 16), new Vector2(200, 36), w.name, 28, TextAnchor.MiddleLeft, true, dark);
             Line(row, "Power", left, left, new Vector2(180, -20), new Vector2(200, 30), "공격력 " + w.attack + " · " + ShopUI.SpeedName(w.seconds), 20, TextAnchor.MiddleLeft, false, dark);
 
@@ -652,7 +698,7 @@ public static class GameUISetup
                 x += 76f;
             }
         }
-        Line(box, "Note", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(width - 80, 34), "무기 단계가 나무보다 낮으면 튕겨 나와요. 흰 줄기 자작나무는 조금 더 단단해요.", 22, TextAnchor.MiddleCenter, false, dark);
+        Line(box, "Note", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(width - 80, 34), "무기 단계가 나무보다 낮으면 튕겨 나와요.", 22, TextAnchor.MiddleCenter, false, dark);
     }
 
     static void Line(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size, string text, int fontSize, TextAnchor align, bool bold, Color color)
