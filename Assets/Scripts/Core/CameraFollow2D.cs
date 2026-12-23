@@ -23,6 +23,14 @@ public class CameraFollow2D : MonoBehaviour
         transform.position = Vector3.Lerp(transform.position, goal, 1f - Mathf.Exp(-smooth * Time.deltaTime));
     }
 
+    // 다른 맵으로 갔을 때: 맵 범위를 바꾸고 바로 그 자리로 (미끄러져 가지 않게)
+    public void SetMap(Vector2 min, Vector2 max)
+    {
+        mapMin = min;
+        mapMax = max;
+        if (target != null) transform.position = Clamp(target.position);
+    }
+
     Vector3 Clamp(Vector3 p)
     {
         float h = cam.orthographicSize, w = h * cam.aspect;

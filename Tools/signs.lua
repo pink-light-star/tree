@@ -1,5 +1,5 @@
--- 길 안내 팻말 그림 만들기 (상점 →, 농장 ↓). 글자는 유니티에서 얹음 (ShopNpcSetup.cs)
---   aseprite -b --script Tools/signs.lua   → Assets/Art/World/Signs/sign_shop.png, sign_farm.png
+-- 길 안내 팻말 그림 만들기 (상점 →, 농장 ↓, 숲 ↑). 글자는 유니티에서 얹음 (ShopNpcSetup.cs)
+--   aseprite -b --script Tools/signs.lua   → Assets/Art/World/Signs/sign_shop.png, sign_farm.png, sign_forest.png
 -- 1유닛 = 32칸
 local pc = app.pixelColor
 local function rgb(r, g, b) return pc.rgba(r, g, b) end
@@ -62,7 +62,7 @@ local function leaf(m, x, y, flip)
   end end
 end
 
-local function sign(name, arrow, icon)
+local function sign(name, arrow, icon, up)
   local all = Image(W, H, ColorMode.RGB)
   -- 기둥
   all:drawImage(layer(function(m)
@@ -75,12 +75,13 @@ local function sign(name, arrow, icon)
   local framed = Image(icon.width + 2, icon.height + 2, ColorMode.RGB)
   framed:drawImage(icon, Point(1, 1)); outline(framed, LINE); icon = framed   -- 판과 색이 섞이지 않게
   all:drawImage(icon, Point(6 + math.floor((17 - icon.width) / 2), math.floor((TOP + BOTTOM - icon.height) / 2) + 1))
-  -- 화살표가 아닌 판에는 아래 화살표를 그려 넣음
+  -- 화살표가 아닌 판에는 아래(up 이면 위) 화살표를 그려 넣음
   if not arrow then
     local a = Image(11, 14, ColorMode.RGB)
     for y = 1, 6 do for x = 4, 6 do a:drawPixel(x, y, CREAM) end end
     for i = 0, 4 do for x = 1 + i, 9 - i do a:drawPixel(x, 7 + i, CREAM) end end
     outline(a, LINE)
+    if up then a:flip(FlipType.VERTICAL) end
     all:drawImage(a, Point(53, 13))
   end
   -- 새잎과 발밑의 풀
@@ -97,3 +98,4 @@ end
 
 sign("sign_shop", true, shrunk("Tools/icon_source/coin.aseprite"))
 sign("sign_farm", false, shrunk("Assets/Art/Trees/Frames/tree1_idle_0.png", 17, 19))
+sign("sign_forest", false, shrunk("Assets/Art/Trees/Frames/tree3_idle_0.png", 17, 19), true)

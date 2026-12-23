@@ -168,7 +168,7 @@ public static class ShopNpcSetup
     }
 
     // 나무 팻말 (그림은 Tools/signs.lua) + 글자. worldPos = 기둥 밑, textX = 판 가운데에서 글자까지
-    static void AddSign(Transform parent, Vector2 worldPos, string art, string text, float textX)
+    public static void AddSign(Transform parent, Vector2 worldPos, string art, string text, float textX)
     {
         var sign = new GameObject("Sign");
         sign.transform.position = worldPos;

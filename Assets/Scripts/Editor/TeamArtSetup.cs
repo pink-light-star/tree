@@ -21,7 +21,7 @@ public static class TeamArtSetup
     private const string TreeDataDir = "Assets/Data/Trees/";
     private const float ArtPPU = 32f;            // 캐릭터·나무 그림: 32픽셀 = 1칸 (카메라와 같음)
     private const float TreeScale = 2f;           // 나무 그림을 캐릭터보다 크게
-    private const float BackgroundScale = 2.5f;  // 배경 크기 (배경 속 나무가 캐릭터보다 조금 크게)
+    public const float BackgroundScale = 2.5f;  // 배경 크기 (배경 속 나무가 캐릭터보다 조금 크게)
 
     // 배경 그림에서 못 지나가는 곳 (배경.png 픽셀 좌표: 왼쪽 위가 0,0 / x, y, 가로, 세로).
     // 배경 그림을 바꾸면 여기 숫자만 고치고 메뉴를 다시 누르면 됨.
@@ -89,27 +89,27 @@ public static class TeamArtSetup
         }
 
         Vector2 size = (Vector2)bg.bounds.size * BackgroundScale;
-        MakeBlockers(bg);
+        MakeBlockers(bg, "BackgroundBlockers", Vector2.zero, BlockerNames, Blockers);
         return new Rect(-size / 2f, size);
     }
 
     // 울타리 · 바위 · 나무 밑동 같은 곳에 보이지 않는 벽
-    private static void MakeBlockers(Sprite bg)
+    public static void MakeBlockers(Sprite bg, string rootName, Vector2 center, string[] names, RectInt[] rects)
     {
-        GameObject old = GameObject.Find("BackgroundBlockers");
+        GameObject old = GameObject.Find(rootName);
         if (old != null) Object.DestroyImmediate(old);
-        GameObject root = new GameObject("BackgroundBlockers");
+        GameObject root = new GameObject(rootName);
         float unit = BackgroundScale / bg.pixelsPerUnit;   // 배경 1픽셀 = 몇 칸
         Vector2 half = new Vector2(bg.rect.width, bg.rect.height) / 2f;
-        for (int i = 0; i < Blockers.Length; i++)
+        for (int i = 0; i < rects.Length; i++)
         {
-            RectInt r = Blockers[i];
-            GameObject go = new GameObject(i < BlockerNames.Length ? BlockerNames[i] : "막힘");
+            RectInt r = rects[i];
+            GameObject go = new GameObject(i < names.Length ? names[i] : "막힘");
             go.transform.SetParent(root.transform, false);
             // 그림 좌표(위가 0) → 월드 좌표(가운데가 0, 위가 +)
             float cx = (r.x + r.width / 2f - half.x) * unit;
             float cy = (half.y - (r.y + r.height / 2f)) * unit;
-            go.transform.position = new Vector3(cx, cy, 0f);
+            go.transform.position = new Vector3(center.x + cx, center.y + cy, 0f);
             BoxCollider2D col = go.AddComponent<BoxCollider2D>();
             col.size = new Vector2(r.width * unit, r.height * unit);
         }
@@ -159,13 +159,14 @@ public static class TeamArtSetup
         List<GameObject> remove = new List<GameObject>();
         foreach (Transform t in trees.transform)
         {
+            if (t.position.y > map.yMax + 5f) continue;   // 위쪽 숲 맵의 나무는 그대로 (ForestMapSetup)
             bool choppable = t.GetComponent<FarmTree>() != null;
             if (!choppable || !inside.Contains(t.position) || NearBlocker(t.position, 0.6f)) remove.Add(t.gameObject);
         }
         for (int i = 0; i < remove.Count; i++) Object.DestroyImmediate(remove[i]);
     }
 
-    private const float TopMargin = 2f;
+    public const float TopMargin = 2f;
 
     private static void SetWall(Transform wall, Vector2 center, Vector2 size)
     {
@@ -252,11 +253,16 @@ public static class TeamArtSetup
         return 1;
     }
 
-    // 농장에 심을 나무. 시작 자리에서 가까운 나무부터 이 순서로 (쉬운 나무가 가까이 있게)
-    private static readonly string[] Planting =
+    // 맵마다 심을 나무. 들어오는 자리에서 가까운 나무부터 이 순서로 (쉬운 나무가 가까이 있게)
+    private static readonly string[] FarmPlanting =   // 농장: 1, 2단계
     {
-        "참나무", "자작나무", "참나무", "자작나무", "은행나무", "은행나무", "단풍나무",
-        "은행나무", "단풍나무", "밤나무", "단풍나무", "밤나무", "흑단나무", "흑단나무",
+        "참나무", "자작나무", "참나무", "은행나무", "자작나무", "참나무",
+        "은행나무", "참나무", "은행나무", "자작나무", "은행나무", "은행나무",
+    };
+    private static readonly string[] ForestPlanting = // 위쪽 숲: 3, 4, 5단계
+    {
+        "단풍나무", "단풍나무", "단풍나무", "밤나무", "단풍나무", "밤나무",
+        "단풍나무", "밤나무", "흑단나무", "밤나무", "흑단나무", "흑단나무",
     };
 
     [MenuItem("Tree/Plant Trees (나무 5단계 심기)")]
@@ -266,32 +272,71 @@ public static class TeamArtSetup
         TopDownPlayer player = Object.FindAnyObjectByType<TopDownPlayer>();
         CameraFollow2D cam = Object.FindAnyObjectByType<CameraFollow2D>();
         if (trees.Count == 0 || player == null || cam == null) return;
-        Vector2 home = player.transform.position;
 
-        // 모자라면 빈 자리에 더 심기 (벽·장식·다른 나무와 겹치지 않게)
+        Rect farm = Rect.MinMaxRect(cam.mapMin.x, cam.mapMin.y, cam.mapMax.x, cam.mapMax.y);
+        List<FarmTree> spare = new List<FarmTree>(trees);
+        PlantMap(farm, player.transform.position, FarmPlanting, spare, trees[0]);
+        if (GameObject.Find(ForestMapSetup.RootName) != null)
+        {
+            Rect forest = ForestMapSetup.MapRect;
+            PlantMap(forest, new Vector2(ForestMapSetup.ExitX, forest.yMin), ForestPlanting, spare, trees[0]);
+        }
+        for (int i = 0; i < spare.Count; i++) Object.DestroyImmediate(spare[i].gameObject);   // 남는 나무
+
+        ApplyTrees();
+        EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
+    }
+
+    // 맵 하나에 kinds 만큼 심기. 그 맵에 이미 있는 나무부터 쓰고, 모자라면 spare 의 다른 나무를 옮기거나 새로 만듦
+    private static void PlantMap(Rect map, Vector2 home, string[] kinds, List<FarmTree> spare, FarmTree sample)
+    {
+        List<FarmTree> here = new List<FarmTree>();
+        for (int i = spare.Count - 1; i >= 0 && here.Count < kinds.Length; i--)
+        {
+            Vector2 now = spare[i].transform.position;
+            if (!map.Contains(now) || !RoomForTree(now, here)) continue;
+            here.Add(spare[i]);
+            spare.RemoveAt(i);
+        }
+
         System.Random random = new System.Random(5);
         Physics2D.SyncTransforms();
-        for (int tries = 0; tries < 4000 && trees.Count < Planting.Length; tries++)
+        for (int tries = 0; tries < 4000 && here.Count < kinds.Length; tries++)
         {
-            Vector2 at = new Vector2(Mathf.Lerp(cam.mapMin.x + 3f, cam.mapMax.x - 3f, (float)random.NextDouble()),
-                                     Mathf.Lerp(cam.mapMin.y + 3f, cam.mapMax.y - 5f, (float)random.NextDouble()));
-            if ((at - home).magnitude < 3f || Physics2D.OverlapCircle(at, 1.6f) != null) continue;
-            GameObject copy = Object.Instantiate(trees[0].gameObject, trees[0].transform.parent);
-            copy.transform.position = at;
-            trees.Add(copy.GetComponent<FarmTree>());
+            Vector2 at = new Vector2(Mathf.Lerp(map.xMin + 3f, map.xMax - 3f, (float)random.NextDouble()),
+                                     Mathf.Lerp(map.yMin + 3f, map.yMax - 5f, (float)random.NextDouble()));
+            // 벽·장식·다른 나무와 겹치지 않게
+            if ((at - home).magnitude < 4f || !RoomForTree(at, here) || Physics2D.OverlapCircle(at, 1.6f) != null) continue;
+            FarmTree tree;
+            if (spare.Count > 0)
+            {
+                tree = spare[spare.Count - 1];
+                spare.RemoveAt(spare.Count - 1);
+            }
+            else tree = Object.Instantiate(sample.gameObject, sample.transform.parent).GetComponent<FarmTree>();
+            tree.transform.position = at;
+            here.Add(tree);
             Physics2D.SyncTransforms();
         }
 
-        trees.Sort((FarmTree a, FarmTree b) => ((Vector2)a.transform.position - home).sqrMagnitude.CompareTo(((Vector2)b.transform.position - home).sqrMagnitude));
-        for (int i = 0; i < trees.Count && i < Planting.Length; i++)
+        here.Sort((FarmTree a, FarmTree b) => ((Vector2)a.transform.position - home).sqrMagnitude.CompareTo(((Vector2)b.transform.position - home).sqrMagnitude));
+        for (int i = 0; i < here.Count; i++)
         {
-            trees[i].data = AssetDatabase.LoadAssetAtPath<TreeData>(TreeDataDir + Planting[i] + ".asset");
-            trees[i].species = Planting[i];
-            trees[i].name = Planting[i];
-            EditorUtility.SetDirty(trees[i]);
+            here[i].data = AssetDatabase.LoadAssetAtPath<TreeData>(TreeDataDir + kinds[i] + ".asset");
+            here[i].species = kinds[i];
+            here[i].name = kinds[i];
+            EditorUtility.SetDirty(here[i]);
         }
-        ApplyTrees();
-        EditorSceneManager.MarkSceneDirty(trees[0].gameObject.scene);
+    }
+
+    // 나무끼리 몰리지 않고, 길 안내 팻말도 가리지 않는 자리인지
+    private static bool RoomForTree(Vector2 at, List<FarmTree> others)
+    {
+        for (int i = 0; i < others.Count; i++)
+            if (((Vector2)others[i].transform.position - at).magnitude < 3.8f) return false;
+        foreach (SortingGroup group in Object.FindObjectsByType<SortingGroup>(FindObjectsSortMode.None))
+            if (group.name == "Sign" && ((Vector2)group.transform.position - at).magnitude < 4f) return false;
+        return true;
     }
 
     // 쓰러지는 그림의 마지막 장 = 그루터기
