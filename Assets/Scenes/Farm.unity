@@ -30150,10 +30150,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2694896117321058772, guid: e660214a36eae480c915a58fe983a758, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 4b6fed3c7edbd4b129f95a48f9da7f14, type: 2}
+    - target: {fileID: 2694896117321058772, guid: e660214a36eae480c915a58fe983a758, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 7923226843096221957, guid: 4b6fed3c7edbd4b129f95a48f9da7f14, type: 2}
     - target: {fileID: 4784981786283145351, guid: e660214a36eae480c915a58fe983a758, type: 3}
       propertyPath: m_Name
       value: ShopNpc
       objectReference: {fileID: 0}
+    - target: {fileID: 5389908338307436438, guid: e660214a36eae480c915a58fe983a758, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 7923226843096221957, guid: 4b6fed3c7edbd4b129f95a48f9da7f14, type: 2}
     - target: {fileID: 5794486519816742121, guid: e660214a36eae480c915a58fe983a758, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 4.485
