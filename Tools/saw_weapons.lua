@@ -1,12 +1,11 @@
--- 톱·원형 톱 그림 한 장으로 무기 동작, 몸 동작, 이펙트를 만듭니다. 사용법 (프로젝트 폴더에서):
+-- 톱·원형 톱 그림 한 장으로 무기 동작과 몸 동작을 만듭니다 (이펙트는 Tools/saw_fx.lua). 사용법 (프로젝트 폴더에서):
 --   /Applications/Aseprite.app/Contents/MacOS/aseprite -b --script Tools/saw_weapons.lua
 --
 -- 원본: Assets/Art/Weapons/Source/saw_art.aseprite, circular_saw_art.aseprite (32x32, 여기를 고치고 다시 돌리면 됨)
 -- 결과: Assets/Art/Weapons/saw.aseprite, circular_saw.aseprite (96x96, 몸과 캔버스 가운데가 같음)
 --       Assets/Art/Character/Frames/saw_N.png, circular_saw_N.png (50x50, 무기와 프레임이 1:1)
---       Assets/Art/Effects/saw_chips_fx.aseprite, circular_spark_fx.aseprite
 --       Assets/Art/UI/SkillIcons/saw.aseprite, circular_saw.aseprite (기술 아이콘)
-local W, FR, FX, IC = "Assets/Art/Weapons/", "Assets/Art/Character/Frames/", "Assets/Art/Effects/", "Assets/Art/UI/SkillIcons/"
+local W, FR, IC = "Assets/Art/Weapons/", "Assets/Art/Character/Frames/", "Assets/Art/UI/SkillIcons/"
 local pc = app.pixelColor
 local function C(r, g, b, a) return pc.rgba(r, g, b, a or 255) end
 
@@ -119,77 +118,6 @@ for i = 0, 7 do
   o:saveAs(FR .. "circular_saw_" .. i .. ".png")
 end
 save(W .. "circular_saw.aseprite", frames, times, 96)
-
--- ================= 이펙트 (64x64, 왼쪽을 보고 그림. 가운데가 맞는 자리) =================
-math.randomseed(7)
-local function chips(n, colors, speedMin, speedMax, sizeMax)
-  local list = {}
-  for i = 1, n do
-    local a = math.rad(math.random(20, 160))
-    local v = speedMin + (speedMax - speedMin) * math.random()
-    list[i] = { vx = math.cos(a) * v, vy = -math.sin(a) * v, c = colors[math.random(#colors)], s = math.random(sizeMax), life = math.random(4, 7) }
-  end
-  return list
-end
--- 톱: 나뭇조각이 위로 튀었다가 떨어짐 + 톱밥
-local wood = { C(255, 226, 164), C(224, 166, 96), C(173, 109, 56), C(118, 58, 28) }
-local list = chips(34, wood, 2.5, 7, 3)
-frames, times = {}, {}
-for f = 1, 7 do
-  local m = Image(64, 64, ColorMode.RGB)
-  for _, p in ipairs(list) do
-    if f <= p.life then
-      local x = math.floor(32 + p.vx * f * 0.8 + 0.5); local y = math.floor(34 + p.vy * f * 0.85 + 0.62 * f * f + 0.5)
-      put(m, x, y, p.c)
-      if p.s > 1 then put(m, x + 1, y, p.c); put(m, x, y + 1, p.c); put(m, x + 1, y + 1, wood[4]) end
-      if p.s > 2 then if f % 2 == 0 then put(m, x + 2, y, p.c); put(m, x + 2, y + 1, wood[4]) else put(m, x, y - 1, p.c); put(m, x + 1, y - 1, p.c) end end
-    end
-  end
-  -- 퍼지는 톱밥 구름
-  if f <= 4 then
-    for k = 1, 16 do
-      local a = k * 0.39 + f; local d = 3 + f * 2.6
-      put(m, math.floor(32 + math.cos(a) * d + 0.5), math.floor(35 + math.sin(a) * d * 0.45 + 0.5), k % 2 == 0 and wood[1] or wood[2])
-    end
-  end
-  if f <= 3 then   -- 톱날이 지나간 자국
-    for x = -12, 12 do
-      local k = math.abs(x)
-      if k < 14 - f * 3 then put(m, 32 + x, 35, C(255, 236, 190)) end
-      if k < 12 - f * 3 then put(m, 32 + x, 34, C(255, 255, 255)); put(m, 32 + x, 33, C(255, 255, 255)) end
-    end
-  end
-  frames[f] = m; times[f] = 55
-end
-save(FX .. "saw_chips_fx.aseprite", frames, times, 64)
-
--- 원형 톱: 도는 날 모양의 빛 고리 + 불꽃
-local fire = { C(255, 255, 255), C(255, 240, 150), C(255, 200, 70), C(240, 130, 40) }
-list = chips(30, fire, 4, 9, 2)
-frames, times = {}, {}
-for f = 1, 6 do
-  local m = Image(64, 64, ColorMode.RGB)
-  -- 소용돌이치는 날 자국 세 갈래 (끝으로 갈수록 가늘게)
-  if f <= 5 then
-    for arm = 0, 2 do for k = 0, 26 do
-      local a = arm * 2.094 + f * 0.9 + k * 0.055
-      local d = 5 + f * 1.7
-      local thick = math.max(0, (k / 26) * (3.4 - f * 0.55))
-      for q = 0, math.floor(thick) do
-        put(m, math.floor(32 + math.cos(a) * (d - q) + 0.5), math.floor(32 + math.sin(a) * (d - q) + 0.5), q == 0 and C(255, 255, 255) or C(196, 226, 232))
-      end
-    end end
-  end
-  for _, p in ipairs(list) do
-    if f <= p.life then
-      local x = 32 + p.vx * f * 0.75; local y = 32 + p.vy * f * 0.75 + 0.45 * f * f
-      for q = 0, p.s do put(m, math.floor(x - p.vx * 0.13 * q + 0.5), math.floor(y - p.vy * 0.13 * q + 0.5), fire[math.min(4, q + (f > 3 and 3 or 1))]) end
-      put(m, math.floor(x + 1.5), math.floor(y + 0.5), p.c)
-    end
-  end
-  frames[f] = m; times[f] = 45
-end
-save(FX .. "circular_spark_fx.aseprite", frames, times, 64)
 
 -- ================= 기술 아이콘 (레벨 숫자는 전기톱 아이콘 것을 그대로) =================
 for name, img in pairs({ saw = saw, circular_saw = load(W .. "Source/circular_saw_art.aseprite") }) do

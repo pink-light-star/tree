@@ -21744,7 +21744,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 44
     m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -24851,28 +24851,68 @@ MonoBehaviour:
       - {fileID: 880248921994223263, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
       - {fileID: 2666431275889163321, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
       - {fileID: -8431436903938021557, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 7941791460193084458, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 6120395481684884609, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
       durations:
-      - 0.055
-      - 0.055
-      - 0.055000007
-      - 0.054999992
-      - 0.055000007
-      - 0.055000007
-      - 0.045000017
-      canvasSize: 64
+      - 0.04
+      - 0.04
+      - 0.049999997
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      canvasSize: 128
     effectFacesLeft: 1
-    effectImpactFrame: 0
-    effectOffset: {x: 1.15, y: -0.375}
+    effectImpactFrame: 3
+    effectOffset: {x: 0, y: -1.21875}
     effectDown:
-      frames: []
-      durations: []
-      canvasSize: 64
-    effectDownOffset: {x: 0, y: 0}
+      frames:
+      - {fileID: 8139119001604514261, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 1441939371585813091, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -4911453161088973624, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -2017313887959888051, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -298712444044599467, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 8717112146134217411, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -4560245026243008940, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 712431103903186150, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 3146920054994148548, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      durations:
+      - 0.04000002
+      - 0.03999996
+      - 0.050000012
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      canvasSize: 128
+    effectDownOffset: {x: 0, y: -1.21875}
     effectUp:
-      frames: []
-      durations: []
-      canvasSize: 64
-    effectUpOffset: {x: 0, y: 0}
+      frames:
+      - {fileID: 3927839477065967709, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -1555096389060280109, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -3171392535622855061, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 5429383279086135909, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 5213737957130206069, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 3516616519458205127, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -2416058214683427084, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 4748496220719413692, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 8300203734806521231, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      durations:
+      - 0.03999996
+      - 0.04000008
+      - 0.049999952
+      - 0.060000062
+      - 0.059999943
+      - 0.060000062
+      - 0.059999943
+      - 0.060000062
+      - 0.060000002
+      canvasSize: 128
+    effectUpOffset: {x: 0, y: -1.21875}
     flipHorizontal: 0
   - displayName: "\uC6D0\uD615 \uD1B1"
     description: "\uB204\uB974\uACE0 \uC788\uC73C\uBA74 \uC544\uC8FC \uBE60\uB974\uAC8C \uBCA0\uC5B4\uC694."
@@ -24934,20 +24974,44 @@ MonoBehaviour:
       - 0.045
       - 0.044999987
       - 0.034999996
-      canvasSize: 64
+      canvasSize: 128
     effectFacesLeft: 1
     effectImpactFrame: 0
-    effectOffset: {x: 0.67, y: -0.67}
+    effectOffset: {x: 0, y: -1.21875}
     effectDown:
-      frames: []
-      durations: []
-      canvasSize: 64
-    effectDownOffset: {x: 0, y: 0}
+      frames:
+      - {fileID: 9192278041317803355, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -6858037171571227627, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: 412364344225379634, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -6276968304122627107, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -3793598133271331457, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: 1075202501283922132, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      durations:
+      - 0.044999987
+      - 0.045000017
+      - 0.044999987
+      - 0.044999987
+      - 0.045000017
+      - 0.034999996
+      canvasSize: 128
+    effectDownOffset: {x: 0, y: -1.21875}
     effectUp:
-      frames: []
-      durations: []
-      canvasSize: 64
-    effectUpOffset: {x: 0, y: 0}
+      frames:
+      - {fileID: -2989129099033856951, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -1761285623087351465, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -474279799722739368, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -7445883370982002068, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: 4107621205442794015, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -1474548595430061390, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      durations:
+      - 0.044999957
+      - 0.045000017
+      - 0.045000017
+      - 0.045000017
+      - 0.044999957
+      - 0.035000026
+      canvasSize: 128
+    effectUpOffset: {x: 0, y: -1.21875}
     flipHorizontal: 0
   slash:
     frames:

@@ -20,8 +20,10 @@ public static class TeamArtSetup
     private const string TreeDir = "Assets/Art/Trees/Frames/";
     private const string TreeDataDir = "Assets/Data/Trees/";
     private const float ArtPPU = 32f;            // 캐릭터·나무 그림: 32픽셀 = 1칸 (카메라와 같음)
-    public const float PeopleScale = 1.3f;       // 플레이어와 상점 상인 크기 (무기·이펙트·타점도 같이 커짐)
-    private const float TreeScale = 2f;           // 나무 그림을 캐릭터보다 크게
+    public const float PeopleScale = 1.15f;      // 플레이어와 상점 상인 크기 (무기·이펙트·타점도 같이 커짐)
+    private const float TreeScale = 3.2f;         // 배경에 그려진 나무와 같은 크기 (폭 약 3.7칸)
+    private const float TreeGap = 4.6f;           // 나무끼리 떨어뜨려 심는 거리 (자리가 모자라면 MinTreeGap 까지 좁힘)
+    private const float MinTreeGap = 3.4f;
     public const float BackgroundScale = 2.5f;  // 배경 크기 (배경 속 나무가 캐릭터보다 조금 크게)
 
     // 배경 그림에서 못 지나가는 곳 (배경.png 픽셀 좌표: 왼쪽 위가 0,0 / x, y, 가로, 세로).
@@ -299,19 +301,20 @@ public static class TeamArtSetup
         for (int i = spare.Count - 1; i >= 0 && here.Count < kinds.Length; i--)
         {
             Vector2 now = spare[i].transform.position;
-            if (!map.Contains(now) || !RoomForTree(now, here)) continue;
+            if (!map.Contains(now) || !RoomForTree(now, here, 3.8f)) continue;
             here.Add(spare[i]);
             spare.RemoveAt(i);
         }
 
         System.Random random = new System.Random(5);
         Physics2D.SyncTransforms();
-        for (int tries = 0; tries < 4000 && here.Count < kinds.Length; tries++)
+        for (int tries = 0; tries < 12000 && here.Count < kinds.Length; tries++)
         {
+            float gap = Mathf.Lerp(TreeGap, MinTreeGap, tries / 10000f);
             Vector2 at = new Vector2(Mathf.Lerp(map.xMin + 3f, map.xMax - 3f, (float)random.NextDouble()),
                                      Mathf.Lerp(map.yMin + 3f, map.yMax - 5f, (float)random.NextDouble()));
             // 벽·장식·다른 나무와 겹치지 않게
-            if ((at - home).magnitude < 4f || !RoomForTree(at, here) || Physics2D.OverlapCircle(at, 1.6f) != null) continue;
+            if ((at - home).magnitude < 4f || !RoomForTree(at, here, gap) || Physics2D.OverlapCircle(at, 1.6f) != null) continue;
             FarmTree tree;
             if (spare.Count > 0)
             {
@@ -323,6 +326,7 @@ public static class TeamArtSetup
             here.Add(tree);
             Physics2D.SyncTransforms();
         }
+        if (here.Count < kinds.Length) Debug.LogWarning("자리가 모자라 나무를 " + here.Count + "/" + kinds.Length + "그루만 심었어요");
 
         here.Sort((FarmTree a, FarmTree b) => ((Vector2)a.transform.position - home).sqrMagnitude.CompareTo(((Vector2)b.transform.position - home).sqrMagnitude));
         for (int i = 0; i < here.Count; i++)
@@ -335,10 +339,18 @@ public static class TeamArtSetup
     }
 
     // 나무끼리 몰리지 않고, 길 안내 팻말도 가리지 않는 자리인지
-    private static bool RoomForTree(Vector2 at, List<FarmTree> others)
+    private static bool RoomForTree(Vector2 at, List<FarmTree> others, float gap)
     {
         for (int i = 0; i < others.Count; i++)
-            if (((Vector2)others[i].transform.position - at).magnitude < 3.8f) return false;
+            if (((Vector2)others[i].transform.position - at).magnitude < gap) return false;
+        // 다른 맵에서 막 넘어온 플레이어와 겹치지 않게
+        foreach (MapExit exit in Object.FindObjectsByType<MapExit>(FindObjectsSortMode.None))
+        {
+            SerializedObject so = new SerializedObject(exit);
+            Vector2 range = so.FindProperty("arriveX").vector2Value;
+            Vector2 arrive = new Vector2(Mathf.Clamp(at.x, range.x, range.y), so.FindProperty("arriveY").floatValue);
+            if ((arrive - at).magnitude < 2.2f) return false;
+        }
         foreach (SortingGroup group in Object.FindObjectsByType<SortingGroup>(FindObjectsSortMode.None))
             if (group.name == "Sign" && ((Vector2)group.transform.position - at).magnitude < 4f) return false;
         return true;
@@ -404,8 +416,8 @@ public static class TeamArtSetup
             Transform shadow = tree.transform.Find("Shadow");
             if (shadow != null)
             {
-                shadow.localScale = new Vector3(1.4f, 1.4f, 1f);
-                shadow.localPosition = new Vector3(0f, 0.15f, 0f);   // 그림 아래 빈칸만큼 올려 뿌리에 붙임
+                shadow.localScale = new Vector3(0.7f * TreeScale, 0.7f * TreeScale, 1f);
+                shadow.localPosition = new Vector3(0f, 0.075f * TreeScale, 0f);   // 그림 아래 빈칸만큼 올려 뿌리에 붙임
             }
 
             // 돌아다니다가 플레이어를 보면 도망감. 걷는 그림이 없어서 통통 뛰는 모습으로
@@ -425,7 +437,8 @@ public static class TeamArtSetup
             EditorUtility.SetDirty(mob);
             CircleCollider2D trunk = tree.GetComponent<CircleCollider2D>();
             // 밑동 앞쪽으로 넉넉히: 플레이어가 바짝 붙어 머리가 나뭇잎에 파묻히지 않게
-            if (trunk != null) { trunk.radius = 0.5f; trunk.offset = new Vector2(0f, -0.1f); }
+            if (trunk != null) { trunk.radius = 0.7f; trunk.offset = new Vector2(0f, 0.1f); }
+            if (tree.GetComponent<TreeSeeThrough>() == null) tree.gameObject.AddComponent<TreeSeeThrough>();
 
             TreeAnimation anim = tree.GetComponent<TreeAnimation>();
             if (anim == null) anim = tree.gameObject.AddComponent<TreeAnimation>();

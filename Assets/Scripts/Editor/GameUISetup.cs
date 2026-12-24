@@ -73,6 +73,9 @@ public static class GameUISetup
         public bool buy;          // 상점에서 사야 하는 무기
         public int uses;          // 내구도: 나무 몇 그루까지 (0 = 안 부서짐)
     }
+    // 톱·원형 톱 이펙트(Tools/saw_fx.lua, 128x128)는 캔버스 가운데가 몸 가운데: 몸 가운데(25px) - 캔버스 절반(64px)
+    static readonly Vector2 SawFxAt = new Vector2(0f, -39f / 32f);
+
     static readonly WeaponDef[] Weapons =
     {
         new WeaponDef { name = "도끼", desc = "처음부터 함께한 손에 익은 도끼예요.", path = "Assets/Art/Weapons/axe.aseprite", body = "axe", tier = 1, attack = 10, seconds = 0.75f, left = true, hit = 5, carry = new Vector2(0.19f, -0.22f), bladeOut = true,
@@ -90,10 +93,12 @@ public static class GameUISetup
         // 톱·원형 톱 그림은 Tools/saw_weapons.lua 가 만듦
         new WeaponDef { name = "톱", desc = "가볍고 빠르게 썰어요.", path = "Assets/Art/Weapons/saw.aseprite", body = "saw", tier = 3, attack = 18, seconds = 0.55f, left = true, hit = 5, buy = true, carry = new Vector2(0.19f, -0.03f),
             hands = new[] { new Vector2(0.19f, -0.125f) },
-            fx = "Assets/Art/Effects/saw_chips_fx.aseprite", fxLeft = true, sideAt = new Vector2(1.15f, -0.375f) },
+            fx = "Assets/Art/Effects/saw_chips_fx.aseprite", fxSide = "Side", fxDown = "Down", fxUp = "Up", fxLeft = true, fxHit = 3,
+            sideAt = SawFxAt, downAt = SawFxAt, upAt = SawFxAt },
         new WeaponDef { name = "원형 톱", desc = "누르고 있으면 아주 빠르게 베어요.", path = "Assets/Art/Weapons/circular_saw.aseprite", body = "circular_saw", loop = true, tier = 4, attack = 15, seconds = 0.28f, left = true, buy = true, uses = 15, pitch = 1.35f,
             hands = new[] { new Vector2(0.36f, -0.16f) },
-            fx = "Assets/Art/Effects/circular_spark_fx.aseprite", fxLeft = true, sideAt = new Vector2(0.67f, -0.67f) },
+            fx = "Assets/Art/Effects/circular_spark_fx.aseprite", fxSide = "Side", fxDown = "Down", fxUp = "Up", fxLeft = true,
+            sideAt = SawFxAt, downAt = SawFxAt, upAt = SawFxAt },
     };
     const string SlashPath = "Assets/Art/Effects/slash.aseprite";
 
@@ -189,13 +194,13 @@ public static class GameUISetup
 
         var ctrl = go.AddComponent<GameUIController>();
         foreach (var w in Weapons)
-            ctrl.weapons.Add(new WeaponEntry { displayName = w.name, description = w.desc, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier, attack = w.attack, attackSeconds = w.seconds, motorPitch = w.pitch > 0f ? w.pitch : 1f, durability = w.uses,
+        {
+            var entry = new WeaponEntry { displayName = w.name, description = w.desc, anim = LoadAnim(w.path), loopIdle = w.loop, tier = w.tier, attack = w.attack, attackSeconds = w.seconds, motorPitch = w.pitch > 0f ? w.pitch : 1f, durability = w.uses,
                 body = TeamArtSetup.LoadCharacterFrames(w.body),
-                facesLeft = w.left, carryOffset = w.carry, carryBladeOut = w.bladeOut, carryHands = w.hands, mustBuy = w.buy, impactFrame = w.hit,
-                effect = LoadAnim(w.fx, w.fxSide),
-                effectFacesLeft = w.fxLeft, effectImpactFrame = w.fxHit, effectOffset = w.sideAt,
-                effectDown = w.fxDown != null ? LoadAnim(w.fx, w.fxDown) : null, effectDownOffset = w.downAt,
-                effectUp = w.fxUp != null ? LoadAnim(w.fx, w.fxUp) : null, effectUpOffset = w.upAt });
+                facesLeft = w.left, carryOffset = w.carry, carryBladeOut = w.bladeOut, carryHands = w.hands, mustBuy = w.buy, impactFrame = w.hit };
+            SetEffects(entry, w);
+            ctrl.weapons.Add(entry);
+        }
         ctrl.punchBody = TeamArtSetup.LoadCharacterFrames("punch");
         ctrl.slash = LoadAnim(SlashPath);
         ctrl.slotSprite = FirstSprite(SlotArt);
@@ -997,6 +1002,33 @@ public static class GameUISetup
     }
 
     // Aseprite Importer가 만든 애니메이션 클립에서 프레임 순서와 시간을 읽는다 (tag = aseprite 태그 이름, 비우면 첫 클립)
+    // 무기 이펙트 그림을 고친 뒤: 열린 씬의 무기 이펙트만 새로 연결 (화면은 그대로)
+    [MenuItem("Tree/Update Weapon Effects (무기 이펙트 다시 연결)")]
+    public static void UpdateWeaponEffects()
+    {
+        GameUIController ctrl = Object.FindAnyObjectByType<GameUIController>(FindObjectsInactive.Include);
+        if (ctrl == null) { Debug.LogWarning("열린 씬에 GameUI 가 없어요"); return; }
+        foreach (WeaponDef def in Weapons)
+        {
+            WeaponEntry entry = ctrl.weapons.Find(w => w.displayName == def.name);
+            if (entry != null) SetEffects(entry, def);
+        }
+        EditorUtility.SetDirty(ctrl);
+        EditorSceneManager.MarkSceneDirty(ctrl.gameObject.scene);
+    }
+
+    static void SetEffects(WeaponEntry entry, WeaponDef def)
+    {
+        entry.effect = LoadAnim(def.fx, def.fxSide);
+        entry.effectFacesLeft = def.fxLeft;
+        entry.effectImpactFrame = def.fxHit;
+        entry.effectOffset = def.sideAt;
+        entry.effectDown = def.fxDown != null ? LoadAnim(def.fx, def.fxDown) : null;
+        entry.effectDownOffset = def.downAt;
+        entry.effectUp = def.fxUp != null ? LoadAnim(def.fx, def.fxUp) : null;
+        entry.effectUpOffset = def.upAt;
+    }
+
     static SpriteAnim LoadAnim(string path, string tag = null)
     {
         var all = AssetDatabase.LoadAllAssetsAtPath(path);

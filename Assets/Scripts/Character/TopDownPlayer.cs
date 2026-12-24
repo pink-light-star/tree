@@ -390,7 +390,23 @@ public class TopDownPlayer : MonoBehaviour
             Vector2 o = ui.EffectOffset;   // 무기마다 정한 자리 (오른쪽을 볼 때 기준)
             heldSlash.transform.localPosition = new Vector3(mirror ? -o.x : o.x, o.y, 0f);
             heldSlash.sortingOrder = ui.EffectIsUp ? -1 : 2;   // 위쪽 이펙트는 몸 뒤에서
+            ShowSlashInFront(s != null && !ui.EffectIsSide && !ui.EffectIsUp);
         }
+    }
+
+    // 아래로 벨 때는 앞에 있는 나무가 이펙트를 가리므로, 이펙트만 플레이어 묶음에서 꺼내 맨 앞에 그림
+    private UnityEngine.Rendering.SortingGroup slashFront;
+    private void ShowSlashInFront(bool front)
+    {
+        if (slashFront == null)
+        {
+            if (!front) return;
+            slashFront = heldSlash.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
+            slashFront.sortAtRoot = true;
+            slashFront.sortingLayerID = heldSlash.sortingLayerID;
+            slashFront.sortingOrder = 5;
+        }
+        slashFront.enabled = front;
     }
 
     // 서기·걷기 그림에는 손이 없어서, 무기 자루 위에 손을 얹어 쥔 것처럼 보이게

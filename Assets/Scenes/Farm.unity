@@ -619,8 +619,8 @@ Transform:
   m_GameObject: {fileID: 17163671}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1728676303}
@@ -1217,8 +1217,9 @@ GameObject:
   - component: {fileID: 35622746}
   - component: {fileID: 35622750}
   - component: {fileID: 35622751}
+  - component: {fileID: 35622752}
   m_Layer: 0
-  m_Name: "\uC790\uC791\uB098\uBB34"
+  m_Name: "\uC740\uD589\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1253,12 +1254,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
-  species: "\uC790\uC791\uB098\uBB34"
-  health: 60
-  tier: 1
+  data: {fileID: 11400000, guid: c317f09558ba4e15b7c50b1ce6909877, type: 2}
+  species: "\uC740\uD589\uB098\uBB34"
+  health: 75
+  tier: 2
   regrowSeconds: 20
-  coins: 7
+  coins: 10
   crown: {fileID: 1740166275}
   stump: {fileID: 2035181305}
   tipOver: 0
@@ -1297,8 +1298,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &35622749
 Rigidbody2D:
   serializedVersion: 5
@@ -1342,23 +1343,23 @@ MonoBehaviour:
   mob: {fileID: 35622751}
   look: {fileID: 1740166275}
   idle:
-  - {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
-  - {fileID: 21300000, guid: 47192a5ea9584ad0a521f4cce04c4279, type: 3}
-  - {fileID: 21300000, guid: 8ff0c7630f194c7c90b9e0ac6fc6ed07, type: 3}
-  - {fileID: 21300000, guid: abcb1ce2fa384a9e8f2ae582fed882f1, type: 3}
-  - {fileID: 21300000, guid: f43ef9a62bd24490b8f0137adf2b0a95, type: 3}
-  - {fileID: 21300000, guid: a20ba8072d6f4b47b18a23fcee9df072, type: 3}
+  - {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  - {fileID: 21300000, guid: 71fe0a39319a84948b2efd0a26347537, type: 3}
+  - {fileID: 21300000, guid: 74b22a930d11949ae9fb711c2a663c5c, type: 3}
+  - {fileID: 21300000, guid: 9bc5c75fe76da4edca579cfe0e06bfec, type: 3}
+  - {fileID: 21300000, guid: 91966ea934daf4f9ea8e7ca31b130531, type: 3}
+  - {fileID: 21300000, guid: 2861d1426fddd474f8db7136f9c4be0b, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: 3a3b5b1f415b4512978669eb897c0d4f, type: 3}
-  - {fileID: 21300000, guid: 1830d7e78298459ebabb9b1b03455612, type: 3}
+  - {fileID: 21300000, guid: 032b57bd0dcb4fb3bcfbe2893b49c7a4, type: 3}
+  - {fileID: 21300000, guid: 441982fdceac4d33a440e1f0c5800366, type: 3}
   death:
-  - {fileID: 21300000, guid: 47eed9353afe4055acb00ea048f622ad, type: 3}
-  - {fileID: 21300000, guid: dca59dc280bb497eb2905050a6511545, type: 3}
-  - {fileID: 21300000, guid: aa15f4d8ad2a46398cb693926f56a352, type: 3}
-  - {fileID: 21300000, guid: 05f626c46e8b4cd5a1529e1c67aabb8d, type: 3}
-  - {fileID: 21300000, guid: 7bb49ab7bd1b4513911dd44c108520a7, type: 3}
-  - {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
+  - {fileID: 21300000, guid: bc205e1db3831439e9a97ad51b90fbaf, type: 3}
+  - {fileID: 21300000, guid: a0c2505c51e5d45438219a7e336a384d, type: 3}
+  - {fileID: 21300000, guid: ded37a76b547944488a80f96f9dd2369, type: 3}
+  - {fileID: 21300000, guid: 0879ed21c01d04dea9a38265877a79ab, type: 3}
+  - {fileID: 21300000, guid: b4cea4e1fb1594fb38553d6f33d1b4b0, type: 3}
+  - {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -1376,7 +1377,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uC790\uC791\uB098\uBB34"
+  mobName: "\uC740\uD589\uB098\uBB34"
   visual: {fileID: 858631902}
   look: {fileID: 1740166275}
   speed: 1.2
@@ -1391,7 +1392,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &35622752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 35622744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &36253885
 GameObject:
   m_ObjectHideFlags: 0
@@ -2567,7 +2584,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -3002,8 +3019,9 @@ GameObject:
   - component: {fileID: 90018985}
   - component: {fileID: 90018984}
   - component: {fileID: 90018983}
+  - component: {fileID: 90018988}
   m_Layer: 0
-  m_Name: "\uC790\uC791\uB098\uBB34"
+  m_Name: "\uC740\uD589\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3038,7 +3056,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uC790\uC791\uB098\uBB34"
+  mobName: "\uC740\uD589\uB098\uBB34"
   visual: {fileID: 321303305}
   look: {fileID: 848595639}
   speed: 1.2
@@ -3053,7 +3071,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &90018984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3070,23 +3088,23 @@ MonoBehaviour:
   mob: {fileID: 90018983}
   look: {fileID: 848595639}
   idle:
-  - {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
-  - {fileID: 21300000, guid: 47192a5ea9584ad0a521f4cce04c4279, type: 3}
-  - {fileID: 21300000, guid: 8ff0c7630f194c7c90b9e0ac6fc6ed07, type: 3}
-  - {fileID: 21300000, guid: abcb1ce2fa384a9e8f2ae582fed882f1, type: 3}
-  - {fileID: 21300000, guid: f43ef9a62bd24490b8f0137adf2b0a95, type: 3}
-  - {fileID: 21300000, guid: a20ba8072d6f4b47b18a23fcee9df072, type: 3}
+  - {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  - {fileID: 21300000, guid: 71fe0a39319a84948b2efd0a26347537, type: 3}
+  - {fileID: 21300000, guid: 74b22a930d11949ae9fb711c2a663c5c, type: 3}
+  - {fileID: 21300000, guid: 9bc5c75fe76da4edca579cfe0e06bfec, type: 3}
+  - {fileID: 21300000, guid: 91966ea934daf4f9ea8e7ca31b130531, type: 3}
+  - {fileID: 21300000, guid: 2861d1426fddd474f8db7136f9c4be0b, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: 3a3b5b1f415b4512978669eb897c0d4f, type: 3}
-  - {fileID: 21300000, guid: 1830d7e78298459ebabb9b1b03455612, type: 3}
+  - {fileID: 21300000, guid: 032b57bd0dcb4fb3bcfbe2893b49c7a4, type: 3}
+  - {fileID: 21300000, guid: 441982fdceac4d33a440e1f0c5800366, type: 3}
   death:
-  - {fileID: 21300000, guid: 47eed9353afe4055acb00ea048f622ad, type: 3}
-  - {fileID: 21300000, guid: dca59dc280bb497eb2905050a6511545, type: 3}
-  - {fileID: 21300000, guid: aa15f4d8ad2a46398cb693926f56a352, type: 3}
-  - {fileID: 21300000, guid: 05f626c46e8b4cd5a1529e1c67aabb8d, type: 3}
-  - {fileID: 21300000, guid: 7bb49ab7bd1b4513911dd44c108520a7, type: 3}
-  - {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
+  - {fileID: 21300000, guid: bc205e1db3831439e9a97ad51b90fbaf, type: 3}
+  - {fileID: 21300000, guid: a0c2505c51e5d45438219a7e336a384d, type: 3}
+  - {fileID: 21300000, guid: ded37a76b547944488a80f96f9dd2369, type: 3}
+  - {fileID: 21300000, guid: 0879ed21c01d04dea9a38265877a79ab, type: 3}
+  - {fileID: 21300000, guid: b4cea4e1fb1594fb38553d6f33d1b4b0, type: 3}
+  - {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -3104,12 +3122,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
-  species: "\uC790\uC791\uB098\uBB34"
-  health: 60
-  tier: 1
+  data: {fileID: 11400000, guid: c317f09558ba4e15b7c50b1ce6909877, type: 2}
+  species: "\uC740\uD589\uB098\uBB34"
+  health: 75
+  tier: 2
   regrowSeconds: 20
-  coins: 7
+  coins: 10
   crown: {fileID: 848595639}
   stump: {fileID: 1743376465}
   tipOver: 0
@@ -3148,8 +3166,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &90018987
 Rigidbody2D:
   serializedVersion: 5
@@ -3177,6 +3195,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &90018988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 90018981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &98901260
 GameObject:
   m_ObjectHideFlags: 0
@@ -3858,7 +3892,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1766219013}
@@ -4124,8 +4158,8 @@ Transform:
   m_GameObject: {fileID: 132871771}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 457232653}
@@ -5001,8 +5035,8 @@ Transform:
   m_GameObject: {fileID: 149698924}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 35622745}
@@ -5918,8 +5952,8 @@ Transform:
   m_GameObject: {fileID: 173811162}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1244278200}
@@ -7316,8 +7350,8 @@ Transform:
   m_GameObject: {fileID: 216273136}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1562273186}
@@ -7484,8 +7518,8 @@ Transform:
   m_GameObject: {fileID: 218948613}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 735477851}
@@ -9575,6 +9609,7 @@ GameObject:
   - component: {fileID: 285673361}
   - component: {fileID: 285673360}
   - component: {fileID: 285673359}
+  - component: {fileID: 285673364}
   m_Layer: 0
   m_Name: "\uBC24\uB098\uBB34"
   m_TagString: Untagged
@@ -9626,7 +9661,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &285673360
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9721,8 +9756,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &285673363
 Rigidbody2D:
   serializedVersion: 5
@@ -9750,6 +9785,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &285673364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285673357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &285959632
 GameObject:
   m_ObjectHideFlags: 0
@@ -10907,7 +10958,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 848595638}
@@ -11608,8 +11659,8 @@ Transform:
   m_GameObject: {fileID: 353118883}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2144117608}
@@ -12175,7 +12226,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 47303784}
@@ -12591,6 +12642,7 @@ GameObject:
   - component: {fileID: 390192657}
   - component: {fileID: 390192661}
   - component: {fileID: 390192662}
+  - component: {fileID: 390192663}
   m_Layer: 0
   m_Name: "\uC790\uC791\uB098\uBB34"
   m_TagString: Untagged
@@ -12671,8 +12723,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &390192660
 Rigidbody2D:
   serializedVersion: 5
@@ -12765,7 +12817,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &390192663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 390192655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &395516579
 GameObject:
   m_ObjectHideFlags: 0
@@ -14455,7 +14523,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1ba7aa9f036f4508baba06adb7ed9ffc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -14492,7 +14560,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 438700867}
@@ -14679,7 +14747,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 683197701}
@@ -14780,8 +14848,9 @@ GameObject:
   - component: {fileID: 457232656}
   - component: {fileID: 457232655}
   - component: {fileID: 457232654}
+  - component: {fileID: 457232659}
   m_Layer: 0
-  m_Name: "\uCC38\uB098\uBB34"
+  m_Name: "\uC790\uC791\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14816,7 +14885,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uCC38\uB098\uBB34"
+  mobName: "\uC790\uC791\uB098\uBB34"
   visual: {fileID: 1515703877}
   look: {fileID: 1301291406}
   speed: 1.2
@@ -14831,7 +14900,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &457232655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14848,23 +14917,23 @@ MonoBehaviour:
   mob: {fileID: 457232654}
   look: {fileID: 1301291406}
   idle:
-  - {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
-  - {fileID: 21300000, guid: 991091c3fe42943acbbe0240fd59e73e, type: 3}
-  - {fileID: 21300000, guid: a3d62bd46b30a469caf51299c1a5e1f1, type: 3}
-  - {fileID: 21300000, guid: 35701d34e59424c52be9a20c76d0eed4, type: 3}
-  - {fileID: 21300000, guid: 5a057681319d2433d98eafdd6b2f79d2, type: 3}
-  - {fileID: 21300000, guid: 0d23fd5eb6d864ab486a53275b918141, type: 3}
+  - {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
+  - {fileID: 21300000, guid: 47192a5ea9584ad0a521f4cce04c4279, type: 3}
+  - {fileID: 21300000, guid: 8ff0c7630f194c7c90b9e0ac6fc6ed07, type: 3}
+  - {fileID: 21300000, guid: abcb1ce2fa384a9e8f2ae582fed882f1, type: 3}
+  - {fileID: 21300000, guid: f43ef9a62bd24490b8f0137adf2b0a95, type: 3}
+  - {fileID: 21300000, guid: a20ba8072d6f4b47b18a23fcee9df072, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: faca367085ac4abe8ea8402aeb5e1c27, type: 3}
-  - {fileID: 21300000, guid: bcdfc07a70af49129580da8891253455, type: 3}
+  - {fileID: 21300000, guid: 3a3b5b1f415b4512978669eb897c0d4f, type: 3}
+  - {fileID: 21300000, guid: 1830d7e78298459ebabb9b1b03455612, type: 3}
   death:
-  - {fileID: 21300000, guid: b5e86ba8adf0e416da0a830530fd12a0, type: 3}
-  - {fileID: 21300000, guid: fa87727358abe4e67a6591a3139785b7, type: 3}
-  - {fileID: 21300000, guid: 51685044325ee4a7db87f510084f5078, type: 3}
-  - {fileID: 21300000, guid: 15549f87cb7934059ad576e88fcaeda0, type: 3}
-  - {fileID: 21300000, guid: 128d6b57581e14936b97ec02eca3911d, type: 3}
-  - {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
+  - {fileID: 21300000, guid: 47eed9353afe4055acb00ea048f622ad, type: 3}
+  - {fileID: 21300000, guid: dca59dc280bb497eb2905050a6511545, type: 3}
+  - {fileID: 21300000, guid: aa15f4d8ad2a46398cb693926f56a352, type: 3}
+  - {fileID: 21300000, guid: 05f626c46e8b4cd5a1529e1c67aabb8d, type: 3}
+  - {fileID: 21300000, guid: 7bb49ab7bd1b4513911dd44c108520a7, type: 3}
+  - {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -14882,12 +14951,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
-  species: "\uCC38\uB098\uBB34"
-  health: 40
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
+  species: "\uC790\uC791\uB098\uBB34"
+  health: 60
   tier: 1
   regrowSeconds: 20
-  coins: 5
+  coins: 7
   crown: {fileID: 1301291406}
   stump: {fileID: 716623916}
   tipOver: 0
@@ -14926,8 +14995,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &457232658
 Rigidbody2D:
   serializedVersion: 5
@@ -14955,6 +15024,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &457232659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457232652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &458129671
 GameObject:
   m_ObjectHideFlags: 0
@@ -15092,7 +15177,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2054466770}
@@ -16408,8 +16493,8 @@ Transform:
   m_GameObject: {fileID: 539377025}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 998469246}
@@ -17148,8 +17233,8 @@ Transform:
   m_GameObject: {fileID: 568776396}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1379007000}
@@ -17240,7 +17325,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2057024856}
@@ -17498,7 +17583,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 921537644}
@@ -18133,6 +18218,7 @@ GameObject:
   - component: {fileID: 624652187}
   - component: {fileID: 624652186}
   - component: {fileID: 624652185}
+  - component: {fileID: 624652190}
   m_Layer: 0
   m_Name: "\uD751\uB2E8\uB098\uBB34"
   m_TagString: Untagged
@@ -18184,7 +18270,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &624652186
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18279,8 +18365,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &624652189
 Rigidbody2D:
   serializedVersion: 5
@@ -18308,6 +18394,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &624652190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624652183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &628510908
 GameObject:
   m_ObjectHideFlags: 0
@@ -18334,7 +18436,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2134912387}
@@ -18984,7 +19086,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -19490,7 +19592,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1749722709}
@@ -19578,7 +19680,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -20877,7 +20979,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -21624,8 +21726,9 @@ GameObject:
   - component: {fileID: 735477852}
   - component: {fileID: 735477856}
   - component: {fileID: 735477857}
+  - component: {fileID: 735477858}
   m_Layer: 0
-  m_Name: "\uC740\uD589\uB098\uBB34"
+  m_Name: "\uB2E8\uD48D\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21640,7 +21743,7 @@ Transform:
   m_GameObject: {fileID: 735477850}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.5, y: 5, z: 0}
+  m_LocalPosition: {x: 5.9931583, y: 34.405678, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -21660,12 +21763,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: c317f09558ba4e15b7c50b1ce6909877, type: 2}
-  species: "\uC740\uD589\uB098\uBB34"
-  health: 75
-  tier: 2
+  data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
+  species: "\uB2E8\uD48D\uB098\uBB34"
+  health: 100
+  tier: 3
   regrowSeconds: 20
-  coins: 10
+  coins: 15
   crown: {fileID: 438700868}
   stump: {fileID: 1005826553}
   tipOver: 0
@@ -21704,8 +21807,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &735477855
 Rigidbody2D:
   serializedVersion: 5
@@ -21749,23 +21852,23 @@ MonoBehaviour:
   mob: {fileID: 735477857}
   look: {fileID: 438700868}
   idle:
-  - {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
-  - {fileID: 21300000, guid: 71fe0a39319a84948b2efd0a26347537, type: 3}
-  - {fileID: 21300000, guid: 74b22a930d11949ae9fb711c2a663c5c, type: 3}
-  - {fileID: 21300000, guid: 9bc5c75fe76da4edca579cfe0e06bfec, type: 3}
-  - {fileID: 21300000, guid: 91966ea934daf4f9ea8e7ca31b130531, type: 3}
-  - {fileID: 21300000, guid: 2861d1426fddd474f8db7136f9c4be0b, type: 3}
+  - {fileID: 21300000, guid: 1ba7aa9f036f4508baba06adb7ed9ffc, type: 3}
+  - {fileID: 21300000, guid: 4bc93b82c16940169743ae933ec83da9, type: 3}
+  - {fileID: 21300000, guid: 76654331dac149b4855972f5859c9582, type: 3}
+  - {fileID: 21300000, guid: de9910ca084248b28bbd66f4eccf0c7e, type: 3}
+  - {fileID: 21300000, guid: 1a91245fcdac414ca1e60a4567d03e3a, type: 3}
+  - {fileID: 21300000, guid: b7cb024e3cd54185ba5f24317dc90787, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: 032b57bd0dcb4fb3bcfbe2893b49c7a4, type: 3}
-  - {fileID: 21300000, guid: 441982fdceac4d33a440e1f0c5800366, type: 3}
+  - {fileID: 21300000, guid: 0aa2c8262b824717acf5cbc530019ce1, type: 3}
+  - {fileID: 21300000, guid: c9539053cb2c4d1682c222ea52e95490, type: 3}
   death:
-  - {fileID: 21300000, guid: bc205e1db3831439e9a97ad51b90fbaf, type: 3}
-  - {fileID: 21300000, guid: a0c2505c51e5d45438219a7e336a384d, type: 3}
-  - {fileID: 21300000, guid: ded37a76b547944488a80f96f9dd2369, type: 3}
-  - {fileID: 21300000, guid: 0879ed21c01d04dea9a38265877a79ab, type: 3}
-  - {fileID: 21300000, guid: b4cea4e1fb1594fb38553d6f33d1b4b0, type: 3}
-  - {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  - {fileID: 21300000, guid: 2d616393330c4df384e7b883a0322d2c, type: 3}
+  - {fileID: 21300000, guid: a7e2fb76a1224a3ebe0d2a0677b569b6, type: 3}
+  - {fileID: 21300000, guid: a7cd97274254404ca6d9c08618fef52b, type: 3}
+  - {fileID: 21300000, guid: d08c4a613698427699c5a043d54bc032, type: 3}
+  - {fileID: 21300000, guid: c0267c1507f5485d9168c6012f8732fb, type: 3}
+  - {fileID: 21300000, guid: 6e23c03ce36f43be9efa80f141aef0cf, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -21783,7 +21886,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uC740\uD589\uB098\uBB34"
+  mobName: "\uB2E8\uD48D\uB098\uBB34"
   visual: {fileID: 438958900}
   look: {fileID: 438700868}
   speed: 1.2
@@ -21798,7 +21901,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &735477858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 735477850}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &740220488
 GameObject:
   m_ObjectHideFlags: 0
@@ -21825,8 +21944,8 @@ Transform:
   m_GameObject: {fileID: 740220488}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 285673358}
@@ -21993,8 +22112,8 @@ Transform:
   m_GameObject: {fileID: 741454915}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1521268041}
@@ -22397,8 +22516,8 @@ Transform:
   m_GameObject: {fileID: 748634833}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 90018982}
@@ -22758,6 +22877,7 @@ GameObject:
   - component: {fileID: 769102096}
   - component: {fileID: 769102100}
   - component: {fileID: 769102101}
+  - component: {fileID: 769102102}
   m_Layer: 0
   m_Name: "\uB2E8\uD48D\uB098\uBB34"
   m_TagString: Untagged
@@ -22838,8 +22958,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &769102099
 Rigidbody2D:
   serializedVersion: 5
@@ -22932,7 +23052,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &769102102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 769102094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &772382353
 GameObject:
   m_ObjectHideFlags: 0
@@ -23035,7 +23171,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1447164067}
@@ -24802,7 +24938,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -24943,7 +25079,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1740166274}
@@ -28771,6 +28907,7 @@ GameObject:
   - component: {fileID: 998469249}
   - component: {fileID: 998469248}
   - component: {fileID: 998469247}
+  - component: {fileID: 998469252}
   m_Layer: 0
   m_Name: "\uBC24\uB098\uBB34"
   m_TagString: Untagged
@@ -28822,7 +28959,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &998469248
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28917,8 +29054,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &998469251
 Rigidbody2D:
   serializedVersion: 5
@@ -28946,6 +29083,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &998469252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998469245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1000031300
 GameObject:
   m_ObjectHideFlags: 0
@@ -29023,7 +29176,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1325854517}
@@ -29111,7 +29264,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6e23c03ce36f43be9efa80f141aef0cf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -29199,8 +29352,8 @@ Transform:
   m_GameObject: {fileID: 1025657478}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1405597825}
@@ -30003,7 +30156,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5794486519816742121, guid: e660214a36eae480c915a58fe983a758, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 5.07
+      value: 4.485
       objectReference: {fileID: 0}
     - target: {fileID: 6878417345854122166, guid: e660214a36eae480c915a58fe983a758, type: 3}
       propertyPath: player
@@ -32124,7 +32277,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -33930,6 +34083,7 @@ GameObject:
   - component: {fileID: 1220078951}
   - component: {fileID: 1220078950}
   - component: {fileID: 1220078949}
+  - component: {fileID: 1220078954}
   m_Layer: 0
   m_Name: "\uB2E8\uD48D\uB098\uBB34"
   m_TagString: Untagged
@@ -33981,7 +34135,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &1220078950
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34076,8 +34230,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1220078953
 Rigidbody2D:
   serializedVersion: 5
@@ -34105,6 +34259,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &1220078954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220078947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1228456422
 GameObject:
   m_ObjectHideFlags: 0
@@ -34313,7 +34483,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 6e23c03ce36f43be9efa80f141aef0cf, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -34350,8 +34520,8 @@ Transform:
   m_GameObject: {fileID: 1236479020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1801025687}
@@ -34430,6 +34600,7 @@ GameObject:
   - component: {fileID: 1244278203}
   - component: {fileID: 1244278202}
   - component: {fileID: 1244278201}
+  - component: {fileID: 1244278206}
   m_Layer: 0
   m_Name: "\uCC38\uB098\uBB34"
   m_TagString: Untagged
@@ -34481,7 +34652,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &1244278202
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34576,8 +34747,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1244278205
 Rigidbody2D:
   serializedVersion: 5
@@ -34605,6 +34776,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &1244278206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1244278199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1250925297
 GameObject:
   m_ObjectHideFlags: 0
@@ -36472,7 +36659,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1547394913}
@@ -36560,7 +36747,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -36597,7 +36784,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 651298273}
@@ -37036,7 +37223,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -37227,7 +37414,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1636994991}
@@ -37391,7 +37578,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 1ba7aa9f036f4508baba06adb7ed9ffc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -38189,28 +38376,68 @@ MonoBehaviour:
       - {fileID: 880248921994223263, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
       - {fileID: 2666431275889163321, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
       - {fileID: -8431436903938021557, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 7941791460193084458, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 6120395481684884609, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
       durations:
-      - 0.055
-      - 0.055
-      - 0.055000007
-      - 0.054999992
-      - 0.055000007
-      - 0.055000007
-      - 0.045000017
-      canvasSize: 64
+      - 0.04
+      - 0.04
+      - 0.049999997
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      canvasSize: 128
     effectFacesLeft: 1
-    effectImpactFrame: 0
-    effectOffset: {x: 1.15, y: -0.375}
+    effectImpactFrame: 3
+    effectOffset: {x: 0, y: -1.21875}
     effectDown:
-      frames: []
-      durations: []
-      canvasSize: 64
-    effectDownOffset: {x: 0, y: 0}
+      frames:
+      - {fileID: 8139119001604514261, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 1441939371585813091, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -4911453161088973624, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -2017313887959888051, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -298712444044599467, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 8717112146134217411, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -4560245026243008940, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 712431103903186150, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 3146920054994148548, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      durations:
+      - 0.04000002
+      - 0.03999996
+      - 0.050000012
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      - 0.060000002
+      canvasSize: 128
+    effectDownOffset: {x: 0, y: -1.21875}
     effectUp:
-      frames: []
-      durations: []
-      canvasSize: 64
-    effectUpOffset: {x: 0, y: 0}
+      frames:
+      - {fileID: 3927839477065967709, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -1555096389060280109, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -3171392535622855061, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 5429383279086135909, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 5213737957130206069, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 3516616519458205127, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: -2416058214683427084, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 4748496220719413692, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      - {fileID: 8300203734806521231, guid: 0d3970e7efcf4688a014ad0444be46fe, type: 3}
+      durations:
+      - 0.03999996
+      - 0.04000008
+      - 0.049999952
+      - 0.060000062
+      - 0.059999943
+      - 0.060000062
+      - 0.059999943
+      - 0.060000062
+      - 0.060000002
+      canvasSize: 128
+    effectUpOffset: {x: 0, y: -1.21875}
     flipHorizontal: 0
   - displayName: "\uC6D0\uD615 \uD1B1"
     description: "\uB204\uB974\uACE0 \uC788\uC73C\uBA74 \uC544\uC8FC \uBE60\uB974\uAC8C \uBCA0\uC5B4\uC694."
@@ -38272,20 +38499,44 @@ MonoBehaviour:
       - 0.045
       - 0.044999987
       - 0.034999996
-      canvasSize: 64
+      canvasSize: 128
     effectFacesLeft: 1
     effectImpactFrame: 0
-    effectOffset: {x: 0.67, y: -0.67}
+    effectOffset: {x: 0, y: -1.21875}
     effectDown:
-      frames: []
-      durations: []
-      canvasSize: 64
-    effectDownOffset: {x: 0, y: 0}
+      frames:
+      - {fileID: 9192278041317803355, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -6858037171571227627, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: 412364344225379634, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -6276968304122627107, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -3793598133271331457, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: 1075202501283922132, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      durations:
+      - 0.044999987
+      - 0.045000017
+      - 0.044999987
+      - 0.044999987
+      - 0.045000017
+      - 0.034999996
+      canvasSize: 128
+    effectDownOffset: {x: 0, y: -1.21875}
     effectUp:
-      frames: []
-      durations: []
-      canvasSize: 64
-    effectUpOffset: {x: 0, y: 0}
+      frames:
+      - {fileID: -2989129099033856951, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -1761285623087351465, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -474279799722739368, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -7445883370982002068, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: 4107621205442794015, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      - {fileID: -1474548595430061390, guid: 270863b9f3cd4019bdc69eb5285d76af, type: 3}
+      durations:
+      - 0.044999957
+      - 0.045000017
+      - 0.045000017
+      - 0.045000017
+      - 0.044999957
+      - 0.035000026
+      canvasSize: 128
+    effectUpOffset: {x: 0, y: -1.21875}
     flipHorizontal: 0
   slash:
     frames:
@@ -38579,8 +38830,8 @@ Transform:
   m_GameObject: {fileID: 1356381276}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1220078948}
@@ -39316,8 +39567,8 @@ Transform:
   m_GameObject: {fileID: 1369527051}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1950754338}
@@ -39631,8 +39882,9 @@ GameObject:
   - component: {fileID: 1379007003}
   - component: {fileID: 1379007002}
   - component: {fileID: 1379007001}
+  - component: {fileID: 1379007006}
   m_Layer: 0
-  m_Name: "\uB2E8\uD48D\uB098\uBB34"
+  m_Name: "\uC740\uD589\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39647,7 +39899,7 @@ Transform:
   m_GameObject: {fileID: 1379006999}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.2114186, y: 35.19489, z: 0}
+  m_LocalPosition: {x: -11.643229, y: -0.4005098, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -39667,7 +39919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uB2E8\uD48D\uB098\uBB34"
+  mobName: "\uC740\uD589\uB098\uBB34"
   visual: {fileID: 1001102662}
   look: {fileID: 1325854518}
   speed: 1.2
@@ -39682,7 +39934,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &1379007002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39699,23 +39951,23 @@ MonoBehaviour:
   mob: {fileID: 1379007001}
   look: {fileID: 1325854518}
   idle:
-  - {fileID: 21300000, guid: 1ba7aa9f036f4508baba06adb7ed9ffc, type: 3}
-  - {fileID: 21300000, guid: 4bc93b82c16940169743ae933ec83da9, type: 3}
-  - {fileID: 21300000, guid: 76654331dac149b4855972f5859c9582, type: 3}
-  - {fileID: 21300000, guid: de9910ca084248b28bbd66f4eccf0c7e, type: 3}
-  - {fileID: 21300000, guid: 1a91245fcdac414ca1e60a4567d03e3a, type: 3}
-  - {fileID: 21300000, guid: b7cb024e3cd54185ba5f24317dc90787, type: 3}
+  - {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  - {fileID: 21300000, guid: 71fe0a39319a84948b2efd0a26347537, type: 3}
+  - {fileID: 21300000, guid: 74b22a930d11949ae9fb711c2a663c5c, type: 3}
+  - {fileID: 21300000, guid: 9bc5c75fe76da4edca579cfe0e06bfec, type: 3}
+  - {fileID: 21300000, guid: 91966ea934daf4f9ea8e7ca31b130531, type: 3}
+  - {fileID: 21300000, guid: 2861d1426fddd474f8db7136f9c4be0b, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: 0aa2c8262b824717acf5cbc530019ce1, type: 3}
-  - {fileID: 21300000, guid: c9539053cb2c4d1682c222ea52e95490, type: 3}
+  - {fileID: 21300000, guid: 032b57bd0dcb4fb3bcfbe2893b49c7a4, type: 3}
+  - {fileID: 21300000, guid: 441982fdceac4d33a440e1f0c5800366, type: 3}
   death:
-  - {fileID: 21300000, guid: 2d616393330c4df384e7b883a0322d2c, type: 3}
-  - {fileID: 21300000, guid: a7e2fb76a1224a3ebe0d2a0677b569b6, type: 3}
-  - {fileID: 21300000, guid: a7cd97274254404ca6d9c08618fef52b, type: 3}
-  - {fileID: 21300000, guid: d08c4a613698427699c5a043d54bc032, type: 3}
-  - {fileID: 21300000, guid: c0267c1507f5485d9168c6012f8732fb, type: 3}
-  - {fileID: 21300000, guid: 6e23c03ce36f43be9efa80f141aef0cf, type: 3}
+  - {fileID: 21300000, guid: bc205e1db3831439e9a97ad51b90fbaf, type: 3}
+  - {fileID: 21300000, guid: a0c2505c51e5d45438219a7e336a384d, type: 3}
+  - {fileID: 21300000, guid: ded37a76b547944488a80f96f9dd2369, type: 3}
+  - {fileID: 21300000, guid: 0879ed21c01d04dea9a38265877a79ab, type: 3}
+  - {fileID: 21300000, guid: b4cea4e1fb1594fb38553d6f33d1b4b0, type: 3}
+  - {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -39733,12 +39985,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: bc55982be04e4e4190db6ba97a7f3e7b, type: 2}
-  species: "\uB2E8\uD48D\uB098\uBB34"
-  health: 100
-  tier: 3
+  data: {fileID: 11400000, guid: c317f09558ba4e15b7c50b1ce6909877, type: 2}
+  species: "\uC740\uD589\uB098\uBB34"
+  health: 75
+  tier: 2
   regrowSeconds: 20
-  coins: 15
+  coins: 10
   crown: {fileID: 1325854518}
   stump: {fileID: 1233601661}
   tipOver: 0
@@ -39777,8 +40029,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1379007005
 Rigidbody2D:
   serializedVersion: 5
@@ -39806,6 +40058,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &1379007006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1379006999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1379983200
 GameObject:
   m_ObjectHideFlags: 0
@@ -39987,8 +40255,8 @@ Transform:
   m_GameObject: {fileID: 1381849797}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1419908951}
@@ -40975,7 +41243,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1483830906}
@@ -40996,8 +41264,9 @@ GameObject:
   - component: {fileID: 1405597828}
   - component: {fileID: 1405597827}
   - component: {fileID: 1405597826}
+  - component: {fileID: 1405597831}
   m_Layer: 0
-  m_Name: "\uCC38\uB098\uBB34"
+  m_Name: "\uC740\uD589\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41032,7 +41301,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uCC38\uB098\uBB34"
+  mobName: "\uC740\uD589\uB098\uBB34"
   visual: {fileID: 121491088}
   look: {fileID: 1766219014}
   speed: 1.2
@@ -41047,7 +41316,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &1405597827
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41064,23 +41333,23 @@ MonoBehaviour:
   mob: {fileID: 1405597826}
   look: {fileID: 1766219014}
   idle:
-  - {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
-  - {fileID: 21300000, guid: 991091c3fe42943acbbe0240fd59e73e, type: 3}
-  - {fileID: 21300000, guid: a3d62bd46b30a469caf51299c1a5e1f1, type: 3}
-  - {fileID: 21300000, guid: 35701d34e59424c52be9a20c76d0eed4, type: 3}
-  - {fileID: 21300000, guid: 5a057681319d2433d98eafdd6b2f79d2, type: 3}
-  - {fileID: 21300000, guid: 0d23fd5eb6d864ab486a53275b918141, type: 3}
+  - {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  - {fileID: 21300000, guid: 71fe0a39319a84948b2efd0a26347537, type: 3}
+  - {fileID: 21300000, guid: 74b22a930d11949ae9fb711c2a663c5c, type: 3}
+  - {fileID: 21300000, guid: 9bc5c75fe76da4edca579cfe0e06bfec, type: 3}
+  - {fileID: 21300000, guid: 91966ea934daf4f9ea8e7ca31b130531, type: 3}
+  - {fileID: 21300000, guid: 2861d1426fddd474f8db7136f9c4be0b, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: faca367085ac4abe8ea8402aeb5e1c27, type: 3}
-  - {fileID: 21300000, guid: bcdfc07a70af49129580da8891253455, type: 3}
+  - {fileID: 21300000, guid: 032b57bd0dcb4fb3bcfbe2893b49c7a4, type: 3}
+  - {fileID: 21300000, guid: 441982fdceac4d33a440e1f0c5800366, type: 3}
   death:
-  - {fileID: 21300000, guid: b5e86ba8adf0e416da0a830530fd12a0, type: 3}
-  - {fileID: 21300000, guid: fa87727358abe4e67a6591a3139785b7, type: 3}
-  - {fileID: 21300000, guid: 51685044325ee4a7db87f510084f5078, type: 3}
-  - {fileID: 21300000, guid: 15549f87cb7934059ad576e88fcaeda0, type: 3}
-  - {fileID: 21300000, guid: 128d6b57581e14936b97ec02eca3911d, type: 3}
-  - {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
+  - {fileID: 21300000, guid: bc205e1db3831439e9a97ad51b90fbaf, type: 3}
+  - {fileID: 21300000, guid: a0c2505c51e5d45438219a7e336a384d, type: 3}
+  - {fileID: 21300000, guid: ded37a76b547944488a80f96f9dd2369, type: 3}
+  - {fileID: 21300000, guid: 0879ed21c01d04dea9a38265877a79ab, type: 3}
+  - {fileID: 21300000, guid: b4cea4e1fb1594fb38553d6f33d1b4b0, type: 3}
+  - {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -41098,12 +41367,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
-  species: "\uCC38\uB098\uBB34"
-  health: 40
-  tier: 1
+  data: {fileID: 11400000, guid: c317f09558ba4e15b7c50b1ce6909877, type: 2}
+  species: "\uC740\uD589\uB098\uBB34"
+  health: 75
+  tier: 2
   regrowSeconds: 20
-  coins: 5
+  coins: 10
   crown: {fileID: 1766219014}
   stump: {fileID: 653860446}
   tipOver: 0
@@ -41142,8 +41411,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1405597830
 Rigidbody2D:
   serializedVersion: 5
@@ -41171,6 +41440,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &1405597831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405597824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1406460519
 GameObject:
   m_ObjectHideFlags: 0
@@ -41511,8 +41796,9 @@ GameObject:
   - component: {fileID: 1419908952}
   - component: {fileID: 1419908956}
   - component: {fileID: 1419908957}
+  - component: {fileID: 1419908958}
   m_Layer: 0
-  m_Name: "\uC740\uD589\uB098\uBB34"
+  m_Name: "\uCC38\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41547,12 +41833,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: c317f09558ba4e15b7c50b1ce6909877, type: 2}
-  species: "\uC740\uD589\uB098\uBB34"
-  health: 75
-  tier: 2
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
+  species: "\uCC38\uB098\uBB34"
+  health: 40
+  tier: 1
   regrowSeconds: 20
-  coins: 10
+  coins: 5
   crown: {fileID: 1157286067}
   stump: {fileID: 1443503736}
   tipOver: 0
@@ -41591,8 +41877,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1419908955
 Rigidbody2D:
   serializedVersion: 5
@@ -41636,23 +41922,23 @@ MonoBehaviour:
   mob: {fileID: 1419908957}
   look: {fileID: 1157286067}
   idle:
-  - {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
-  - {fileID: 21300000, guid: 71fe0a39319a84948b2efd0a26347537, type: 3}
-  - {fileID: 21300000, guid: 74b22a930d11949ae9fb711c2a663c5c, type: 3}
-  - {fileID: 21300000, guid: 9bc5c75fe76da4edca579cfe0e06bfec, type: 3}
-  - {fileID: 21300000, guid: 91966ea934daf4f9ea8e7ca31b130531, type: 3}
-  - {fileID: 21300000, guid: 2861d1426fddd474f8db7136f9c4be0b, type: 3}
+  - {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
+  - {fileID: 21300000, guid: 991091c3fe42943acbbe0240fd59e73e, type: 3}
+  - {fileID: 21300000, guid: a3d62bd46b30a469caf51299c1a5e1f1, type: 3}
+  - {fileID: 21300000, guid: 35701d34e59424c52be9a20c76d0eed4, type: 3}
+  - {fileID: 21300000, guid: 5a057681319d2433d98eafdd6b2f79d2, type: 3}
+  - {fileID: 21300000, guid: 0d23fd5eb6d864ab486a53275b918141, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: 032b57bd0dcb4fb3bcfbe2893b49c7a4, type: 3}
-  - {fileID: 21300000, guid: 441982fdceac4d33a440e1f0c5800366, type: 3}
+  - {fileID: 21300000, guid: faca367085ac4abe8ea8402aeb5e1c27, type: 3}
+  - {fileID: 21300000, guid: bcdfc07a70af49129580da8891253455, type: 3}
   death:
-  - {fileID: 21300000, guid: bc205e1db3831439e9a97ad51b90fbaf, type: 3}
-  - {fileID: 21300000, guid: a0c2505c51e5d45438219a7e336a384d, type: 3}
-  - {fileID: 21300000, guid: ded37a76b547944488a80f96f9dd2369, type: 3}
-  - {fileID: 21300000, guid: 0879ed21c01d04dea9a38265877a79ab, type: 3}
-  - {fileID: 21300000, guid: b4cea4e1fb1594fb38553d6f33d1b4b0, type: 3}
-  - {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  - {fileID: 21300000, guid: b5e86ba8adf0e416da0a830530fd12a0, type: 3}
+  - {fileID: 21300000, guid: fa87727358abe4e67a6591a3139785b7, type: 3}
+  - {fileID: 21300000, guid: 51685044325ee4a7db87f510084f5078, type: 3}
+  - {fileID: 21300000, guid: 15549f87cb7934059ad576e88fcaeda0, type: 3}
+  - {fileID: 21300000, guid: 128d6b57581e14936b97ec02eca3911d, type: 3}
+  - {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -41670,7 +41956,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uC740\uD589\uB098\uBB34"
+  mobName: "\uCC38\uB098\uBB34"
   visual: {fileID: 1962105654}
   look: {fileID: 1157286067}
   speed: 1.2
@@ -41685,7 +41971,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &1419908958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419908950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1425298693
 GameObject:
   m_ObjectHideFlags: 0
@@ -42559,7 +42861,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -42883,6 +43185,7 @@ GameObject:
   - component: {fileID: 1455120426}
   - component: {fileID: 1455120430}
   - component: {fileID: 1455120431}
+  - component: {fileID: 1455120432}
   m_Layer: 0
   m_Name: "\uBC24\uB098\uBB34"
   m_TagString: Untagged
@@ -42963,8 +43266,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1455120429
 Rigidbody2D:
   serializedVersion: 5
@@ -43057,7 +43360,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &1455120432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455120424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1455194776
 GameObject:
   m_ObjectHideFlags: 0
@@ -44457,7 +44776,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1301291405}
@@ -44788,6 +45107,7 @@ GameObject:
   - component: {fileID: 1521268044}
   - component: {fileID: 1521268043}
   - component: {fileID: 1521268042}
+  - component: {fileID: 1521268047}
   m_Layer: 0
   m_Name: "\uBC24\uB098\uBB34"
   m_TagString: Untagged
@@ -44839,7 +45159,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &1521268043
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44934,8 +45254,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1521268046
 Rigidbody2D:
   serializedVersion: 5
@@ -44963,6 +45283,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &1521268047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521268040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1524743605
 GameObject:
   m_ObjectHideFlags: 0
@@ -45367,7 +45703,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 697490699}
@@ -46102,7 +46438,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -46795,6 +47131,7 @@ GameObject:
   - component: {fileID: 1562273189}
   - component: {fileID: 1562273188}
   - component: {fileID: 1562273187}
+  - component: {fileID: 1562273192}
   m_Layer: 0
   m_Name: "\uD751\uB2E8\uB098\uBB34"
   m_TagString: Untagged
@@ -46846,7 +47183,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &1562273188
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46941,8 +47278,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1562273191
 Rigidbody2D:
   serializedVersion: 5
@@ -46970,6 +47307,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &1562273192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1562273185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1564194470
 GameObject:
   m_ObjectHideFlags: 0
@@ -47156,7 +47509,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.5, y: 0, z: 0}
-  m_LocalScale: {x: 1.3, y: 1.3, z: 1}
+  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1979804868}
@@ -47190,8 +47543,8 @@ MonoBehaviour:
   spriteFacesLeft: 1
   walkSpeed: 4
   runSpeed: 6.5
-  hitDistance: 1.5600001
-  hitRadius: 1.5600001
+  hitDistance: 1.38
+  hitRadius: 1.38
   sideHitScale: 1.4
   bobWhenWalking: 0
   weaponOffset: {x: 0, y: 0}
@@ -50139,7 +50492,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 898770948}
@@ -50659,8 +51012,8 @@ Transform:
   m_GameObject: {fileID: 1691079988}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 390192656}
@@ -51063,8 +51416,8 @@ Transform:
   m_GameObject: {fileID: 1700918046}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2066607392}
@@ -51697,8 +52050,8 @@ Transform:
   m_GameObject: {fileID: 1718118495}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2078325928}
@@ -51922,6 +52275,7 @@ GameObject:
   - component: {fileID: 1728676304}
   - component: {fileID: 1728676308}
   - component: {fileID: 1728676309}
+  - component: {fileID: 1728676310}
   m_Layer: 0
   m_Name: "\uCC38\uB098\uBB34"
   m_TagString: Untagged
@@ -52002,8 +52356,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1728676307
 Rigidbody2D:
   serializedVersion: 5
@@ -52096,7 +52450,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &1728676310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1728676302}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1730555761
 GameObject:
   m_ObjectHideFlags: 0
@@ -52693,7 +53063,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -52785,7 +53155,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -53131,8 +53501,9 @@ GameObject:
   - component: {fileID: 1759904635}
   - component: {fileID: 1759904634}
   - component: {fileID: 1759904633}
+  - component: {fileID: 1759904638}
   m_Layer: 0
-  m_Name: "\uC740\uD589\uB098\uBB34"
+  m_Name: "\uC790\uC791\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -53167,7 +53538,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uC740\uD589\uB098\uBB34"
+  mobName: "\uC790\uC791\uB098\uBB34"
   visual: {fileID: 1298185044}
   look: {fileID: 1547394914}
   speed: 1.2
@@ -53182,7 +53553,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &1759904634
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53199,23 +53570,23 @@ MonoBehaviour:
   mob: {fileID: 1759904633}
   look: {fileID: 1547394914}
   idle:
-  - {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
-  - {fileID: 21300000, guid: 71fe0a39319a84948b2efd0a26347537, type: 3}
-  - {fileID: 21300000, guid: 74b22a930d11949ae9fb711c2a663c5c, type: 3}
-  - {fileID: 21300000, guid: 9bc5c75fe76da4edca579cfe0e06bfec, type: 3}
-  - {fileID: 21300000, guid: 91966ea934daf4f9ea8e7ca31b130531, type: 3}
-  - {fileID: 21300000, guid: 2861d1426fddd474f8db7136f9c4be0b, type: 3}
+  - {fileID: 21300000, guid: d1df8f985a4e4bae9f5764d10ce3c117, type: 3}
+  - {fileID: 21300000, guid: 47192a5ea9584ad0a521f4cce04c4279, type: 3}
+  - {fileID: 21300000, guid: 8ff0c7630f194c7c90b9e0ac6fc6ed07, type: 3}
+  - {fileID: 21300000, guid: abcb1ce2fa384a9e8f2ae582fed882f1, type: 3}
+  - {fileID: 21300000, guid: f43ef9a62bd24490b8f0137adf2b0a95, type: 3}
+  - {fileID: 21300000, guid: a20ba8072d6f4b47b18a23fcee9df072, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: 032b57bd0dcb4fb3bcfbe2893b49c7a4, type: 3}
-  - {fileID: 21300000, guid: 441982fdceac4d33a440e1f0c5800366, type: 3}
+  - {fileID: 21300000, guid: 3a3b5b1f415b4512978669eb897c0d4f, type: 3}
+  - {fileID: 21300000, guid: 1830d7e78298459ebabb9b1b03455612, type: 3}
   death:
-  - {fileID: 21300000, guid: bc205e1db3831439e9a97ad51b90fbaf, type: 3}
-  - {fileID: 21300000, guid: a0c2505c51e5d45438219a7e336a384d, type: 3}
-  - {fileID: 21300000, guid: ded37a76b547944488a80f96f9dd2369, type: 3}
-  - {fileID: 21300000, guid: 0879ed21c01d04dea9a38265877a79ab, type: 3}
-  - {fileID: 21300000, guid: b4cea4e1fb1594fb38553d6f33d1b4b0, type: 3}
-  - {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  - {fileID: 21300000, guid: 47eed9353afe4055acb00ea048f622ad, type: 3}
+  - {fileID: 21300000, guid: dca59dc280bb497eb2905050a6511545, type: 3}
+  - {fileID: 21300000, guid: aa15f4d8ad2a46398cb693926f56a352, type: 3}
+  - {fileID: 21300000, guid: 05f626c46e8b4cd5a1529e1c67aabb8d, type: 3}
+  - {fileID: 21300000, guid: 7bb49ab7bd1b4513911dd44c108520a7, type: 3}
+  - {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -53233,12 +53604,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: c317f09558ba4e15b7c50b1ce6909877, type: 2}
-  species: "\uC740\uD589\uB098\uBB34"
-  health: 75
-  tier: 2
+  data: {fileID: 11400000, guid: 740f3aa294844900a5d7e94d1b8110e2, type: 2}
+  species: "\uC790\uC791\uB098\uBB34"
+  health: 60
+  tier: 1
   regrowSeconds: 20
-  coins: 10
+  coins: 7
   crown: {fileID: 1547394914}
   stump: {fileID: 1318680926}
   tipOver: 0
@@ -53277,8 +53648,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1759904637
 Rigidbody2D:
   serializedVersion: 5
@@ -53306,6 +53677,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &1759904638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759904631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1760768326
 GameObject:
   m_ObjectHideFlags: 0
@@ -53518,7 +53905,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -55233,8 +55620,9 @@ GameObject:
   - component: {fileID: 1801025688}
   - component: {fileID: 1801025692}
   - component: {fileID: 1801025693}
+  - component: {fileID: 1801025694}
   m_Layer: 0
-  m_Name: "\uC740\uD589\uB098\uBB34"
+  m_Name: "\uCC38\uB098\uBB34"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -55269,12 +55657,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df879926a144d7d9f185fdcdefd8d15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FarmTree
-  data: {fileID: 11400000, guid: c317f09558ba4e15b7c50b1ce6909877, type: 2}
-  species: "\uC740\uD589\uB098\uBB34"
-  health: 75
-  tier: 2
+  data: {fileID: 11400000, guid: c3fb048f3d804cc6aae0119812ec9955, type: 2}
+  species: "\uCC38\uB098\uBB34"
+  health: 40
+  tier: 1
   regrowSeconds: 20
-  coins: 10
+  coins: 5
   crown: {fileID: 683197702}
   stump: {fileID: 77913499}
   tipOver: 0
@@ -55313,8 +55701,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1801025691
 Rigidbody2D:
   serializedVersion: 5
@@ -55358,23 +55746,23 @@ MonoBehaviour:
   mob: {fileID: 1801025693}
   look: {fileID: 683197702}
   idle:
-  - {fileID: 21300000, guid: 9108b533a1a7d44c5bd8b58b6d0b5143, type: 3}
-  - {fileID: 21300000, guid: 71fe0a39319a84948b2efd0a26347537, type: 3}
-  - {fileID: 21300000, guid: 74b22a930d11949ae9fb711c2a663c5c, type: 3}
-  - {fileID: 21300000, guid: 9bc5c75fe76da4edca579cfe0e06bfec, type: 3}
-  - {fileID: 21300000, guid: 91966ea934daf4f9ea8e7ca31b130531, type: 3}
-  - {fileID: 21300000, guid: 2861d1426fddd474f8db7136f9c4be0b, type: 3}
+  - {fileID: 21300000, guid: dc899ef5d96d44842bc65aba4e14816f, type: 3}
+  - {fileID: 21300000, guid: 991091c3fe42943acbbe0240fd59e73e, type: 3}
+  - {fileID: 21300000, guid: a3d62bd46b30a469caf51299c1a5e1f1, type: 3}
+  - {fileID: 21300000, guid: 35701d34e59424c52be9a20c76d0eed4, type: 3}
+  - {fileID: 21300000, guid: 5a057681319d2433d98eafdd6b2f79d2, type: 3}
+  - {fileID: 21300000, guid: 0d23fd5eb6d864ab486a53275b918141, type: 3}
   run: []
   hit:
-  - {fileID: 21300000, guid: 032b57bd0dcb4fb3bcfbe2893b49c7a4, type: 3}
-  - {fileID: 21300000, guid: 441982fdceac4d33a440e1f0c5800366, type: 3}
+  - {fileID: 21300000, guid: faca367085ac4abe8ea8402aeb5e1c27, type: 3}
+  - {fileID: 21300000, guid: bcdfc07a70af49129580da8891253455, type: 3}
   death:
-  - {fileID: 21300000, guid: bc205e1db3831439e9a97ad51b90fbaf, type: 3}
-  - {fileID: 21300000, guid: a0c2505c51e5d45438219a7e336a384d, type: 3}
-  - {fileID: 21300000, guid: ded37a76b547944488a80f96f9dd2369, type: 3}
-  - {fileID: 21300000, guid: 0879ed21c01d04dea9a38265877a79ab, type: 3}
-  - {fileID: 21300000, guid: b4cea4e1fb1594fb38553d6f33d1b4b0, type: 3}
-  - {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
+  - {fileID: 21300000, guid: b5e86ba8adf0e416da0a830530fd12a0, type: 3}
+  - {fileID: 21300000, guid: fa87727358abe4e67a6591a3139785b7, type: 3}
+  - {fileID: 21300000, guid: 51685044325ee4a7db87f510084f5078, type: 3}
+  - {fileID: 21300000, guid: 15549f87cb7934059ad576e88fcaeda0, type: 3}
+  - {fileID: 21300000, guid: 128d6b57581e14936b97ec02eca3911d, type: 3}
+  - {fileID: 21300000, guid: 69f8a0fe512b44a238ec18d21022935d, type: 3}
   idleFps: 8
   walkFps: 9
   fleeFps: 16
@@ -55392,7 +55780,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ec75d0f51447f1a620dac3d890e9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderMob
-  mobName: "\uC740\uD589\uB098\uBB34"
+  mobName: "\uCC38\uB098\uBB34"
   visual: {fileID: 451816583}
   look: {fileID: 683197702}
   speed: 1.2
@@ -55407,7 +55795,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &1801025694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1801025686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1805235219
 GameObject:
   m_ObjectHideFlags: 0
@@ -55643,7 +56047,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1937905021}
@@ -56405,8 +56809,8 @@ Transform:
   m_GameObject: {fileID: 1840301060}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1759904632}
@@ -57724,7 +58128,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 861003490}
@@ -57757,8 +58161,8 @@ Transform:
   m_GameObject: {fileID: 1879853652}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 769102095}
@@ -58291,8 +58695,8 @@ Transform:
   m_GameObject: {fileID: 1912687417}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 624652184}
@@ -59318,6 +59722,7 @@ GameObject:
   - component: {fileID: 1950754339}
   - component: {fileID: 1950754343}
   - component: {fileID: 1950754344}
+  - component: {fileID: 1950754345}
   m_Layer: 0
   m_Name: "\uB2E8\uD48D\uB098\uBB34"
   m_TagString: Untagged
@@ -59398,8 +59803,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &1950754342
 Rigidbody2D:
   serializedVersion: 5
@@ -59492,7 +59897,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &1950754345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950754337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &1952103040
 GameObject:
   m_ObjectHideFlags: 0
@@ -59825,7 +60246,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1157286066}
@@ -59858,8 +60279,8 @@ Transform:
   m_GameObject: {fileID: 1963833617}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.15, z: 0}
-  m_LocalScale: {x: 1.4, y: 1.4, z: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 2.24, y: 2.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1455120425}
@@ -61291,7 +61712,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 3.2, y: 3.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1969008408}
@@ -61535,7 +61956,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 4177d3b9c03045e98e2f241e72cf6a82, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 27c950dda57d94e6a929e65f4e4908c1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -62553,6 +62974,7 @@ GameObject:
   - component: {fileID: 2066607393}
   - component: {fileID: 2066607397}
   - component: {fileID: 2066607398}
+  - component: {fileID: 2066607399}
   m_Layer: 0
   m_Name: "\uC740\uD589\uB098\uBB34"
   m_TagString: Untagged
@@ -62633,8 +63055,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &2066607396
 Rigidbody2D:
   serializedVersion: 5
@@ -62727,7 +63149,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &2066607399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066607391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &2066684851
 GameObject:
   m_ObjectHideFlags: 0
@@ -63131,6 +63569,7 @@ GameObject:
   - component: {fileID: 2078325929}
   - component: {fileID: 2078325933}
   - component: {fileID: 2078325934}
+  - component: {fileID: 2078325935}
   m_Layer: 0
   m_Name: "\uD751\uB2E8\uB098\uBB34"
   m_TagString: Untagged
@@ -63211,8 +63650,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &2078325932
 Rigidbody2D:
   serializedVersion: 5
@@ -63305,7 +63744,23 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
+--- !u!114 &2078325935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078325927}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &2078413660
 GameObject:
   m_ObjectHideFlags: 0
@@ -63334,7 +63789,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.6, y: 2.6, z: 1}
+  m_LocalScale: {x: 2.3, y: 2.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1078838345}
@@ -81108,6 +81563,7 @@ GameObject:
   - component: {fileID: 2144117611}
   - component: {fileID: 2144117610}
   - component: {fileID: 2144117609}
+  - component: {fileID: 2144117614}
   m_Layer: 0
   m_Name: "\uB2E8\uD48D\uB098\uBB34"
   m_TagString: Untagged
@@ -81159,7 +81615,7 @@ MonoBehaviour:
   staminaSeconds: 2.5
   restSeconds: 2.4
   hopHeight: 0.1
-  visualScale: 2
+  visualScale: 3.2
 --- !u!114 &2144117610
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -81254,8 +81710,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: 0.1}
+  m_Radius: 0.7
 --- !u!50 &2144117613
 Rigidbody2D:
   serializedVersion: 5
@@ -81283,6 +81739,22 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &2144117614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2144117607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60fc7e4f8b2d744018da2f9d60c4fb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeSeeThrough
+  tree: {fileID: 0}
+  fadedAlpha: 0.5
+  cover: {x: 2, y: 3.6}
+  fadeSpeed: 4
 --- !u!1 &2144393874
 GameObject:
   m_ObjectHideFlags: 0
