@@ -1,6 +1,8 @@
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.Rendering;
 
 // 박채완 님 상점(상점 NPC·상점 방·맵 이동)을 Farm 씬에 놓는다.
@@ -15,6 +17,7 @@ public static class ShopNpcSetup
     const string ShopRoomPrefab = "Assets/Scripts/Character/ShopRoom.prefab";
     const string ShopNpcPrefab = "Assets/Scripts/Character/ShopNpc.prefab";
     const string FontPath = "Assets/Fonts/CookieRun-Bold.otf";
+    const string LabelFontPath = "Assets/Fonts/CookieRun-Bold Label.asset";   // TextMeshPro 용 (상인 머리 위 글씨에 쓰는 글자만)
 
     static readonly Vector2 RoomPos = new Vector2(40f, -0.195f);
     static readonly Vector3 RoomScale = new Vector3(1.4304668f, 1.6675684f, 1f);
@@ -98,7 +101,7 @@ public static class ShopNpcSetup
             npc.GetComponent<SpriteRenderer>().enabled = false;
             var look = new GameObject("Look");
             look.transform.SetParent(npc.transform, false);
-            float inverse = 1f / npc.transform.localScale.x;   // 부모가 줄어 있어도 플레이어와 같은 크기로
+            float inverse = TeamArtSetup.PeopleScale / npc.transform.localScale.x;   // 부모가 줄어 있어도 플레이어와 같은 크기로
             look.transform.localScale = new Vector3(inverse, inverse, 1f);
             var sr = look.AddComponent<SpriteRenderer>();
             sr.sprite = npcFrames[0];
@@ -107,6 +110,7 @@ public static class ShopNpcSetup
             // "상점 [F]" 글씨를 머리 위로
             var popup = npc.transform.Find("Popup") as RectTransform;
             if (popup != null) popup.anchoredPosition = new Vector2(0f, 1.95f * inverse);
+            UseGameFont(npc);
             var loop = new SerializedObject(look.AddComponent<SpriteLoop>());
             var list = loop.FindProperty("frames");
             list.arraySize = npcFrames.Length;
@@ -143,6 +147,45 @@ public static class ShopNpcSetup
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log($"ShopNpcSetup: 끝 (player={(player != null)}, shopUI={(shopUI != null)}, back={(back != null)})");
+    }
+
+    // 상인 머리 위 "상점 [F]" 를 쿠키런 글꼴로 (프리팹은 그대로, 씬에서만)
+    public static void UseGameFont(GameObject npc)
+    {
+        TMP_Text label = npc.GetComponentInChildren<TMP_Text>(true);
+        if (label == null) return;
+        TMP_FontAsset font = LabelFont(label.text);
+        if (font == null) return;
+        // 뒤 그림과 겹쳐도 잘 보이게 갈색 테두리
+        Material look = font.material;
+        look.EnableKeyword("OUTLINE_ON");
+        look.SetColor("_OutlineColor", new Color(0.25f, 0.12f, 0.05f));
+        look.SetFloat("_OutlineWidth", 0.3f);
+        look.SetFloat("_FaceDilate", 0.3f);   // 테두리만큼 글씨가 가늘어지지 않게
+        EditorUtility.SetDirty(look);
+        label.font = font;
+        label.fontSharedMaterial = font.material;
+        EditorUtility.SetDirty(label);
+    }
+
+    static TMP_FontAsset LabelFont(string text)
+    {
+        var made = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(LabelFontPath);
+        if (made != null && made.HasCharacters(text)) return made;
+        var source = AssetDatabase.LoadAssetAtPath<Font>(FontPath);
+        if (source == null) { Debug.LogWarning("글꼴이 없어요: " + FontPath); return null; }
+        TMP_FontAsset font = TMP_FontAsset.CreateFontAsset(source, 90, 9, GlyphRenderMode.SDFAA, 512, 512);
+        if (!font.TryAddCharacters(text, out string missing)) Debug.LogWarning("쿠키런에 없는 글자: " + missing);
+        font.atlasPopulationMode = AtlasPopulationMode.Static;   // 플레이할 때마다 파일이 바뀌지 않게
+        font.name = "CookieRun-Bold Label";
+        AssetDatabase.DeleteAsset(LabelFontPath);
+        AssetDatabase.CreateAsset(font, LabelFontPath);
+        font.material.name = font.name + " Material";
+        font.atlasTexture.name = font.name + " Atlas";
+        AssetDatabase.AddObjectToAsset(font.material, font);
+        AssetDatabase.AddObjectToAsset(font.atlasTexture, font);
+        AssetDatabase.SaveAssets();
+        return font;
     }
 
     // 길 안내 팻말만 다시 놓기 (상점 방·NPC 는 안 건드림)

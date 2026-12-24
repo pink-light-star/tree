@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 설정 창의 탭 (조작 키 / 단계 / 소리 / 그래픽). 탭 버튼을 누르면 그 페이지만 보임.
+// 설정 창의 탭 (조작 키 / 나무 단계 / 무기 단계 / 소리 / 그래픽). 탭 버튼을 누르면 그 페이지만 보임.
 // 화면 부품은 메뉴 Tree > Build Legacy UI 가 만들고 아래 칸들을 채운다. 버튼과 페이지는 같은 순서.
 public class SettingsTabs : MonoBehaviour
 {
@@ -15,10 +15,12 @@ public class SettingsTabs : MonoBehaviour
     [SerializeField] private Color normalTextColor = new Color32(142, 81, 49, 255);
 
     [Header("처음 플레이할 때")]
-    [Tooltip("조작 키를 이만큼(초) 보여 준 다음 단계 탭으로 저절로 넘어감. Esc 로 열 때는 안 넘어감")]
+    [Tooltip("조작 키를 이만큼(초) 보여 준 다음 나무 단계 탭으로 저절로 넘어감. Esc 로 열 때는 안 넘어감")]
     [SerializeField] private float firstDelay = 2f;
-    [Tooltip("넘어갈 탭 번호 (0부터)")]
-    [SerializeField] private int firstNextTab = 1;
+    [Tooltip("그다음 탭으로 넘어가기까지 걸리는 시간(초)")]
+    [SerializeField] private float nextDelay = 5f;
+    [Tooltip("여기까지만 저절로 넘어감 (탭 번호, 0부터. 2 = 무기 단계)")]
+    [SerializeField] private int lastAutoTab = 2;
 
     private float wait;   // 저절로 넘어가기까지 남은 시간 (0 = 안 넘어감)
 
@@ -40,7 +42,7 @@ public class SettingsTabs : MonoBehaviour
         Show(0);
     }
 
-    // 게임을 켜고 처음 창이 떴을 때: 잠시 뒤 단계 탭으로
+    // 게임을 켜고 처음 창이 떴을 때: 잠시 뒤 나무 단계 → 무기 단계 탭으로
     public void MoveOnLater()
     {
         wait = firstDelay;
@@ -57,7 +59,9 @@ public class SettingsTabs : MonoBehaviour
     {
         if (wait <= 0f) return;
         wait -= Mathf.Min(Time.unscaledDeltaTime, 0.1f);   // 막 켰을 때 한 프레임이 길어도 건너뛰지 않게
-        if (wait <= 0f) Show(firstNextTab);
+        if (wait > 0f) return;
+        Show(Current + 1);
+        wait = Current < lastAutoTab ? nextDelay : 0f;
     }
 
     public void Show(int index)

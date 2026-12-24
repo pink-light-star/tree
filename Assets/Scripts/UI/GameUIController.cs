@@ -131,7 +131,7 @@ public class GameUIController : MonoBehaviour
     [Tooltip("설정 창의 게임 종료 버튼 (누르면 예/아니오 창으로 한 번 물어봄)")]
     public Button settingsQuit;
     public GameObject inventoryWindow;
-    [Tooltip("설정 창 (Esc): 탭: 조작 키 / 단계 / 소리 / 그래픽")]
+    [Tooltip("설정 창 (Esc): 탭: 조작 키 / 나무 단계 / 무기 단계 / 소리 / 그래픽")]
     public GameObject settingsWindow;
     [Tooltip("상점 창 (열려 있으면 Tab·Esc·휘두르기를 상점이 먼저 씀)")]
     public ShopUI shop;
@@ -383,7 +383,7 @@ public class GameUIController : MonoBehaviour
         if (startEquipped >= 0 && startEquipped < weapons.Count) ClickSlot(System.Array.IndexOf(slots, startEquipped));
 
         inventoryWindow.SetActive(false);
-        bool first = showSettingsAtStart && !settingsShown;
+        bool first = showSettingsAtStart && !settingsShown && GuideSettings.ShowAtStart;   // 설정에서 끄면 안 띄움
         SetSettingsOpen(first);
         if (first && settingsWindow != null)   // 처음에는 조작 키부터, 단계표는 조금 뒤에
         {

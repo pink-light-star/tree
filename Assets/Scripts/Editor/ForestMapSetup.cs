@@ -30,7 +30,7 @@ public static class ForestMapSetup
     private static readonly RectInt[] Blockers =
     {
         new RectInt(0, 0, 905, 140), new RectInt(73, 20, 142, 172), new RectInt(215, 24, 126, 154), new RectInt(343, 0, 140, 165), new RectInt(476, 20, 144, 160), new RectInt(628, 24, 134, 154), new RectInt(768, 0, 142, 152),
-        new RectInt(905, 0, 247, 92), new RectInt(909, 92, 235, 38), new RectInt(1152, 0, 256, 165), new RectInt(1312, 95, 96, 170),
+        new RectInt(905, 0, 247, 92), new RectInt(946, 92, 160, 38), new RectInt(1152, 0, 256, 165), new RectInt(1312, 95, 96, 170),
         new RectInt(32, 158, 66, 50), new RectInt(5, 210, 48, 34), new RectInt(592, 144, 56, 46), new RectInt(1268, 202, 46, 34),
         new RectInt(0, 255, 102, 160), new RectInt(14, 408, 142, 162), new RectInt(123, 468, 148, 162), new RectInt(0, 563, 127, 141),
         new RectInt(150, 422, 44, 34), new RectInt(335, 384, 48, 28), new RectInt(459, 470, 62, 40), new RectInt(409, 562, 86, 52), new RectInt(788, 588, 64, 74),
